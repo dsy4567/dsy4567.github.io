@@ -12,8 +12,11 @@
 /** 最近在听接口所在主机：接口无需登录，歌词与副歌也由该主机提供 */
 const 接口主机 = "https://ncm.vercel.dsy4567.icu";
 
-/** 最近在听接口：返回的 weekData 含 score 字段，作为排行依据 */
-const 最近在听接口 = 接口主机 + "/user/record?uid=8223493733&type=1&randomCNIP=true";
+/**
+ * 最近在听接口：返回的 weekData 含 score 字段，作为排行依据。
+ * uid、type 与 CDN 缓存头都由 api/ncm-record.js 负责，地址不带任何查询参数，以免打散缓存键
+ */
+const 最近在听接口 = "https://dsy4567.icu/api/ncm-record";
 
 let 最近在听已渲染 = false;
 
