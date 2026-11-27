@@ -16,7 +16,7 @@ const /** @type {Record<string, string[]>} */ 加载清单 = {
 		"/friends": ["friends"],
 	},
 	gr_sitekey = "6Ldo1dIkAAAAAM_2VtEneT3l7AE25HdWU45x03ng",
-	一言接口地址 = "https://dsy4567.icu/api/hitokoto?c=a&c=b&encode=json",
+	一言接口地址 = "https://dsy4567.icu/api/hitokoto",
 	人机验证接口地址 = "https://qwq.dsy4567.icu/api/getemail",
 	脏话数组 = ["\u4f60\u5988", "\u5c3c\u739b", "\u4f60\u5927\u7237", "\u5bc4\u5427"],
 	/* 该数值同时存在于 global-(n)fp.css 中 */
