@@ -286,6 +286,11 @@ div#侧边按钮容器 {
 	}
 }
 @media (prefers-contrast: more) {
+	/* 高对比度偏好：正文色取纯黑/纯白。选择器用 html 而非 :root，
+	   以便 @media print 中同特异性的黑字 !important 仍能靠源码顺序覆盖 */
+	html {
+		--text-color: var(--text-color-contrast) !important;
+	}
 	:root {
 		--border-color: var(--border-color-strong) !important;
 	}
