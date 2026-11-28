@@ -54,6 +54,8 @@ type 最近在听项 = {
 type 最近在听响应 = {
 	code?: number;
 	weekData?: 最近在听项[];
+	/** 第 1 名歌曲的原始歌词响应，已由 api/ncm-record.js 随排行一并返回 */
+	歌词?: { lrc?: { lyric?: string } } | null;
 };
 type 副歌信息 = {
 	id: number;

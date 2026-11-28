@@ -28,6 +28,21 @@ const 东八区偏移 = 8 * 3600e3;
 const 当天剩余秒数 = () =>
 	86400 - (Math.floor((Date.now() + 东八区偏移) / 1000) % 86400);
 
+/**
+ * 取第 1 名歌曲的歌词：失败返回 null，缺歌词不该让整块内容失败
+ * @param {number} id
+ */
+async function 取歌词(id) {
+	try {
+		const 响应 = await fetch(
+			`${上游}/lyric?id=${id}&randomCNIP=true&noCookie=true`
+		);
+		return 响应.ok ? await 响应.json() : null;
+	} catch {
+		return null;
+	}
+}
+
 async function f(/** @type {Request} */ req) {
 	const 网址 = new URL(req.url);
 
@@ -46,19 +61,36 @@ async function f(/** @type {Request} */ req) {
 	const 响应 = await fetch(
 		`${上游}/user/record?uid=${uid}&type=${type}&randomCNIP=true&noCookie=true`
 	);
-	const 正文 = await 响应.text();
+	if (!响应.ok)
+		return new Response(await 响应.text(), {
+			status: 响应.status,
+			headers: {
+				"content-type": "application/json;charset=utf-8",
+				// 失败响应不缓存，否则一天的错误提示都会被固化
+				"cache-control": "no-store",
+			},
+		});
 
-	return new Response(正文, {
-		status: 响应.status,
+	const 排行 = await 响应.json();
+
+	// 取「展示的第 1 名」：前端按 score 降序后取首个，此处必须用同一规则，否则歌词会配错歌
+	const 第一名 = (排行?.weekData || [])
+		.filter(/** @type {any} */ 项 => typeof 项?.score === "number" && 项?.song)
+		.sort((/** @type {any} */ 甲, /** @type {any} */ 乙) => 乙.score - 甲.score)[0];
+
+	// 此刻 Node 实例已被排行请求唤醒，这次是热请求：两次回源共付一次冷启动，且都落在 SWR 的后台刷新里
+	const 歌词 =
+		typeof 第一名?.song?.id === "number" ? await 取歌词(第一名.song.id) : null;
+
+	return new Response(JSON.stringify({ ...排行, 歌词 }), {
+		status: 200,
 		headers: {
 			"content-type": "application/json;charset=utf-8",
 			// 站点同时部署在 GitHub Pages，届时本接口是跨域请求，故放开来源
 			"access-control-allow-origin": "*",
-			// 失败响应不缓存，否则一天的错误提示都会被固化；正常结果缓存到当天结束。
-			// stale-while-revalidate 给满一天：零点后首个访客也直接拿到旧缓存（不等回源），由后台刷新
-			"cache-control": 响应.ok
-				? `public, max-age=0, s-maxage=${当天剩余秒数()}, stale-while-revalidate=86400`
-				: "no-store",
+			// 正常结果缓存到当天结束；stale-while-revalidate 给满一天：
+			// 零点后首个访客也直接拿到旧缓存（不等回源），由后台刷新
+			"cache-control": `public, max-age=0, s-maxage=${当天剩余秒数()}, stale-while-revalidate=86400`,
 		},
 	});
 }
