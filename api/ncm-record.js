@@ -25,8 +25,7 @@ const 东八区偏移 = 8 * 3600e3;
  * 距东八区次日零点的秒数：所有边缘节点的缓存同时在零点失效，正好是「当天有效」。
  * 先把时间戳平移到东八区再取当天已过的秒数，结果与运行环境时区无关
  */
-const 当天剩余秒数 = () =>
-	86400 - (Math.floor((Date.now() + 东八区偏移) / 1000) % 86400);
+const 当天剩余秒数 = () => 86400 - (Math.floor((Date.now() + 东八区偏移) / 1000) % 86400);
 
 /**
  * 取第 1 名歌曲的歌词：失败返回 null，缺歌词不该让整块内容失败
@@ -34,9 +33,7 @@ const 当天剩余秒数 = () =>
  */
 async function 取歌词(id) {
 	try {
-		const 响应 = await fetch(
-			`${上游}/lyric?id=${id}&randomCNIP=true&noCookie=true`
-		);
+		const 响应 = await fetch(`${上游}/lyric?id=${id}&randomCNIP=true&noCookie=true`);
 		return 响应.ok ? await 响应.json() : null;
 	} catch {
 		return null;
@@ -75,12 +72,11 @@ async function f(/** @type {Request} */ req) {
 
 	// 取「展示的第 1 名」：前端按 score 降序后取首个，此处必须用同一规则，否则歌词会配错歌
 	const 第一名 = (排行?.weekData || [])
-		.filter(/** @type {any} */ 项 => typeof 项?.score === "number" && 项?.song)
+		.filter((/** @type {any} */ 项) => typeof 项?.score === "number" && 项?.song)
 		.sort((/** @type {any} */ 甲, /** @type {any} */ 乙) => 乙.score - 甲.score)[0];
 
 	// 此刻 Node 实例已被排行请求唤醒，这次是热请求：两次回源共付一次冷启动，且都落在 SWR 的后台刷新里
-	const 歌词 =
-		typeof 第一名?.song?.id === "number" ? await 取歌词(第一名.song.id) : null;
+	const 歌词 = typeof 第一名?.song?.id === "number" ? await 取歌词(第一名.song.id) : null;
 
 	return new Response(JSON.stringify({ ...排行, 歌词 }), {
 		status: 200,
