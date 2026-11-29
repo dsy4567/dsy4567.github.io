@@ -91,7 +91,7 @@ function 确保公式样式() {
 /**
  * 为容器内尚未渲染的公式加载 KaTeX 并渲染。
  * 构建期产物已带 data-已渲染，直接跳过，因此文章页不会为公式额外加载脚本
- * @param {Element} 容器
+ * @param {Element | DocumentFragment} 容器
  * @returns {Promise<void>}
  */
 async function 渲染数学(容器) {
@@ -540,7 +540,10 @@ async function 加载并渲染评论(评论区元素, issue, 动态加载自增�
 
 			正文.className = "评论正文";
 			// @ts-ignore DOMPurify 由动态脚本注入
-			正文.append(净化模块.净化评论HTML(DOMPurify, 评论.body));
+			const 片段 = 净化模块.净化评论HTML(DOMPurify, 评论.body);
+			// 评论里的公式与文章同一套渲染：片段尚未插入文档，渲染完再挂载，避免先显示 TeX 源码
+			await 渲染数学(片段);
+			正文.append(片段);
 
 			元数据.className = "元数据";
 			创建时间.dateTime = 评论.created_at;

@@ -129,6 +129,8 @@ const 评论允许的属性 = [
 	"type",
 	"checked",
 	"disabled",
+	"class", // 仅为公式节点放行，净化后会把非公式节点的类名清掉
+	"data-tex", // 公式的 TeX 原文，供评论区按需渲染
 ];
 /** 媒体标签名到中文类型名的映射 */
 const 媒体类型名 = new Map([
@@ -176,6 +178,11 @@ export function 净化评论HTML(DOMPurify, markdown) {
 			ALLOWED_ATTR: 评论允许的属性,
 		})
 	);
+
+	// class 只对公式节点有意义：评论可自行提交类名，其余的类名一律清掉，避免借站内类名伪装界面
+	for (const 元素 of [...片段.querySelectorAll("[class]")])
+		if (!/^数学 (行内|块级)$/.test(元素.getAttribute("class") || ""))
+			元素.removeAttribute("class");
 
 	for (const 媒体 of [...片段.querySelectorAll("img, video, audio")]) {
 		const 地址 = 媒体.getAttribute("src") || "";
