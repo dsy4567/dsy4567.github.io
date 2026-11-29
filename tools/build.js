@@ -7,6 +7,13 @@ const path = require("path");
 const crypto = require("crypto");
 const jsonfile = require("jsonfile");
 const { marked } = require("marked");
+const katex = require("katex");
+const { 注册数学扩展, 渲染KaTeX公式 } = require("../js/lib/marked-math.js");
+
+// 与浏览器端共用同一份公式语法规则；构建期直接产出静态公式 HTML，文章页无需再加载 KaTeX
+注册数学扩展(marked, {
+	渲染公式: (tex, 是否块级) => 渲染KaTeX公式(katex, tex, 是否块级),
+});
 
 const projectRoot = path.resolve(__dirname, "../");
 
@@ -52,6 +59,12 @@ const CONFIG = {
 	githubRepo: "dsy4567/dsy4567.github.io",
 	defaultTitle: "dsy4567 的小站",
 	defaultBlogDesc: "dsy4567 的博客 - 记录 dsy4567 的折腾经验、技术分享、编程笔记",
+	// KaTeX 静态资源：构建时从 node_modules 同步到站点，避免手动拷贝与版本漂移
+	katexDistPath: "./node_modules/katex/dist",
+	katexScriptPath: "./js/lib/katex.min.js",
+	katexStylesheetPath: "./css/katex.min.css",
+	// 字体放在站点根目录：katex.min.css 里的 url(fonts/…) 会在同步时改写为 /font/…
+	katexFontDir: "./font",
 };
 
 // ncm.json 在 file-states 中的键（统一为不含 "./" 前缀的相对路径）
@@ -103,6 +116,7 @@ const 顶部大图优先级 = {
  * @typedef {object} 构建结果
  * @property {文章元数据} meta - 补全后的文章元数据
  * @property {string} processedHtml - 处理后的文章 HTML
+ * @property {boolean} 含公式 - 正文是否含公式，供 renderPage 决定是否引入 KaTeX 样式
  * @property {number[]} 歌单ids - 文章内 <x-163music> 引用的歌曲 id（去重且保持出现顺序）
  */
 
@@ -216,6 +230,22 @@ function 补全相对链接(html, 域名) {
 }
 
 /**
+ * 把渲染结果里的公式节点还原成 TeX 原文。
+ * RSS 阅读器没有 KaTeX 的样式与字体，直接给渲染后的 HTML 会显示成乱码，TeX 原文至少人能读懂
+ * @param {string} html - 含公式节点的 HTML
+ * @returns {string} 公式已还原为 $…$ / $$…$$ 的 HTML
+ */
+function 数学还原为TeX(html) {
+	const $ = cheerio.load(`<body>${html}</body>`);
+	$(".数学").each((_, el) => {
+		const $el = $(el),
+			tex = $el.attr("data-tex") || "";
+		$el.replaceWith($el.hasClass("块级") ? `\n$$${tex}$$\n` : `$${tex}$`);
+	});
+	return /** @type {string} */ ($("body").html());
+}
+
+/**
  * 生成文章摘要：去除 h1 与 HTML 标签后的纯文本
  * @param {string} descMarkdown - 描述 Markdown 原文
  * @returns {string} 摘要文本（以 ... 结尾）
@@ -224,6 +254,12 @@ function generateSummary(descMarkdown) {
 	const html = marked(descMarkdown);
 	const $ = cheerio.load(html);
 	$("h1").remove();
+	// 公式节点同时含 MathML 与视觉 HTML 两份文本，直接取 .text() 会得到重复的乱码，
+	// 统一换成 data-tex 里的 TeX 原文
+	$(".数学").each((_, el) => {
+		const $el = $(el);
+		$el.replaceWith($el.attr("data-tex") || "");
+	});
 	const text = $.text()
 		.replace(/\n/g, " ")
 		.replace(/(^ | $)/g, "")
@@ -593,6 +629,8 @@ class ArticleBuilder {
 		return /** @type {构建结果} */ ({
 			meta,
 			processedHtml,
+			// 公式节点由 js/lib/marked-math.js 生成，class 固定以「数学 」开头
+			含公式: processedHtml.includes('class="数学 '),
 			歌单ids: 提取小组件歌曲ids(processedHtml),
 		});
 	}
@@ -604,7 +642,7 @@ class ArticleBuilder {
 	 * @returns {文章元数据} 补全后的文章元数据
 	 */
 	renderPage(article, 歌曲表) {
-		const { meta, processedHtml } = article;
+		const { meta, processedHtml, 含公式 } = article;
 		let html = this.template;
 
 		// 移除 noscript 区块
@@ -628,7 +666,13 @@ class ArticleBuilder {
 
 		// 封面不在此处预加载：COVER 里实际显示的 <img> 自带 fetchpriority="high"，
 		// 由 HTML 预扫描器在解析时按高优先级抓取，无需再重复声明一份 preload
-		html = replaceTemplateBlock(html, "PRELOAD", "");
+		// 公式样式只在含公式的文章页引入，避免全站为它付出额外的请求与字体体积。
+		// 追加在 PRELOAD 块末尾而不是整体替换，避免丢掉模板自带的 blog.json 预加载
+		if (含公式)
+			html = html.replace(
+				"\t\t<!-- END PRELOAD -->",
+				`\t\t<link rel="stylesheet" href="/css/katex.min.css" />\n\t\t<!-- END PRELOAD -->`
+			);
 
 		// Open Graph
 		html = replaceTemplateBlock(
@@ -735,8 +779,9 @@ class SiteGenerator {
 
 		for (const a of 最新文章) {
 			const summaryText = a.desc_text; // 复用缓存
-			// 站内相对链接（href/src 以 / 开头）在阅读器中缺少上下文，需补全为绝对地址
-			const contentHtml = 补全相对链接(a.html || "", getDomain("infra"));
+			// 站内相对链接（href/src 以 / 开头）在阅读器中缺少上下文，需补全为绝对地址；
+			// 公式还原为 TeX 原文，避免阅读器缺少 KaTeX 样式与字体时显示乱码
+			const contentHtml = 数学还原为TeX(补全相对链接(a.html || "", getDomain("infra")));
 			xml +=
 				`    <entry>\n` +
 				`        <title>${a.title}</title>\n` +
@@ -919,6 +964,44 @@ function 解析任务参数(参数列表) {
 	return 任务集;
 }
 
+// ==================== KaTeX 静态资源同步 ====================
+
+/**
+ * 把 KaTeX 的脚本、样式与字体从 node_modules 同步到站点，每次构建都覆盖。
+ * 样式里的字体路径改写为站点根目录 /font/，并删掉 woff/ttf 分支：
+ * Chrome 86 起支持 woff2，只保留一份可以避免仓库多出近 1MB 的冗余字体
+ * @returns {void}
+ */
+function syncKatexAssets() {
+	console.log(`Syncing KaTeX assets (v${katex.version})...`);
+	const 源目录 = path.join(projectRoot, CONFIG.katexDistPath);
+	if (!fs.existsSync(源目录)) throw new Error("未找到 node_modules/katex，请先运行 pnpm i");
+
+	const 脚本目标 = path.join(projectRoot, CONFIG.katexScriptPath),
+		样式目标 = path.join(projectRoot, CONFIG.katexStylesheetPath),
+		字体目录 = path.join(projectRoot, CONFIG.katexFontDir);
+
+	fs.mkdirSync(path.dirname(脚本目标), { recursive: true });
+	fs.copyFileSync(path.join(源目录, "katex.min.js"), 脚本目标);
+
+	const 样式 = fs
+		.readFileSync(path.join(源目录, "katex.min.css"), "utf-8")
+		.replace(/,url\(fonts\/[\w-]+\.(?:woff|ttf)\)\s*format\("(?:woff|truetype)"\)/g, "")
+		.replaceAll("url(fonts/", "url(/font/");
+	fs.writeFileSync(样式目标, 样式);
+
+	fs.mkdirSync(字体目录, { recursive: true });
+	const 源字体 = fs
+		.readdirSync(path.join(源目录, "fonts"))
+		.filter(文件 => 文件.endsWith(".woff2"));
+	for (const 文件 of 源字体)
+		fs.copyFileSync(path.join(源目录, "fonts", 文件), path.join(字体目录, 文件));
+	// 升级 KaTeX 时上游可能改名或删除字体，残留文件会让人误以为仍被使用
+	for (const 文件 of fs.readdirSync(字体目录))
+		if (文件.startsWith("KaTeX_") && 文件.endsWith(".woff2") && !源字体.includes(文件))
+			fs.unlinkSync(path.join(字体目录, 文件));
+}
+
 // ==================== 主流程 ====================
 
 /**
@@ -932,6 +1015,9 @@ async function main() {
 	if (任务集.has("blog")) {
 		console.log("Syncing file states...");
 		const fileStates = syncFileStates();
+
+		// 先同步 KaTeX 资源：文章页会按需引用 katex.min.css，资源缺失时渲染出的页面会 404
+		syncKatexAssets();
 
 		const template = loadTemplate();
 		const builder = new ArticleBuilder(template);

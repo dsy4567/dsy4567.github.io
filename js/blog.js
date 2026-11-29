@@ -16,7 +16,9 @@ let /** @type {文章信息[]} */ 所有文章信息 = [],
 	 * 再次进入 /blog.html 时先渲染缓存，同时后台静默拉取最新列表（见 静默更新文章列表）
 	 * @type {文章信息[] | null}
 	 */
-	文章列表缓存 = null;
+	文章列表缓存 = null,
+	/** marked 的公式扩展只需注册一次，_main 在动态换页时会再次执行 */
+	数学扩展已注册 = false;
 
 const og域名 = "dsy4567.github.io",
 	github仓库 = "dsy4567/dsy4567.github.io";
@@ -77,6 +79,50 @@ async function 高亮代码(目标) {
 			// console.timeEnd(`高亮代码 id:${_通用计数器}`);
 		});
 	});
+}
+/**
+ * 为容器内尚未渲染的公式加载 KaTeX 并渲染。
+ * 构建期产物已带 data-已渲染，直接跳过，因此文章页不会为公式额外加载脚本
+ * @param {Element} 容器
+ * @returns {Promise<void>}
+ */
+async function 渲染数学(容器) {
+	const 公式元素们 = 容器.querySelectorAll(".数学[data-tex]:not([data-已渲染])");
+	if (!公式元素们.length) return;
+	try {
+		await Promise.all([添加脚本("/js/lib/katex.min.js"), 添加样式("/css/katex.min.css")]);
+		for (const 元素 of 公式元素们) {
+			const tex = /** @type {HTMLElement} */ (元素).dataset.tex || "",
+				是否块级 = 元素.classList.contains("块级");
+			元素.innerHTML = katex.renderToString(tex, {
+				displayMode: 是否块级,
+				throwOnError: false,
+				strict: false,
+				trust: false,
+				maxExpand: 1000,
+				output: "htmlAndMathml",
+			});
+			元素.setAttribute("data-已渲染", "");
+		}
+	} catch (e) {
+		// 加载失败时保留 TeX 原文，至少还能读出公式内容
+		console.error(e);
+	}
+}
+/**
+ * 提取元素的纯文本：公式节点里同时有 MathML 与视觉 HTML 两份文本，
+ * 直接取 innerText 会重复（如 x2x^2x2），这里统一换成 data-tex 里的 TeX 原文
+ * @param {Element | null | undefined} 元素
+ * @returns {string}
+ */
+function 获取纯文本(元素) {
+	if (!元素) return "";
+	if (!元素.querySelector(".数学")) return /** @type {HTMLElement} */ (元素).innerText;
+	// cloneNode 的返回类型是 Node，实际类型与元素一致，这里断言回 Element 才能查询子节点
+	const 克隆 = /** @type {Element} */ (元素.cloneNode(true));
+	for (const 公式 of 克隆.querySelectorAll(".数学"))
+		公式.replaceWith(公式.getAttribute("data-tex") || "");
+	return /** @type {HTMLElement} */ (克隆).innerText || "";
 }
 /**
  * 解析来自 GitHub API 的链接，只放行 https 且域名为 GitHub 的地址
@@ -170,6 +216,9 @@ async function 渲染文章(当前文章信息) {
 					.split("x")
 					.map(s => +s);
 			}
+			// 在游离节点里先把公式渲染好再插入文档，用户看不到未渲染的 TeX，也不会产生布局偏移。
+			// 构建期已渲染的公式带 data-已渲染，这里不会重复处理
+			await 渲染数学(arti);
 			// 强制预览时页面已有构建产物正文，直接整体替换；外链文章则替换加载提示
 			if (免构建预览) qs("main > .右 > article")?.replaceWith(arti);
 			else gd("正在加载文章提示")?.replaceWith(arti);
@@ -177,15 +226,15 @@ async function 渲染文章(当前文章信息) {
 			// 更新 SEO 元数据
 			qs("meta[name='description']")?.setAttribute(
 				"content",
-				arti.querySelector("p")?.innerText || "此文章无法提供描述"
+				获取纯文本(arti.querySelector("p")) || "此文章无法提供描述"
 			);
 			qs('meta[property="og:description"]')?.setAttribute(
 				"content",
-				arti.querySelector("p")?.innerText || "此文章无法提供描述"
+				获取纯文本(arti.querySelector("p")) || "此文章无法提供描述"
 			);
 			qs('meta[property="og:title"]')?.setAttribute(
 				"content",
-				(arti.querySelector("h1")?.innerText || "无标题") + " | " + document.title
+				(获取纯文本(arti.querySelector("h1")) || "无标题") + " | " + document.title
 			);
 			qs('meta[property="og:url"]')?.setAttribute(
 				"content",
@@ -245,7 +294,7 @@ async function 渲染文章(当前文章信息) {
 				列表栈.length = 级别 + 1;
 			let li = ce("li"),
 				a = ce("a");
-			a.innerText = /** @type {HTMLElement} */ (元素).innerText;
+			a.innerText = 获取纯文本(元素);
 			a.href = "#" + 元素.id;
 			li.append(a);
 			列表栈[列表栈.length - 1].append(li);
@@ -671,6 +720,8 @@ async function 渲染文章列表(u) {
 				a.href = `/blog/${文章.id}/`;
 				a.innerText = "阅读更多";
 				预览.innerHTML = marked.parse(文章.desc);
+				// 列表页不为公式加载 KaTeX，直接换成占位文案，避免预览里出现大段 TeX 源码
+				数学扩展.填充占位公式(预览);
 				const 发表时间 = new Date(文章.date),
 					更新时间 = new Date(文章.updated);
 				span.innerHTML = `发表于: <time datetime="${发表时间.toISOString()}">${发表时间.toLocaleString()}</time>, 更新于: <time datetime="${更新时间.toISOString()}">${更新时间.toLocaleString()}</time></br>标签: ${(() => {
@@ -849,6 +900,13 @@ async function _main() {
 	// 必须在首个 await 前同步读取，重定向的 replaceState 执行后该参数即被移除
 	const 旧版id = U.searchParams.get("id");
 	await 添加脚本("/js/lib/marked.min.js");
+	await 添加脚本("/js/lib/marked-math.js");
+	// 浏览器端先产出待渲染节点：文章页在插入文档前用 KaTeX 填充，列表页则由
+	// 数学扩展.填充占位公式 换成文案，两处共用同一份公式语法
+	if (!数学扩展已注册) {
+		数学扩展已注册 = true;
+		数学扩展.注册数学扩展(marked, { 渲染公式: 数学扩展.创建待渲染公式 });
+	}
 	const 当前文章信息script = qs("script#当前文章信息");
 	let /** @type {文章信息 | null} */ 当前文章信息 = 当前文章信息script
 			? // @ts-ignore

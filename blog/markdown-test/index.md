@@ -1,6 +1,6 @@
 # Markdown 特性测试
 
-这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。
+这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。公式也在这篇里过一遍，例如行内的 $E = mc^2$。
 
 本文章由 AI 生成。
 
@@ -262,6 +262,63 @@ HTML 注释不会显示：<!-- 这行注释在渲染结果里看不到 -->
 无效的音乐id：
 
 <x-163music data-id="1145141919810"></x-163music>
+
+## 数学公式
+
+公式由 KaTeX 渲染，支持 `$行内$` 与 `$$块级$$`，也兼容 `\(行内\)` 与 `\[块级\]` 的写法。
+
+行内公式：质能方程 $E = mc^2$，勾股定理 \(a^2 + b^2 = c^2\)，分数 $\frac{1}{2}$，求和 $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$，希腊字母 $\alpha$、$\beta$、$\gamma$。
+
+块级公式，`$$` 需要独占一行，内容可以跨行：
+
+$$
+\int_{0}^{1} x^2 \,\mathrm{d}x = \frac{1}{3}
+$$
+
+也可以用 `\[` 与 `\]` 包裹：
+
+\[
+e^{i\pi} + 1 = 0
+\]
+
+对齐环境与矩阵：
+
+$$
+\begin{aligned}
+\nabla \times \mathbf{B} &= \mu_0 \mathbf{J} + \mu_0 \varepsilon_0 \frac{\partial \mathbf{E}}{\partial t} \\
+\nabla \cdot \mathbf{E} &= \frac{\rho}{\varepsilon_0}
+\end{aligned}
+$$
+
+$$
+\begin{pmatrix}
+a & b \\
+c & d
+\end{pmatrix}^{-1}
+= \frac{1}{ad - bc}
+\begin{pmatrix}
+d & -b \\
+-c & a
+\end{pmatrix}
+$$
+
+价格里的 `$` 不会被误判：$100 和 $200 都是普通文字；要输出字面量美元符号时用 `\$` 转义：\$5。
+
+代码块与行内代码里的 `$` 不参与渲染：`$x^2$`、`\$y\$`。
+
+块级公式写在段落中间不会生效，`$$x$$` 会原样显示。
+
+公式写错时不会影响整篇文章，只把出错的那一条标红并保留源码：$\frac{1}{$。
+
+很长的公式在窄屏上可以横向滚动，不会撑破正文宽度：
+
+$$
+f(x) = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + \cdots + a_n x^n + \int_{0}^{x} \left( \frac{t^2 + 1}{t^4 + 1} \right) \mathrm{d}t + \sum_{k=1}^{\infty} \frac{1}{k^2}
+$$
+
+公式在构建时就渲染成静态 HTML，禁用 JavaScript 也能正常显示；出于安全考虑禁用了 `\href`、`\includegraphics` 等命令，也不支持跨公式的自动编号（`\label` / `\eqref`）。标题里不要写公式，左侧目录取的是公式的 TeX 原文。
+
+列表页的预览里不加载 KaTeX，行内公式显示为「【公式】」，块级公式显示为「【点击阅读全文以查看公式】」；摘要与 RSS 里公式会还原成 `$…$` 形式的 TeX 原文。
 
 ## 已知不支持
 

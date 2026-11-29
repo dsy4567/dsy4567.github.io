@@ -155,3 +155,42 @@ var lrcParser: (
 	}[];
 };
 var marked = new Marked();
+
+/** KaTeX 渲染器（js/lib/katex.min.js）：仅在需要客户端渲染公式时动态加载 */
+var katex: {
+	version?: string;
+	renderToString(
+		tex: string,
+		options?: {
+			displayMode?: boolean;
+			throwOnError?: boolean;
+			strict?: boolean | "ignore" | "warn" | "error";
+			trust?: boolean;
+			maxExpand?: number;
+			output?: "html" | "mathml" | "htmlAndMathml";
+			errorColor?: string;
+		}
+	): string;
+};
+
+/**
+ * marked 的数学扩展（js/lib/marked-math.js），构建脚本与浏览器共用同一份公式语法。
+ * 浏览器侧统一产出带 data-tex 的待渲染节点，由 blog.js 决定渲染成 KaTeX 还是占位文案
+ */
+var 数学扩展: {
+	/** 公式节点的 class，目录、摘要、RSS 还原都靠它定位 */
+	数学类名: string;
+	注册数学扩展(
+		marked实例: Marked,
+		选项: { 渲染公式: (tex: string, 是否块级: boolean) => string }
+	): void;
+	创建待渲染公式(tex: string, 是否块级: boolean): string;
+	创建占位公式(tex: string, 是否块级: boolean): string;
+	/** 把容器内的待渲染公式换成占位文案（列表页等不加载 KaTeX 的场景） */
+	填充占位公式(容器: Element): void;
+	渲染KaTeX公式(
+		katex实例: { renderToString: (tex: string, options: Record<string, unknown>) => string },
+		tex: string,
+		是否块级: boolean
+	): string;
+};

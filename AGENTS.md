@@ -36,9 +36,13 @@
 ├── css/                        # 样式表
     ├── global-fp.css           # 首屏样式表
     ├── global-nfp.css          # 非首屏样式表
+    ├── katex.min.css           # KaTeX 样式（构建时自动同步，勿手改）
+├── font/                       # KaTeX 字体（构建时自动同步，勿手改）
 ├── img/                        # 图片资源
 ├── js/                         # js脚本
     ├── lib/                    # 第三方库
+        ├── marked-math.js      # marked 的 LaTeX 数学扩展（构建与浏览器共用）
+        ├── katex.min.js        # KaTeX 渲染器（构建时自动同步，勿手改）
     ├── main.js                 # 核心脚本
     ├── global.js               # 工具函数和变量
     ├── blog.js                 # 博客页
