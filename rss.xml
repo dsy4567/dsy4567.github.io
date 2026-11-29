@@ -3,15 +3,15 @@
     <title>博客 | dsy4567 的小站</title>
     <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog.html" />
     <link rel="self" type="application/atom+xml" href="https://dsy4567.github.io/rss.xml" />
-    <updated>2026-11-29T12:52:50.294Z</updated>
+    <updated>2026-11-29T15:38:13.842Z</updated>
     <generator uri="https://github.com/dsy4567/dsy4567.github.io">dsy4567/dsy4567.github.io</generator>
     <entry>
         <title>Markdown 特性测试</title>
         <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog/markdown-test/" />
         <id>markdown-test</id>
         <published>2026-09-18T17:42:49.000Z</published>
-        <updated>2026-11-29T12:52:50.294Z</updated>
-        <summary>这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。公式也在这篇里过一遍，例如行内的 E = mc^2。 本文章由 AI 生成。...</summary>
+        <updated>2026-11-29T15:38:13.842Z</updated>
+        <summary>这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。公式也在这篇里过一遍，例如行内的 E = mc^2。 \int_{0}^{1} x^2 \,\mathrm{d}x = \frac{1}{3} 本文章由 AI 生成。...</summary>
         <author>
             <name>dsy4567</name>
             <uri>https://dsy4567.github.io/</uri>
@@ -21,6 +21,9 @@
             <![CDATA[
 <h1 id="markdown-特性测试">Markdown 特性测试</h1>
 <p>这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。公式也在这篇里过一遍，例如行内的 $E = mc^2$。</p>
+
+$$\int_{0}^{1} x^2 \,\mathrm{d}x = \frac{1}{3}$$
+
 <p>本文章由 AI 生成。</p>
 <!-- more -->
 
@@ -319,12 +322,27 @@ $$f(x) = a_0 + a_1 x + a_2 x^2 + a_3 x^3 + \cdots + a_n x^n + \int_{0}^{x} \left
 
 <p>公式在构建时就渲染成静态 HTML，禁用 JavaScript 也能正常显示；出于安全考虑禁用了 <code>\href</code>、<code>\includegraphics</code> 等命令，也不支持跨公式的自动编号（<code>\label</code> / <code>\eqref</code>）。标题里不要写公式，左侧目录取的是公式的 TeX 原文。</p>
 <p>列表页的预览里不加载 KaTeX，行内公式显示为「【公式】」，块级公式显示为「【点击阅读全文以查看公式】」；摘要与 RSS 里公式会还原成 <code>$…$</code> 形式的 TeX 原文。</p>
+<h3 id="化学式">化学式</h3>
+<p>KaTeX 的 <code>\ce{}</code> 需要额外的 mhchem 扩展，本站没有引入，所以化学式只能强行用 <code>\mathrm{}</code> 和上下标拼：水的化学式是 $\mathrm{H_2O}$，葡萄糖是 $\mathrm{C_6H_{12}O_6}$，硫酸铜溶液里的铜离子写作 $\mathrm{Cu^{2+}}$，注意电荷要放进上标。</p>
+<p>镁把锌从硫酸锌里置换出来：</p>
+
+$$\mathrm{Mg} + \mathrm{ZnSO_4} \longrightarrow \mathrm{MgSO_4} + \mathrm{Zn}$$
+
+<p>所以，你的镁偷走了我的锌：</p>
+
+$$\underset{\text{你的镁}}{\mathrm{Mg}} + \underset{\text{我的锌}}{\mathrm{Zn^{2+}}} \longrightarrow \underset{\text{被偷走的锌}}{\mathrm{Zn}} + \underset{\text{只剩镁离子}}{\mathrm{Mg^{2+}}}$$
+
+<p>那强行写 <code>\ce{}</code> 呢？<code>\ce</code> 是 mhchem 扩展提供的命令，本站没加载它，KaTeX 只会把它当未定义命令标红，花括号里的内容照常按数学排版，<code>-&gt;</code> 也就成了减号加大于号：$\ce{Mg + ZnSO_4 -&gt; MgSO_4 + Zn}$。想真正用 <code>\ce</code> 就得引入 mhchem 扩展，所以上面那些化学式只能手拼。</p>
 <h2 id="已知不支持">已知不支持</h2>
 <ul>
 <li>脚注：<code>[^1]</code> 与 <code>[^1]: 说明</code> 会被 marked 当成引用式链接的写法，渲染成一条链接，而不是脚注。</li>
 <li>高亮 <code>==文本==</code>：不是标准 Markdown，需要额外插件，本站没装。</li>
 <li>定义列表：<code>术语</code> 换行接 <code>: 解释</code> 的写法没有任何效果。</li>
 <li>任务列表以外的扩展：复选框只有浏览器默认样式，本站没有额外的 CSS。</li>
+<li>化学式 <code>\ce{}</code>：需要 KaTeX 的 mhchem 扩展，本站没有引入，<code>\ce</code> 会被当成未定义命令标红（见上文示例），化学式只能用 <code>\mathrm{}</code> 手拼。</li>
+<li>公式自动编号：KaTeX 不做编号，<code>\label</code>、<code>\eqref</code> 与 <code>\begin{equation}</code> 的编号都不支持，跨公式引用也就无从谈起。</li>
+<li>段落中间的块级公式：<code>$$</code> 必须独占行，写在句子中间会原样显示成 <code>$$x$$</code>。</li>
+<li>评论区的公式：文章里的公式在构建时就渲染成静态 HTML，评论是运行时才拉取的，公式由浏览器补渲染，禁用 JavaScript 时只显示 TeX 源码。</li>
 </ul>
 <p><nocopyright value="true"></nocopyright></p>
 
