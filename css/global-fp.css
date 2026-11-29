@@ -663,13 +663,11 @@ section#我 > #联系方式 {
 	flex-wrap: wrap;
 	justify-content: center;
 	margin: 0 -8px;
+	padding: 0 24px;
 }
 section#我 > #联系方式 > a {
 	display: flex;
-	margin: 0 4px;
-}
-.rss {
-	transform: translate(-4px, 2px) rotate(45deg);
+	margin: 2px 4px;
 }
 
 section#我 > #关注被关注码龄 {
