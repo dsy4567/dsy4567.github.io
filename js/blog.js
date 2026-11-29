@@ -81,6 +81,14 @@ async function 高亮代码(目标) {
 	});
 }
 /**
+ * 确保构建期已渲染的公式有样式可用。
+ * 动态换页只替换正文，目标页 head 里的 katex.min.css 不会被解析，
+ * 缺样式时 KaTeX 的视觉副本会与 MathML 副本并排显示成两份公式
+ */
+function 确保公式样式() {
+	if (qs("main > .右 .数学[data-已渲染]")) 添加样式("/css/katex.min.css").catch(() => {});
+}
+/**
  * 为容器内尚未渲染的公式加载 KaTeX 并渲染。
  * 构建期产物已带 data-已渲染，直接跳过，因此文章页不会为公式额外加载脚本
  * @param {Element} 容器
@@ -895,6 +903,7 @@ export async function main(/** @type {String} */ 路径) {
 
 // 绕过 main.js，尽快渲染文章列表或文章页
 async function _main() {
+	确保公式样式();
 	const U = new URL(location.href);
 	// 旧版 ?id= 参数存在时不渲染列表，由 重定向到博文() 改为加载文章页；
 	// 必须在首个 await 前同步读取，重定向的 replaceState 执行后该参数即被移除
