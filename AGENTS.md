@@ -310,3 +310,7 @@ if (正文元素)
 例外：
 
 - 若某个模块的写入与换页一一对应（换页时同步替换、之后不再有异步写入），用计数器判断仍然成立。
+
+## 参考资源
+
+[网易云api文档](node_modules/@neteasecloudmusicapienhanced/api/public/docs/home.md)
