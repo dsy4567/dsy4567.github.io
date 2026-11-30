@@ -9,3 +9,33 @@ html[data-文章id="markdown-test"] main > .右 x-demo-clock {
 	min-height: 1em;
 	min-width: 8ch;
 }
+
+/* 歌单批量加载示例：按钮跟随主题，容器固定 100% × 75vh 并纵向滚动 */
+html[data-文章id="markdown-test"] main > .右 x-demo-playlist > button {
+	background-color: var(--bg-color);
+	border: var(--border);
+	border-radius: var(--border-radius);
+	color: var(--text-color);
+	cursor: pointer;
+	font: inherit;
+	padding: 8px 16px;
+}
+
+html[data-文章id="markdown-test"] main > .右 x-demo-playlist > button:disabled {
+	cursor: progress;
+}
+
+html[data-文章id="markdown-test"] main > .右 .歌单批量加载-容器 {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	height: 75vh;
+	margin-top: 12px;
+	overflow-y: auto;
+	width: 100%;
+}
+
+/* 卡片宿主自带 64px 高度，固定不收缩，内容超出时交给容器滚动 */
+html[data-文章id="markdown-test"] main > .右 .歌单批量加载-容器 > x-163music {
+	flex: none;
+}
