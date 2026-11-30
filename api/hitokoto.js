@@ -9,8 +9,14 @@ const 句子分类 = ["a", "b"];
 /** 东八区相对 UTC 的偏移毫秒数，写死而非读运行环境时区（边缘节点一律跑在 UTC） */
 const 东八区偏移 = 8 * 3600e3;
 
-/** 结果在 CDN 上的缓存秒数：也是绝对过期时间对外声明的依据 */
-const 缓存秒数 = 3600;
+/**
+ * 距下一个整点的秒数（1~3600）：东八区偏移是整小时，整点边界与 UTC 相同，故不必先平移。
+ * 所有边缘节点在同一时刻失效，且该值只取决于当前时间、与谁先填充缓存无关
+ */
+const 距下一整点秒数 = () => 3600 - (Math.floor(Date.now() / 1000) % 3600);
+
+/** 下一个整点的时间戳：写进响应头，对同一小时内的所有访客都是同一个值 */
+const 取下一整点时间戳 = () => Math.floor(Date.now() / 3600e3) * 3600e3 + 3600e3;
 
 /**
  * 把时间戳格式化为东八区的可读时间串（如 2026-12-01T12:00:00+08:00），写进自定义响应头供人直接看懂
@@ -54,14 +60,17 @@ async function f(/** @type {Request} */ req) {
 		).flat();
 
 		// 缓存头从 vercel.json 挪到这里，只作用于这条 200：s-maxage 是边缘节点回源频率，
-		// 也就是函数调用量的主旋钮；浏览器侧给较短时长，让同一访客多页浏览时命中本地缓存、完全不发请求
+		// 也就是函数调用量的主旋钮；浏览器侧给较短时长，让同一访客多页浏览时命中本地缓存、完全不发请求。
+		// 两者都截到下一个整点为止，缓存实际寿命与 x-expires-at 声明的时刻一致
+		const 剩余秒数 = 距下一整点秒数();
 		return new Response(JSON.stringify(随机取(句子列表)), {
 			headers: {
 				"content-type": "application/json;charset=utf-8",
 				"access-control-allow-origin": "*",
-				"cache-control": `public, max-age=600, s-maxage=${缓存秒数}, stale-while-revalidate=600`,
-				// 绝对过期时间（东八区）：主要给人看，标出这份句子在 CDN 上留到何时
-				"x-expires-at": 转东八区时间串(Date.now() + 缓存秒数 * 1000),
+				"cache-control": `public, max-age=${Math.min(600, 剩余秒数)}, s-maxage=${剩余秒数}, stale-while-revalidate=600`,
+				// 绝对过期时间（东八区）：主要给人看；取整点而非「填充时刻 + 1 小时」，
+				// 避免把上一个访客的回源时间暴露给后续访客
+				"x-expires-at": 转东八区时间串(取下一整点时间戳()),
 			},
 		});
 	} catch {
