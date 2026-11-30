@@ -1072,6 +1072,21 @@ if (正文元素)
 /** 已解析歌曲缓存：音乐 id → 歌单（null 表示 id 非法或接口数据非法），避免同一 id 重复请求 */
 const /** @type {Map<number, 歌单 | null>} */ 小组件歌曲缓存 = new Map();
 
+/** 聚合窗口（毫秒）：极短时间内创建的多张卡片合并为一次歌曲详情请求 */
+const 小组件批量窗口 = 30;
+
+/** 单次歌曲详情请求携带的 id 上限：id 以逗号拼进查询参数，过长会撑爆 URL */
+const 小组件批量上限 = 50;
+
+/** 待解析的小组件歌曲：音乐 id → 等待本批请求结果的 Promise，同一 id 同一窗口内只入队一次 @type {Map<number, { promise: Promise<歌单 | null>, resolve: (歌曲: 歌单 | null) => void }>} */
+const 待解析小组件歌曲 = new Map();
+
+/** 在途歌曲请求：音乐 id → 尚未兑现的 Promise。批次请求期间同 id 的新卡片复用这份等待，避免重复请求同一批 id */
+const /** @type {Map<number, Promise<歌单 | null>>} */ 在途小组件歌曲 = new Map();
+
+/** 聚合窗口的定时器 id，-1 表示当前没有排期中的批次 */
+let 小组件批量定时器 = -1;
+
 /** 小组件内容（shadow DOM）的样式：文档级样式进不了 shadow，因此尺寸、填充色等需在此重写 */
 const 小组件内容样式 = `
 	:host {
@@ -1173,42 +1188,138 @@ async function 渲染小组件图标(shadow) {
 }
 
 /**
- * 解析小组件要展示的歌曲：优先命中已加载的歌单，未命中再请求歌曲详情；
+ * 把歌曲详情接口返回的原始数据转换为歌单结构；
+ * id 不匹配或缺少歌名视为数据非法，返回 null
+ * @param {any} 详情 - 接口返回的单首歌曲（结构不保证）
+ * @param {number} id - 期望的歌曲 id，用于校验接口是否确实返回了这首歌
+ * @returns {歌单 | null}
+ */
+function 详情转歌单(详情, id) {
+	if (详情?.id !== id || typeof 详情.name !== "string") return null;
+	const 歌手 = (详情.ar || [])
+		.map(/** @param {{ name?: string }} 歌手信息 */ 歌手信息 => 歌手信息?.name)
+		.filter(Boolean)
+		.join(" / ");
+	return {
+		完整歌名: 歌手 ? 歌手 + " - " + 详情.name : 详情.name,
+		歌名: 详情.name,
+		歌手,
+		专辑: 详情.al?.name || "",
+		封面: (详情.al?.picUrl || "").replace("http://", "https://"),
+		id,
+		mv: 详情.mv || 0,
+	};
+}
+
+/**
+ * 把歌曲 id 放入待解析队列，返回其解析结果的 Promise。
+ * 聚合窗口内创建的卡片都落在同一批里，由 刷新小组件歌曲批次 合并成一次请求；
+ * 同一 id 在同一窗口内反复入队复用同一个 Promise
+ * @param {number} id
+ * @returns {Promise<歌单 | null>}
+ */
+function 排队解析小组件歌曲(id) {
+	const 已排队 = 待解析小组件歌曲.get(id);
+	if (已排队) return 已排队.promise;
+
+	/** @type {(歌曲: 歌单 | null) => void} */
+	let resolve = () => {};
+	const promise = new Promise(r => (resolve = r));
+	待解析小组件歌曲.set(id, { promise, resolve });
+	// 首次入队才启动窗口，窗口内后续入队的 id 自动并入同一批
+	if (小组件批量定时器 < 0)
+		小组件批量定时器 = window.setTimeout(刷新小组件歌曲批次, 小组件批量窗口);
+	return promise;
+}
+
+/**
+ * 请求一批歌曲详情。
+ * 第三方代理偶发抖动，而一次失败就会让整批卡片永久降级为「未知」，故失败后退避重试一次；
+ * 第二次仍失败则抛出，由 刷新小组件歌曲批次 统一兜底
+ * @param {number[]} ids
+ * @returns {Promise<any[]>}
+ */
+async function 请求详情列表(ids) {
+	const 请求一次 = async () =>
+		(await 网易云音乐.请求接口("/song/detail", { ids: ids.join(",") }))?.songs || [];
+	try {
+		return await 请求一次();
+	} catch (e) {
+		console.error(e);
+		await new Promise(r => setTimeout(r, 500));
+		return await 请求一次();
+	}
+}
+
+/**
+ * 兑现一个聚合窗口：先用手头已有的数据直接作答，剩余的 id 合并成一次请求后按 id 回填。
+ * 接口成功响应中缺失的 id 视为非法并缓存 null；网络异常只兑现 null 不写缓存，
+ * 让之后同 id 的新卡片（重渲染、换页）重新请求
+ */
+async function 刷新小组件歌曲批次() {
+	小组件批量定时器 = -1;
+	// 先取出并清空：本批请求期间新入队的 id 会另起一批，不会被这次的结果混淆
+	const 本批 = new Map(待解析小组件歌曲);
+	待解析小组件歌曲.clear();
+
+	/** @type {Map<number, 歌单 | null>} */
+	const 结果 = new Map();
+	/** @type {number[]} */
+	const 待请求 = [];
+	// 窗口期间页面注入的歌单数据可能已并入，能命中就不必再请求
+	for (const id of 本批.keys()) {
+		const 索引 = 网易云音乐.歌单索引[id];
+		if (typeof 索引 !== "undefined") 结果.set(id, 网易云音乐.歌单[索引] || null);
+		else if (小组件歌曲缓存.has(id)) 结果.set(id, 小组件歌曲缓存.get(id) ?? null);
+		else 待请求.push(id);
+	}
+
+	// 请求期间登记在途：同 id 的新卡片直接复用本批等待，避免重复请求同一批 id
+	for (const id of 待请求) {
+		const 等待 = 本批.get(id);
+		if (等待) 在途小组件歌曲.set(id, 等待.promise);
+	}
+
+	for (let 起点 = 0; 起点 < 待请求.length; 起点 += 小组件批量上限) {
+		const ids = 待请求.slice(起点, 起点 + 小组件批量上限);
+		try {
+			const 详情列表 = await 请求详情列表(ids);
+			/** @type {Map<number, any>} */
+			const 按id = new Map();
+			for (const 详情 of 详情列表) if (详情?.id) 按id.set(详情.id, 详情);
+			for (const id of ids) {
+				const 歌曲 = 详情转歌单(按id.get(id), id);
+				小组件歌曲缓存.set(id, 歌曲);
+				结果.set(id, 歌曲);
+			}
+		} catch (e) {
+			console.error(e);
+			for (const id of ids) 结果.set(id, null);
+		}
+	}
+
+	for (const [id, 等待] of 本批) {
+		等待.resolve(结果.get(id) ?? null);
+		// 身份比较：只注销自己登记的项，失败时也注销，新卡片才能重新请求
+		if (在途小组件歌曲.get(id) === 等待.promise) 在途小组件歌曲.delete(id);
+	}
+}
+
+/**
+ * 解析小组件要展示的歌曲：优先命中已加载的歌单、已解析缓存与在途请求，都未命中才排队等待批量请求；
  * data-id 非法或接口数据非法时返回 null，由调用方以“未知”占位
  * @param {string | null} 原始id
  * @returns {Promise<歌单 | null>}
  */
-async function 解析小组件歌曲(原始id) {
+function 解析小组件歌曲(原始id) {
 	const id = Number(原始id);
-	if (!原始id || !Number.isInteger(id) || id <= 0) return null;
+	if (!原始id || !Number.isInteger(id) || id <= 0) return Promise.resolve(null);
 	const 索引 = 网易云音乐.歌单索引[id];
-	if (typeof 索引 !== "undefined") return 网易云音乐.歌单[索引] || null;
-	if (小组件歌曲缓存.has(id)) return 小组件歌曲缓存.get(id) ?? null;
-
-	let /** @type {歌单 | null} */ 歌曲 = null;
-	try {
-		const 详情 = (await 网易云音乐.请求接口("/song/detail", { ids: id }))?.songs?.[0];
-		// 接口可能返回空或异常结构，只有确实拿到这首歌才认作有效数据
-		if (详情?.id === id && typeof 详情.name === "string") {
-			const 歌手 = (详情.ar || [])
-				.map(/** @param {{ name?: string }} 歌手信息 */ 歌手信息 => 歌手信息?.name)
-				.filter(Boolean)
-				.join(" / ");
-			歌曲 = {
-				完整歌名: 歌手 ? 歌手 + " - " + 详情.name : 详情.name,
-				歌名: 详情.name,
-				歌手,
-				专辑: 详情.al?.name || "",
-				封面: (详情.al?.picUrl || "").replace("http://", "https://"),
-				id,
-				mv: 详情.mv || 0,
-			};
-		}
-	} catch (e) {
-		console.error(e);
-	}
-	小组件歌曲缓存.set(id, 歌曲);
-	return 歌曲;
+	if (typeof 索引 !== "undefined") return Promise.resolve(网易云音乐.歌单[索引] || null);
+	if (小组件歌曲缓存.has(id)) return Promise.resolve(小组件歌曲缓存.get(id) ?? null);
+	const 在途 = 在途小组件歌曲.get(id);
+	if (在途) return 在途;
+	return 排队解析小组件歌曲(id);
 }
 
 /**
