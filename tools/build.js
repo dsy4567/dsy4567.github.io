@@ -732,8 +732,13 @@ class ArticleBuilder {
 			);
 
 		// 文章级交互资源：直接访问时由浏览器预加载（站内换页的 head 不参与解析，由 js/blog.js 自行发起加载）
+		// 样式必须带 crossorigin="use-credentials"：js/blog.js 经 添加样式 插入的 link 默认带该属性，
+		// 凭据模式不一致时预加载不会被复用（Chrome 会报 "preloaded but not used"）
 		const 交互预加载 = [
-			...(meta.styles || []).map(href => `<link rel="preload" as="style" href="${href}" />`),
+			...(meta.styles || []).map(
+				href => `<link rel="preload" as="style" crossorigin="use-credentials" href="${href}" />`
+			),
+			// 脚本统一走动态 import（模块默认凭据模式），因此 modulepreload 不能带 crossorigin
 			...(meta.scripts || []).map(href => `<link rel="modulepreload" href="${href}" />`),
 		].join("\n\t\t");
 		if (交互预加载)
