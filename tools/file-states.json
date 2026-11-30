@@ -1,7 +1,7 @@
 {
     "blog.html": {
-        "hash": "a72be9da0ea2bd1edfbd68686dfd677cca02a33a3b56e93ea378bf2e7ea15622",
-        "updated": "2026-11-29T15:38:15.647Z"
+        "hash": "10c0955a731c4db920379fc46073d50c2c38310bc63d3bf5b28e34d3932b0e5d",
+        "updated": "2026-11-30T06:49:08.305Z"
     },
     "blog/2022-ccf-csp-j-you-ji/index.md": {
         "hash": "eef12de9b2048a1dd9b0865c4e4eac8c5c092637ac4f81001db05d51eb4a0483",
@@ -36,8 +36,9 @@
         "updated": "2023-06-24T07:38:27.834Z"
     },
     "blog/markdown-test/index.md": {
-        "hash": "fe18ecd64900cac18b55bd0da5a87aceead982dca22675b9bc967b19dfa76f7e",
-        "updated": "2026-11-29T15:38:13.842Z"
+        "hash": "4bcf565e1a985de0b996627a0bfc5c4936616675173b3c8e41814d1915394d4f",
+        "updated": "2026-11-30T06:49:06.200Z",
+        "resourcesHash": "ce8d27a9bc0ea1f7813aae009c2bd0e185ed04eb8a75c2ce88d79a4cfedec8b7"
     },
     "blog/vercel-dev-sidecar-fq/index.md": {
         "hash": "a9443fe80453692f065a98cc255449513b092aa032bdd2ed69f0c4caf79803a3",

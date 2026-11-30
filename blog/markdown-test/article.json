@@ -1,8 +1,10 @@
 {
 	"$schema": "../../schema/article.schema.json",
-	"updated": "2026-11-29T15:38:13.842Z",
+	"updated": "2026-11-30T06:49:06.200Z",
 	"date": "2026-09-18T17:42:49.000Z",
 	"issue": 3,
 	"tags": ["已归档"],
-	"hidden": false
+	"hidden": false,
+	"scripts": ["article.js"],
+	"styles": ["article.css"]
 }

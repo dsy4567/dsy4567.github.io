@@ -44,6 +44,22 @@
 		"cover": {
 			"description": "封面图 URL",
 			"type": "string"
+		},
+		"scripts": {
+			"description": "文章级交互脚本，路径相对文章目录，仅支持 .js（ES Module）。模块可导出 main({ 容器, 文章信息 }) 并在正文挂载后执行，返回值作为换页时的清理函数。由构建脚本校验并规范化为站点绝对路径。",
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"uniqueItems": true
+		},
+		"styles": {
+			"description": "文章级交互样式，路径相对文章目录，仅支持 .css。样式表加载后不会随换页移除，选择器必须以 html[data-文章id=\"当前文章id\"] 为根（离开文章页时该属性会被移除），不得修改文章之外的样式。由构建脚本校验并规范化为站点绝对路径。",
+			"type": "array",
+			"items": {
+				"type": "string"
+			},
+			"uniqueItems": true
 		}
 	},
 	"required": ["updated", "date", "tags"],

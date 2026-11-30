@@ -1,0 +1,11 @@
+/* 文章级交互样式示例：只设置字体颜色与预留空间。
+   本表加载后不会随换页移除，因此选择器以 html 上的 data-文章id 为根：
+   离开本文时该属性会被移除，样式立刻失效，不会残留到其他页面 */
+html[data-文章id="markdown-test"] main > .右 x-demo-clock {
+	color: var(--accent-color);
+	/* 预留固定宽高，避免秒数跳动时正文重排 */
+	display: inline-block;
+	font-variant-numeric: tabular-nums;
+	min-height: 1em;
+	min-width: 8ch;
+}

@@ -20,6 +20,11 @@ let /** @type {文章信息[]} */ 所有文章信息 = [],
 	/** marked 的公式扩展只需注册一次，_main 在动态换页时会再次执行 */
 	数学扩展已注册 = false;
 
+/** 已发起的文章交互脚本加载：站点路径 → 模块 Promise，同一脚本只 import 一次 */
+const /** @type {Map<string, Promise<any>>} */ 交互脚本模块 = new Map();
+/** 当前页面已执行的文章交互脚本留下的清理函数，换页或重渲染前逆序调用 */
+const /** @type {(() => void)[]} */ 交互清理函数列表 = [];
+
 const og域名 = "dsy4567.github.io",
 	github仓库 = "dsy4567/dsy4567.github.io";
 
@@ -27,7 +32,7 @@ const og域名 = "dsy4567.github.io",
  * 强制预览文章：为 true 时，在白名单域名下拉取博客 Markdown 源文件
  * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章
  */
-const 免构建预览文章 = false;
+const 免构建预览文章 = true;
 /**
  * 强制预览文章的域名白名单：仅本地与开发域名，避免线上直接读取未构建的源文件。
  * 与 location.hostname 严格全等匹配（不含端口）
@@ -257,6 +262,12 @@ async function 渲染文章(当前文章信息) {
 		if (文章元素) 文章元素.classList.add("博客正文");
 		// 供 main.js 的「复制代码」埋点读取文章 id；挂在正文容器上，外链文章/免构建预览替换 article 后仍可读取
 		右.dataset.articleId = 当前文章信息.id;
+		// 供文章级样式定位：交互样式表加载后不随换页移除，靠 html 上的文章 id 天然避免残留到其他页面
+		document.documentElement.dataset.文章id = 当前文章信息.id;
+		// 正文已挂载：执行文章声明的交互脚本（脚本与样式的下载在 _main 中已提前发起）
+		await 执行交互脚本(当前文章信息, 右, 动态加载自增计数器拷贝);
+		// 脚本加载可能较慢：期间若已换页，后续步骤不得再往新页面上写
+		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
 		//#endregion
 
 		//#region 文章编辑历史
@@ -373,6 +384,82 @@ async function 渲染文章(当前文章信息) {
 				"加载失败, 加载时可能遇到了错误, 或此文章不存在。<a href=''>点击重试</a>";
 	}
 }
+
+//#region 文章交互脚本
+/**
+ * 提前发起文章交互资源的加载：样式立即插入 link，脚本立即 import，
+ * 正文挂载后再由 执行交互脚本 调用模块导出的 main。
+ * 加载失败只记录日志，不影响文章正文的展示
+ * @param {文章信息} 文章信息 当前文章信息
+ */
+function 预加载交互资源(文章信息) {
+	for (const 样式 of 文章信息.styles || [])
+		添加样式(样式).catch(错误 => console.error("文章样式加载失败:", 样式, 错误));
+	for (const 脚本 of 文章信息.scripts || []) 获取交互脚本模块(脚本);
+}
+
+/**
+ * 取得文章交互脚本模块：同一路径只 import 一次，重复调用复用同一个 Promise。
+ * 加载失败时清除缓存并 resolve 出 undefined，下次进入本文时可重试
+ * @param {string} 脚本 脚本的站点绝对路径
+ * @returns {Promise<any>}
+ */
+function 获取交互脚本模块(脚本) {
+	let 加载 = 交互脚本模块.get(脚本);
+	if (加载) return 加载;
+	加载 = import(脚本).catch(错误 => {
+		console.error("文章脚本加载失败:", 脚本, 错误);
+		交互脚本模块.delete(脚本);
+	});
+	交互脚本模块.set(脚本, 加载);
+	return 加载;
+}
+
+/**
+ * 执行当前文章声明的交互脚本：正文挂载后调用各模块导出的 main。
+ * 清理函数由脚本自行返回，留待换页时由 清理交互 执行；
+ * 期间插入的 link/script 不清理，样式与模块由 添加样式 / 动态 import 的缓存复用
+ * @param {文章信息} 文章信息
+ * @param {HTMLElement} 容器 正文容器
+ * @param {number} 动态加载自增计数器拷贝 发起渲染时的代次
+ * @returns {Promise<void>}
+ */
+async function 执行交互脚本(文章信息, 容器, 动态加载自增计数器拷贝) {
+	for (const 脚本 of 文章信息.scripts || []) {
+		const 模块 = await 获取交互脚本模块(脚本);
+		// 加载期间已换页：本次结果不再属于当前页面
+		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+		if (typeof 模块?.main !== "function") continue;
+		try {
+			const 清理 = await 模块.main({ 容器, 文章信息 });
+			// main 可能是异步的：等它 resolve 期间若已换页，只能就地收尾，不能再登记到清理列表
+			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) {
+				if (typeof 清理 === "function") 清理();
+				return;
+			}
+			if (typeof 清理 === "function") 交互清理函数列表.push(清理);
+		} catch (错误) {
+			console.error("文章脚本执行失败:", 脚本, 错误);
+			容器.dataset.交互失败 = "";
+		}
+	}
+}
+
+/**
+ * 逆序执行当前页面交互脚本留下的清理函数。
+ * 只回收脚本自己的状态（监听器、定时器等），不处理 link/script 标签
+ */
+function 清理交互() {
+	while (交互清理函数列表.length) {
+		const 清理 = 交互清理函数列表.pop();
+		try {
+			清理?.();
+		} catch (错误) {
+			console.error("文章脚本清理失败:", 错误);
+		}
+	}
+}
+//#endregion
 
 /** 评论区的提前触发距离：评论区距视口这么近才请求并渲染评论 */
 const 评论提前触发距离 = "600px";
@@ -911,6 +998,16 @@ async function _main() {
 	// 旧版 ?id= 参数存在时不渲染列表，由 重定向到博文() 改为加载文章页；
 	// 必须在首个 await 前同步读取，重定向的 replaceState 执行后该参数即被移除
 	const 旧版id = U.searchParams.get("id");
+	// 同样在首个 await 前读出文章信息并立即发起交互资源加载：
+	// 脚本与样式不必等 marked 就位，越早开始下载越早可用
+	const 当前文章信息script = qs("script#当前文章信息");
+	let /** @type {文章信息 | null} */ 当前文章信息 = 当前文章信息script
+			? // @ts-ignore
+				JSON.parse(当前文章信息script?.text)
+			: null;
+	gd("当前文章信息")?.remove();
+	if (当前文章信息) 预加载交互资源(当前文章信息);
+
 	await 添加脚本("/js/lib/marked.min.js");
 	await 添加脚本("/js/lib/marked-math.js");
 	// 浏览器端先产出待渲染节点：文章页在插入文档前用 KaTeX 填充，列表页则由
@@ -919,12 +1016,6 @@ async function _main() {
 		数学扩展已注册 = true;
 		数学扩展.注册数学扩展(marked, { 渲染公式: 数学扩展.创建待渲染公式 });
 	}
-	const 当前文章信息script = qs("script#当前文章信息");
-	let /** @type {文章信息 | null} */ 当前文章信息 = 当前文章信息script
-			? // @ts-ignore
-				JSON.parse(当前文章信息script?.text)
-			: null;
-	gd("当前文章信息")?.remove();
 
 	if (当前文章信息) 渲染文章(当前文章信息);
 	else if (获取清理后一级路径() === "/blog" && !旧版id) 渲染文章列表(U);
@@ -935,6 +1026,10 @@ _main();
 addEventListener("URL发生变化", () => {
 	if (路径 !== 获取清理后当前路径()) {
 		路径 = 获取清理后当前路径();
+		// 换页时先让上一篇文章的交互脚本自行收尾（main.js 在替换正文前派发此事件，旧 DOM 仍在）
+		清理交互();
+		// 离开当前文章：摘掉文章 id，文章级样式立即失效，不必等新内容写入
+		delete document.documentElement.dataset.文章id;
 		[
 			...(document.getElementsByClassName("目录") || []),
 			...(document.getElementsByClassName("标签") || []),
@@ -953,4 +1048,6 @@ _global["blog.js"] = () => ({
 	渲染文章列表,
 	渲染文章,
 	高亮代码,
+	执行交互脚本,
+	清理交互,
 });

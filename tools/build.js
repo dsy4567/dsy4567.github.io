@@ -96,6 +96,8 @@ const 顶部大图优先级 = {
  * @property {string|null} issue - 关联的 GitHub Issue 链接，无则为 null
  * @property {string[]} tags - 标签列表
  * @property {string} [url] - 外链文章地址（存在时页面仅显示加载提示）
+ * @property {string[]} [scripts] - 文章级交互脚本（构建期规范化为站点绝对路径）
+ * @property {string[]} [styles] - 文章级交互样式（构建期规范化为站点绝对路径）
  * @property {string} [html] - 渲染后的文章 HTML（仅存在于聚合数据中，输出 JSON 时剔除）
  */
 
@@ -125,6 +127,7 @@ const 顶部大图优先级 = {
  * @typedef {object} 文件状态
  * @property {string} hash - 内容去空白后计算的 SHA-256 十六进制（静态页面取 <main> 元素，blog.html 取 json/blog.json 聚合数据，ncm.json 为歌曲关键元数据）
  * @property {string} updated - 内容修改时间（ISO 8601 + Z 后缀，UTC）
+ * @property {string} [resourcesHash] - 文章声明的交互脚本与样式的内容 hash（仅有交互资源的文章才有）
  */
 
 /**
@@ -174,6 +177,40 @@ function 获取默认封面(文章id) {
  */
 function loadTemplate() {
 	return fs.readFileSync(CONFIG.templatePath, "utf-8");
+}
+
+/**
+ * 规范化文章声明的交互资源路径：只接受相对文章目录的同源相对路径，
+ * 扩展名与磁盘上的文件都必须符合要求，返回站点绝对路径（如 /blog/<id>/article.js）。
+ * 校验失败直接抛错：交互资源缺失在浏览器端只会静默失效，构建期报错才能及时暴露
+ * @param {string} 文章id - 文章目录名
+ * @param {unknown} 列表 - article.json 中的 scripts / styles 字段
+ * @param {".js" | ".css"} 扩展名 - 允许的扩展名
+ * @param {string} 字段名 - 字段名，用于报错提示
+ * @returns {string[]} 规范化后的站点绝对路径（去重且保持声明顺序）
+ */
+function 规范化交互资源(文章id, 列表, 扩展名, 字段名) {
+	if (列表 === undefined) return [];
+	if (!Array.isArray(列表)) throw new Error(`${文章id}: ${字段名} 必须是字符串数组`);
+	/** @type {string[]} */
+	const 结果 = [];
+	for (const 原始路径 of 列表) {
+		if (typeof 原始路径 !== "string" || !原始路径)
+			throw new Error(`${文章id}: ${字段名} 含有无效路径 ${JSON.stringify(原始路径)}`);
+		// 绝对路径、协议地址、协议相对地址都不属于「文章目录内的资源」
+		if (原始路径.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(原始路径))
+			throw new Error(`${文章id}: ${字段名} 只支持相对文章目录的路径，收到 ${原始路径}`);
+		const 相对路径 = path.posix.normalize(原始路径);
+		if (相对路径.split("/").includes(".."))
+			throw new Error(`${文章id}: ${字段名} 不能跳出文章目录，收到 ${原始路径}`);
+		if (path.posix.extname(相对路径) !== 扩展名)
+			throw new Error(`${文章id}: ${字段名} 只支持 ${扩展名} 文件，收到 ${原始路径}`);
+		if (!fs.existsSync(path.join(CONFIG.blogDir, 文章id, 相对路径)))
+			throw new Error(`${文章id}: ${字段名} 引用的文件不存在：${原始路径}`);
+		const 站点路径 = `/blog/${文章id}/${相对路径}`;
+		if (!结果.includes(站点路径)) 结果.push(站点路径);
+	}
+	return 结果;
 }
 
 /**
@@ -415,21 +452,35 @@ function syncFileStates() {
 		const content = fs.readFileSync(mdPath, "utf-8");
 		const hash = computeFileHash(content);
 		const relPath = `blog/${entry}/index.md`;
+		const metaRaw = fs.readFileSync(metaPath, "utf-8");
+		const meta = jsonfile.readFileSync(metaPath);
+
+		// 文章声明的交互脚本与样式也属于文章内容：改动它们同样要更新 updated。
+		// 单独存放在 resourcesHash 而不是并入 hash，否则算法一变会让所有文章的 updated 被批量刷新
+		const 交互资源 = [
+			...规范化交互资源(entry, meta.scripts, ".js", "scripts"),
+			...规范化交互资源(entry, meta.styles, ".css", "styles"),
+		];
+		const resourcesHash = 交互资源.length
+			? computeFileHash(
+					交互资源
+						.map(站点路径 => fs.readFileSync(path.join(projectRoot, 站点路径), "utf-8"))
+						.join("\n")
+				)
+			: "";
 
 		const prev = states[relPath];
 		let updated;
-		if (!prev) {
-			// 首次追踪：用 article.json 的 date 作为初始 updated
-			const initialMeta = jsonfile.readFileSync(metaPath);
-			updated = new Date(initialMeta.date || new Date()).toISOString();
-		} else if (prev.hash !== hash) updated = now;
+		// 首次追踪：用 article.json 的 date 作为初始 updated
+		if (!prev) updated = new Date(meta.date || new Date()).toISOString();
+		else if (prev.hash !== hash || (prev.resourcesHash ?? "") !== resourcesHash)
+			updated = now;
 		else updated = prev.updated;
 
-		states[relPath] = { hash, updated };
+		states[relPath] = resourcesHash ? { hash, updated, resourcesHash } : { hash, updated };
 
 		// 同步写回 article.json 的 updated：用文本替换以保留原格式
 		// （缩进、键顺序、数组单行写法等），避免不必要 diff
-		const metaRaw = fs.readFileSync(metaPath, "utf-8");
 		const updatedRegex = /(\s*"updated"\s*:\s*)"[^"]*"/;
 		if (updatedRegex.test(metaRaw)) {
 			const newMetaRaw = metaRaw.replace(updatedRegex, `$1"${updated}"`);
@@ -623,6 +674,12 @@ class ArticleBuilder {
 
 		meta.issue = meta.issue || null;
 		meta.tags = meta.tags || [];
+		// 文章级交互资源：路径相对文章目录，构建期校验并规范化为站点绝对路径，
+		// 运行时由 js/blog.js 直接使用，无需再拼路径。未声明时不落字段，避免无关文章多出空数组
+		const 交互脚本 = 规范化交互资源(articleDir, meta.scripts, ".js", "scripts");
+		const 交互样式 = 规范化交互资源(articleDir, meta.styles, ".css", "styles");
+		if (交互脚本.length) meta.scripts = 交互脚本;
+		if (交互样式.length) meta.styles = 交互样式;
 
 		const processedHtml = processArticleImages(parsedHtml);
 
@@ -672,6 +729,17 @@ class ArticleBuilder {
 			html = html.replace(
 				"\t\t<!-- END PRELOAD -->",
 				`\t\t<link rel="stylesheet" href="/css/katex.min.css" />\n\t\t<!-- END PRELOAD -->`
+			);
+
+		// 文章级交互资源：直接访问时由浏览器预加载（站内换页的 head 不参与解析，由 js/blog.js 自行发起加载）
+		const 交互预加载 = [
+			...(meta.styles || []).map(href => `<link rel="preload" as="style" href="${href}" />`),
+			...(meta.scripts || []).map(href => `<link rel="modulepreload" href="${href}" />`),
+		].join("\n\t\t");
+		if (交互预加载)
+			html = html.replace(
+				"\t\t<!-- END PRELOAD -->",
+				`\t\t${交互预加载}\n\t\t<!-- END PRELOAD -->`
 			);
 
 		// Open Graph
@@ -733,7 +801,7 @@ class ArticleBuilder {
 		html = replaceTemplateBlock(
 			html,
 			"MAIN",
-			`${mainContent}\n\t\t\t\t<script id="当前文章信息" type="application/json">${JSON.stringify(tempMeta)}</script>${小组件script}`
+			`${mainContent}\n\t\t\t\t<script id="当前文章信息" type="application/json">${JSON.stringify(tempMeta).replaceAll("<", "\\u003c")}</script>${小组件script}`
 		);
 
 		const outputPath = path.join(CONFIG.blogDir, meta.id, "index.html");
@@ -849,7 +917,7 @@ class SiteGenerator {
 	 * @returns {void}
 	 */
 	generateJson() {
-		const cleanArticles = this.articles.map(({ html, ...meta }) => {
+		const cleanArticles = this.articles.map(({ html, scripts, styles, ...meta }) => {
 			const tempMeta = structuredClone(meta);
 			tempMeta.cover = tempMeta._originalCover;
 			delete tempMeta._originalCover;

@@ -90,6 +90,10 @@ type 文章信息 = {
 	cover?: string;
 	url?: string;
 	hidden?: boolean;
+	/** 文章级交互脚本的站点绝对路径（由构建脚本规范化，见 tools/build.js） */
+	scripts?: string[];
+	/** 文章级交互样式的站点绝对路径（由构建脚本规范化，见 tools/build.js） */
+	styles?: string[];
 };
 type 渲染图标选项 = {
 	要渲染图标的元素?: SVGSVGElement[] | HTMLCollectionOf<SVGSVGElement>;
