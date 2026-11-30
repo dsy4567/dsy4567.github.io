@@ -73,6 +73,8 @@ section#我 > br {
 /* ==================== @media ==================== */
 :root {
 	--bg-color: #f7f7f7;
+	/* --bg-color 叠加 0.9 不透明度的结果，移动端左栏半透明背景用，修改 --bg-color 时需同步 */
+	--bg-color-translucent: #f7f7f7e6;
 	--surface-1: #ffffff;
 	--surface-2: #f2f2f2;
 	--text-color: #222;
@@ -86,6 +88,7 @@ section#我 > br {
 @media (prefers-color-scheme: dark) {
 	:root {
 		--bg-color: #18171c;
+		--bg-color-translucent: #18171ce6;
 		--surface-1: #222027;
 		--surface-2: #2a2931;
 		--text-color: #ccc;
@@ -99,6 +102,7 @@ section#我 > br {
 }
 :root.深色 {
 	--bg-color: #18171c;
+	--bg-color-translucent: #18171ce6;
 	--surface-1: #222027;
 	--surface-2: #2a2931;
 	--text-color: #ccc;
@@ -111,6 +115,7 @@ section#我 > br {
 }
 :root.浅色 {
 	--bg-color: #f7f7f7;
+	--bg-color-translucent: #f7f7f7e6;
 	--surface-1: #ffffff;
 	--surface-2: #f2f2f2;
 	--text-color: #222;
@@ -760,6 +765,8 @@ footer#copyright {
 	main .左 > section {
 		margin-left: var(--margin-x);
 		margin-right: var(--margin-x);
+		/* 半透明，让顶部大图透出 */
+		background-color: var(--bg-color-translucent);
 	}
 	main > #分界线 {
 		display: none !important;
