@@ -27,6 +27,14 @@ const 东八区偏移 = 8 * 3600e3;
  */
 const 当天剩余秒数 = () => 86400 - (Math.floor((Date.now() + 东八区偏移) / 1000) % 86400);
 
+/** 东八区次日零点的时间戳：各节点算出的值一致，与「收到响应的时刻」无关 */
+const 取次日零点时间戳 = () =>
+	Math.floor((Date.now() + 东八区偏移) / 86400e3) * 86400e3 + 86400e3 - 东八区偏移;
+
+/** 东八区次日零点的可读时间串（如 2026-12-01T00:00:00+08:00）：写进自定义响应头供人直接看懂 */
+const 取次日零点表示 = () =>
+	new Date(取次日零点时间戳() + 东八区偏移).toISOString().replace(".000Z", "+08:00");
+
 /**
  * 取第 1 名歌曲的歌词：失败返回 null，缺歌词不该让整块内容失败
  * @param {number} id
@@ -49,6 +57,8 @@ async function f(/** @type {Request} */ req) {
 			status: 307,
 			headers: {
 				location: 网址.origin + 网址.pathname,
+				// 站点同时部署在 GitHub Pages，届时重定向本身也是跨域请求，未放开来源会被 CORS 拦下
+				"access-control-allow-origin": "*",
 				"cache-control": "public, max-age=86400",
 			},
 		});
@@ -84,9 +94,12 @@ async function f(/** @type {Request} */ req) {
 			"content-type": "application/json;charset=utf-8",
 			// 站点同时部署在 GitHub Pages，届时本接口是跨域请求，故放开来源
 			"access-control-allow-origin": "*",
-			// 正常结果缓存到当天结束；stale-while-revalidate 给满一天：
+			// 正常结果在 CDN 缓存到当天结束；stale-while-revalidate 给满一天：
 			// 零点后首个访客也直接拿到旧缓存（不等回源），由后台刷新
-			"cache-control": `public, max-age=0, s-maxage=${当天剩余秒数()}, stale-while-revalidate=86400`,
+			// 浏览器最多留 1 小时（且不超过当天结束）：排行不必秒级新鲜，但也不该整天不更新
+			"cache-control": `public, max-age=${Math.min(3600, 当天剩余秒数())}, s-maxage=${当天剩余秒数()}, stale-while-revalidate=86400`,
+			// 数据到当天结束就作废，用自定义头以北京时间直白标出，不占用标准的 Expires（缓存行为已由上面的 max-age 定好）
+			"x-expires-at": 取次日零点表示(),
 		},
 	});
 }

@@ -63,16 +63,6 @@ type 副歌信息 = {
 	/** 毫秒 */ endTime: number;
 	ugcLocked: number;
 };
-type 最近在听缓存 = {
-	/** 缓存过期时间戳（东八区当天 23:59:59.999） */
-	过期时间: number;
-	/** 已按 score 降序排列并截断的排行项 */
-	排行项: 最近在听项[];
-	/** 第 1 名歌曲的原始歌词接口响应 */
-	歌词原始?: { lrc?: { lyric?: string } } | null;
-	/** 第 1 名歌曲的原始副歌接口响应 */
-	副歌原始?: { code?: number; chorus?: 副歌信息[] } | null;
-};
 type 精选歌词 = {
 	行: string[];
 	歌手: string;
