@@ -337,6 +337,7 @@ code {
 	background-color: var(--overlay);
 	border: var(--border);
 	border-radius: 6px;
+	color: var(--text-color-contrast);
 	font-family: "Source Code Pro", "等宽回退", monospace;
 	font-size: 0.875em !important;
 	padding: 0 4px;
