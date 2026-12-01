@@ -78,7 +78,9 @@ section#我 > br {
 	--surface-1: #ffffff;
 	--surface-2: #f2f2f2;
 	--text-color: #222;
-	--text-color-contrast: #000;
+	--text-color-contrast-light: #000;
+	--text-color-contrast-dark: #fff;
+	--text-color-contrast: var(--text-color-contrast-light);
 	--overlay-soft: #8881;
 	--overlay: #8885;
 	--overlay-strong: #888;
@@ -92,7 +94,7 @@ section#我 > br {
 		--surface-1: #222027;
 		--surface-2: #2a2931;
 		--text-color: #ccc;
-		--text-color-contrast: #fff;
+		--text-color-contrast: var(--text-color-contrast-dark);
 		--overlay-soft: #3333;
 		--overlay: #fff2;
 		--overlay-strong: #888;
@@ -106,7 +108,7 @@ section#我 > br {
 	--surface-1: #222027;
 	--surface-2: #2a2931;
 	--text-color: #ccc;
-	--text-color-contrast: #fff;
+	--text-color-contrast: var(--text-color-contrast-dark);
 	--overlay-soft: #3333;
 	--overlay: #fff2;
 	--overlay-strong: #888;
@@ -119,7 +121,7 @@ section#我 > br {
 	--surface-1: #ffffff;
 	--surface-2: #f2f2f2;
 	--text-color: #222;
-	--text-color-contrast: #000;
+	--text-color-contrast: var(--text-color-contrast-light);
 	--overlay-soft: #8881;
 	--overlay: #8885;
 	--overlay-strong: #888;
@@ -429,6 +431,7 @@ input {
 }
 
 .淡化 {
+	color: var(--text-color-contrast);
 	opacity: 0.7;
 }
 
@@ -690,7 +693,6 @@ section#我 > #关注被关注码龄 {
 	margin-top: 2em;
 }
 #一言 .作者 {
-	opacity: 0.7;
 	text-align: end;
 	padding-top: 4px;
 }
@@ -822,7 +824,6 @@ x-163music {
 	height: 64px;
 }
 
-
 /* ==================== LaTeX 公式 ==================== */
 /* 块级公式容器同时承担溢出滚动：长公式在窄屏可横向滚动，不会撑破正文宽度 */
 .数学.块级 {
@@ -839,8 +840,4 @@ x-163music {
 /* 渲染失败时 KaTeX 输出 .katex-error，统一用等宽字体显示原始 TeX */
 .数学 > .katex-error {
 	font-family: monospace;
-}
-/* 列表页等场景的占位文案：弱化为辅助文字，避免抢走标题与摘要的注意力 */
-.数学.占位 {
-	opacity: 0.7;
 }

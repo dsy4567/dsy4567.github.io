@@ -403,6 +403,7 @@ fetch("/json/icon.json")
 		语句.classList.add("语句");
 		作者.innerText = `—— ${一言json.from_who || ""} 「${一言json.from || "未知"}」`;
 		作者.classList.add("作者");
+		作者.classList.add("淡化");
 		一言元素.innerHTML = "";
 		一言元素.append(语句, 作者);
 		链接.href = "https://hitokoto.cn/?uuid=" + 一言json.uuid;

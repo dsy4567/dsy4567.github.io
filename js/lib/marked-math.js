@@ -74,7 +74,7 @@
 	 */
 	function 创建占位公式(tex, 是否块级) {
 		const 标签 = 是否块级 ? "div" : "span",
-			类名 = 是否块级 ? `${数学类名} 块级 占位` : `${数学类名} 行内 占位`;
+			类名 = 是否块级 ? `${数学类名} 块级 淡化` : `${数学类名} 行内 淡化`;
 		return `<${标签} class="${类名}">${获取占位文案(是否块级)}</${标签}>${是否块级 ? "\n" : ""}`;
 	}
 
@@ -87,7 +87,7 @@
 		for (const 元素 of 容器.querySelectorAll(`.${数学类名}[data-tex]`)) {
 			const 是否块级 = 元素.classList.contains("块级");
 			元素.textContent = 获取占位文案(是否块级);
-			元素.classList.add("占位");
+			元素.classList.add("淡化");
 			元素.removeAttribute("data-tex");
 		}
 	}

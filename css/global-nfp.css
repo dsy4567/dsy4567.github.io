@@ -1284,6 +1284,9 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	margin: 4px;
 	transition: var(--transition) background-color;
 }
+.网易云音乐-最近在听-播放排行项-歌曲信息 .淡化 {
+	color: var(--text-color-contrast-dark);
+}
 .网易云音乐-最近在听-播放排行项:hover > .网易云音乐-最近在听-播放排行项-歌曲信息,
 .网易云音乐-最近在听-播放排行项:hover > .网易云音乐-最近在听-播放排行项-排名,
 .网易云音乐-最近在听-播放排行项:focus-visible > .网易云音乐-最近在听-播放排行项-歌曲信息,
