@@ -15,6 +15,25 @@ const umami_website_id = "0594568b-2cd6-49f0-ab68-ee7893595cb2";
 const 启用统计的域名 = ["dsy4567.icu"];
 
 export default (() => {
+	//#region 清理残留的谷歌统计 cookie
+	// 站点已移除 Google 统计（见提交 8409dcf），访客浏览器里仍可能残留 _ga 系列 cookie。
+	// GA4 默认以 cookie_domain=auto 写入，在 dsy4567.icu 下即 Domain=.dsy4567.icu，
+	// 故只在 *.dsy4567.icu 清理；dsy4567.github.io 的残留按站长要求保留
+	if (
+		location.hostname === "dsy4567.icu" ||
+		location.hostname.endsWith(".dsy4567.icu")
+	)
+		for (const 项 of document.cookie.split(";")) {
+			const 名 = 项.split("=")[0].trim();
+			if (!/^(_ga|_gid|_gat|_gcl|_gac|__utm)/.test(名)) continue;
+			// 删除必须与写入时的 domain、path 一致，故 host-only 与两种域写法各删一次
+			for (const 域 of ["", "dsy4567.icu", ".dsy4567.icu"])
+				document.cookie = `${名}=; path=/; max-age=0${
+					域 ? "; domain=" + 域 : ""
+				}${location.protocol === "https:" ? "; secure" : ""}`;
+		}
+	//#endregion
+
 	// 站长自查时在控制台 localStorage.setItem("测试-不插入统计脚本", "")，即可不把自己计入统计（刷新生效）
 	if (
 		localStorage.getItem("测试-不插入统计脚本") !== null ||
