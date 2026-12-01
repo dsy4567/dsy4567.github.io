@@ -306,3 +306,4 @@ if (正文元素)
 ## 参考资源
 
 [网易云api文档](node_modules/@neteasecloudmusicapienhanced/api/public/docs/home.md)
+[Gitmoji 规范](/.trae/rules/git-commit-message.md)
