@@ -16,6 +16,6 @@
 			"/*": ["./*"]
 		}
 	},
-	"include": ["js/**/*", "json/**/*", "*.html"],
+	"include": ["js/**/*", "json/**/*", "*.html", "blog/**/*.js"],
 	"exclude": ["node_modules", "**/node_modules/*", "tools/**/*", "api/**/*"]
 }
