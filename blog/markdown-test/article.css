@@ -33,6 +33,7 @@ html[data-文章id="markdown-test"] main > .右 .歌单批量加载-容器 {
 	margin-top: 12px;
 	overflow-y: auto;
 	width: 100%;
+	scrollbar-gutter: stable both-edges;
 }
 
 /* 卡片宿主自带 64px 高度，固定不收缩，内容超出时交给容器滚动 */
