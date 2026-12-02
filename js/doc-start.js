@@ -191,11 +191,20 @@ function 读取强调色() {
 	return 读取主题设置().强调色;
 }
 /**
+ * 系统是否启用了强制配色（如 Windows 高对比度）。此时颜色由系统接管，
+ * 主题固定等同「自动」，只跟随系统深浅色，且界面隐藏主题切换入口
+ * @returns {boolean}
+ */
+function 系统强制配色() {
+	return matchMedia("(forced-colors: active)").matches;
+}
+/**
  * 判断当前生效的背景是否为深色（自动模式跟随系统偏好）
  * @returns {boolean}
  */
 function 当前是否深色() {
-	const 模式 = 读取背景模式();
+	// 强制配色下忽略用户设置，固定按「自动」处理（不覆写 localStorage，关闭后恢复原设置）
+	const 模式 = 系统强制配色() ? "自动" : 读取背景模式();
 	if (模式 === "深色") return true;
 	if (模式 === "浅色") return false;
 	return matchMedia("(prefers-color-scheme: dark)").matches;
@@ -244,6 +253,8 @@ function 刷新主题() {
 
 // 尽早应用主题，避免加载闪烁
 刷新主题();
+// 强制配色开启/关闭时立即重算主题（开启即等同切到「自动」）
+matchMedia("(forced-colors: active)").addEventListener("change", 刷新主题);
 //#endregion
 
 let DOMContentLoaded = false,

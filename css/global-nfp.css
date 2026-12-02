@@ -245,70 +245,6 @@ div#侧边按钮容器 {
 }
 
 /* ==================== @media ==================== */
-@media (forced-colors: active) {
-	:root {
-		--bg-color: #000 !important;
-		--border-color: #fff !important;
-		--surface-1: #000 !important;
-		--surface-2: #000 !important;
-		--text-color: #fff !important;
-		--overlay: #0000 !important;
-		--overlay-soft: #000 !important;
-		--overlay-soft: #000 !important;
-		--overlay-soft: #0008 !important;
-		--link-color: #ffff00 !important;
-		--accent-color: #ffff00 !important;
-		--accent-color-transparent: #0000 !important;
-		--accent-text-color: #fff !important;
-	}
-	a:hover {
-		outline: 2px solid var(--accent-color);
-	}
-	html {
-		scrollbar-color: unset !important;
-	}
-}
-@media (prefers-color-scheme: light) {
-	@media (forced-colors: active) {
-		:root {
-			--bg-color: #fff !important;
-			--surface-1: #fff !important;
-			--surface-2: #fff !important;
-			--text-color: #000 !important;
-			--overlay: #0000 !important;
-			--overlay-strong: #fff !important;
-			--selection-bg: #000 !important;
-			--link-color: #0000ff !important;
-			--accent-color: #0000ff !important;
-			--accent-color-transparent: #0000 !important;
-			--accent-text-color: #000 !important;
-		}
-	}
-}
-@media (prefers-contrast: more) {
-	/* 高对比度偏好：正文色取纯黑/纯白。选择器用 html 而非 :root，
-	   以便 @media print 中同特异性的黑字 !important 仍能靠源码顺序覆盖 */
-	html {
-		--text-color: var(--text-color-contrast) !important;
-	}
-	:root {
-		--border-color: var(--border-color-strong) !important;
-	}
-	div#侧边按钮容器 {
-		--border: 1px solid var(--border-color-strong) !important;
-		--border-soft: var(--border) !important;
-	}
-	blockquote {
-		border-color: var(--accent-color) !important;
-	}
-	table,
-	th,
-	td,
-	hr,
-	.元数据 {
-		border-color: var(--border-color-strong) !important;
-	}
-}
 @media print {
 	html,
 	body {
@@ -392,6 +328,7 @@ div#侧边按钮容器 {
 
 /* ==================== ::* ==================== */
 body::selection {
+	/* TODO: --selection-bg 死代码要修 */
 	background-color: var(--accent-color);
 	color: var(--accent-text-color);
 }
@@ -668,7 +605,7 @@ section#我 > .头像:hover {
 .标签 > div > a {
 	color: var(--text-color);
 	background-color: var(--accent-color-transparent);
-	border: 1px solid transparent;
+	border: 1px solid var(--accent-color-transparent);
 	border-radius: var(--border-radius);
 	line-height: 3;
 	margin-left: 0px;
@@ -889,7 +826,8 @@ div#侧边按钮容器 .更多选项 + .更多选项 {
 }
 .侧边按钮容器-更多选项-按钮.激活,
 .侧边按钮容器-更多选项-按钮:active {
-	background-color: var(--overlay);
+	background-color: var(--active-color);
+	color: var(--active-text-color);
 }
 
 /* ==================== 侧边按钮-关闭侧边按钮 ==================== */
@@ -1036,7 +974,8 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 
 .网易云音乐-播放列表-歌单项:hover,
 .网易云音乐-播放列表-歌单项:focus-visible {
-	background-color: var(--overlay);
+	background-color: var(--active-color);
+	color: var(--active-text-color);
 }
 .网易云音乐-播放列表-歌单项.正在播放 {
 	background-color: var(--accent-color-transparent);
@@ -1193,11 +1132,6 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	justify-content: space-between;
 	align-items: center;
 	position: relative;
-	transition: var(--transition) border;
-}
-.网易云音乐-最近在听-播放排行项:hover,
-.网易云音乐-最近在听-播放排行项:focus-visible {
-	border: var(--border-strong);
 }
 .网易云音乐-最近在听-播放排行项:hover::after,
 .网易云音乐-最近在听-播放排行项:focus-visible::after {
@@ -1477,3 +1411,145 @@ x-163music:not(.已加载)::before {
 	animation: 高频闪烁 5s linear infinite;
 }
 
+/* ==================== @media/无障碍 ==================== */
+@media (forced-colors: active) {
+	:root {
+		--active-color: #0000ff !important;
+		--active-text-color: #fff !important;
+		--bg-color: #000 !important;
+		--border-color: #fff !important;
+		--surface-1: #000 !important;
+		--surface-2: #000 !important;
+		--text-color: #fff !important;
+		--text-color-contrast: #fff !important;
+		--overlay: #fff !important;
+		--overlay-strong: #000 !important;
+		--overlay-soft: #fff !important;
+		--link-color: #ffff00 !important;
+		--accent-color: #ffff00 !important;
+		--accent-color-transparent: #0000ff !important;
+		--accent-text-color: #000 !important;
+	}
+	*,
+	*::before,
+	*::after {
+		forced-color-adjust: none;
+	}
+	.淡化 {
+		color: inherit;
+		font-style: italic;
+		opacity: 1;
+	}
+	a:hover {
+		outline: 2px solid var(--accent-color);
+	}
+	code {
+		background-color: transparent;
+		border-color: var(--border-color);
+	}
+	html {
+		scrollbar-color: unset !important;
+	}
+	body {
+		/* 增强可读性 */
+		font-family: sans-serif;
+		/* Chrome 131+ 无色 emoji，接受兼容性问题 */
+		font-variant-emoji: text;
+	}
+	blockquote {
+		border: 1px solid var(--accent-color);
+		border-left: 4px solid var(--accent-color);
+	}
+	nav#导航栏 {
+		background-color: var(--overlay-strong);
+	}
+	/* --overlay 在此兼作边框色（实色），遮罩需保留透明度，故单独指定 */
+	.进度条外面 {
+		background-color: #fff8;
+	}
+	pre code.hljs,
+	pre code.hljs * {
+		background-color: transparent !important;
+		color: var(--text-color) !important;
+	}
+	main .左 > section {
+		background-color: var(--bg-color);
+	}
+	main > .右 :where(h1, h2, h3, h4, h5, h6)::before {
+		opacity: 0.5;
+	}
+	:is(h1, h2, h3, h4, h5, h6).含图标::before {
+		background: var(--accent-color);
+		opacity: 1;
+	}
+	.侧边按钮容器-无更多选项,
+	.侧边按钮容器-拥有更多选项 {
+		opacity: 1;
+	}
+	.侧边按钮容器-拥有更多选项#切换主题 {
+		visibility: hidden;
+		pointer-events: none;
+	}
+	.侧边按钮容器-更多选项-按钮.激活,
+	.侧边按钮容器-更多选项-按钮:active,
+	.网易云音乐-播放列表-歌单项.正在播放 {
+		color: var(--accent-color) !important;
+		background-color: var(--active-color);
+		/* TODO: 测试一段时间无问题后，需要移除其他位置的同声明 */
+		forced-color-adjust: none;
+	}
+	.网易云音乐-最近在听-播放排行项::before,
+	.网易云音乐-最近在听-播放排行项-歌曲信息,
+	.网易云音乐-最近在听-播放排行项-排名 {
+		background: #000;
+	}
+}
+@media (prefers-color-scheme: light) {
+	@media (forced-colors: active) {
+		:root {
+			--active-color: #ffff00 !important;
+			--active-text-color: #000 !important;
+			--bg-color: #fff !important;
+			--border-color: #000 !important;
+			--surface-1: #fff !important;
+			--surface-2: #fff !important;
+			--text-color: #000 !important;
+			--text-color-contrast: #000 !important;
+			--overlay: #000 !important;
+			--overlay-strong: #fff !important;
+			--selection-bg: #000 !important;
+			--link-color: #0000ff !important;
+			--accent-color: #0000ff !important;
+			--accent-color-transparent: #ffff00 !important;
+			--accent-text-color: #fff !important;
+		}
+		/* --overlay 在此兼作边框色（实色），遮罩需保留透明度，故单独指定 */
+		.进度条外面 {
+			background-color: #0008;
+		}
+	}
+}
+@media (prefers-contrast: more) {
+	/* 高对比度偏好：正文色取纯黑/纯白。选择器用 html 而非 :root，
+	   以便 @media print 中同特异性的黑字 !important 仍能靠源码顺序覆盖 */
+	html {
+		--text-color: var(--text-color-contrast) !important;
+	}
+	:root {
+		--border-color: var(--border-color-strong) !important;
+	}
+	div#侧边按钮容器 {
+		--border: 1px solid var(--border-color-strong) !important;
+		--border-soft: var(--border) !important;
+	}
+	blockquote {
+		border-color: var(--accent-color) !important;
+	}
+	table,
+	th,
+	td,
+	hr,
+	.元数据 {
+		border-color: var(--border-color-strong) !important;
+	}
+}

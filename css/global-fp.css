@@ -72,6 +72,8 @@ section#我 > br {
 
 /* ==================== @media ==================== */
 :root {
+	--active-color: var(--overlay);
+	--active-text-color: var(--text-color);
 	--bg-color: #f7f7f7;
 	/* --bg-color 叠加 0.9 不透明度的结果，移动端左栏半透明背景用，修改 --bg-color 时需同步 */
 	--bg-color-translucent: #f7f7f7e6;
@@ -120,7 +122,7 @@ section#我 > br {
 	--bg-color-translucent: #f7f7f7e6;
 	--surface-1: #ffffff;
 	--surface-2: #f2f2f2;
-	--text-color: #222;
+	--text-color: #000;
 	--text-color-contrast: var(--text-color-contrast-light);
 	--overlay-soft: #8881;
 	--overlay: #8885;
@@ -249,6 +251,7 @@ video {
 x-spoiler {
 	background-color: #000;
 	color: #000;
+	border: 1px solid #fff;
 	transition: var(--transition) color;
 }
 x-spoiler:hover,
@@ -311,6 +314,7 @@ article > h2:first-child {
 }
 main > .右 :where(h1, h2, h3, h4, h5, h6)::before {
 	background-color: var(--accent-color);
+	forced-color-adjust: none;
 	/* 用 opacity 而非 bgc:act 减少重绘量 */
 	opacity: var(--accent-color-opacity);
 	width: 4px;
@@ -396,7 +400,7 @@ tr:last-child > * {
 	border-bottom: none;
 }
 th {
-	background-color: var(--overlay);
+	background-color: var(--active-color);
 }
 table,
 th,
