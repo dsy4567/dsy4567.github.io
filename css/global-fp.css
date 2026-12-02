@@ -77,7 +77,7 @@ section#我 > br {
 	--bg-color-translucent: #f7f7f7e6;
 	--surface-1: #ffffff;
 	--surface-2: #f2f2f2;
-	--text-color: #222;
+	--text-color: #000;
 	--text-color-contrast-light: #000;
 	--text-color-contrast-dark: #fff;
 	--text-color-contrast: var(--text-color-contrast-light);
