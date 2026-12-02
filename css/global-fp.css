@@ -301,6 +301,7 @@ article > h2:first-child {
 	align-items: center;
 	justify-content: flex-start;
 	position: relative;
+	flex-wrap: wrap;
 }
 :is(section, article) :is(h1, h2, h3, h4, h5, h6)::before {
 	content: "";
