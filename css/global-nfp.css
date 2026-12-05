@@ -610,6 +610,8 @@ section#我 > .头像:hover {
 	line-height: 3;
 	margin-left: 0px;
 	padding: 0 8px;
+	min-width: 4em;
+	text-align: center;
 	white-space: nowrap;
 }
 
@@ -938,6 +940,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 }
 
 #网易云音乐 > #播放列表 {
+	--border-radius: 14px;
 	box-shadow:
 		inset 0 16px 10px -5px var(--accent-color-transparent),
 		inset 0 -16px 10px -5px var(--accent-color-transparent);
@@ -962,12 +965,13 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 	-webkit-touch-callout: none;
+	line-height: 1.375em;
 	list-style: none;
 	user-select: none;
 	white-space: nowrap;
 	width: calc(100% + -10px);
 	border-radius: var(--border-radius);
-	padding: 4px;
+	padding: 0.375em 0.75em;
 	margin-bottom: 4px;
 	position: relative;
 }
@@ -1264,8 +1268,8 @@ code.hljs::before {
 	content: attr(data-lang) " | 双击复制代码";
 	border-radius: var(--border-radius);
 	font-size: 0.5em;
-	margin: -12px;
-	opacity: 0.5;
+	margin: -1.75em -0.75em;
+	opacity: 0.7;
 	pointer-events: none;
 	position: absolute;
 }

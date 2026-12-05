@@ -176,7 +176,7 @@ html {
 	--border-color-strong: var(--overlay-strong);
 	--border: var(--border-width) var(--border-style) var(--border-color);
 	--border-strong: var(--border-width) var(--border-style) var(--border-color-strong);
-	--border-radius: 12px;
+	--border-radius: 18px;
 	--box-shadow-color: rgba(0, 0, 0, var(--accent-color-opacity));
 	--box-shadow: var(--box-shadow-color) 0px 0px 12px 0px;
 	--box-shadow-strong: var(--box-shadow-color) 0px 4px 16px 8px;
@@ -785,7 +785,7 @@ footer#copyright {
 		z-index: 2;
 		position: relative;
 		margin-top: 0;
-		padding-top: var(--border-radius);
+		padding-top: 10px;
 		padding-left: 0;
 		padding-right: 0;
 		overflow-y: unset;
