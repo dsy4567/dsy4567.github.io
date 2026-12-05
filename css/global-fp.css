@@ -95,7 +95,7 @@ section#我 > br {
 		--bg-color-translucent: #18171ce6;
 		--surface-1: #222027;
 		--surface-2: #2a2931;
-		--text-color: #ccc;
+		--text-color: #ddd;
 		--text-color-contrast: var(--text-color-contrast-dark);
 		--overlay-soft: #3333;
 		--overlay: #fff2;
@@ -109,7 +109,7 @@ section#我 > br {
 	--bg-color-translucent: #18171ce6;
 	--surface-1: #222027;
 	--surface-2: #2a2931;
-	--text-color: #ccc;
+	--text-color: #ddd;
 	--text-color-contrast: var(--text-color-contrast-dark);
 	--overlay-soft: #3333;
 	--overlay: #fff2;
