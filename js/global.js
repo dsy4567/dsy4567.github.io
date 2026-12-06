@@ -234,10 +234,14 @@ const ce = (/** @type {keyof HTMLElementTagNameMap} */ s) => {
 //#region 常用工具类 DOM 操作
 /** 上一次 回到顶部 为等待左栏第三个元素而挂起的观察器；再次调用或导航时断开 */
 let /** @type {MutationObserver | null} */ 左栏第三个元素观察器 = null;
+/** 上一次 回到顶部 等待左栏第三个元素出现的回顶定时器；再次调用或导航时清除 */
+let /** @type {ReturnType<typeof setTimeout> | undefined} */ 左栏回顶定时器;
 // 导航（含前进/后退）后旧的等待不再有效，避免把元素滚进新页面
 addEventListener("URL发生变化", () => {
 	左栏第三个元素观察器?.disconnect();
 	左栏第三个元素观察器 = null;
+	clearTimeout(左栏回顶定时器);
+	左栏回顶定时器 = undefined;
 });
 // chrome 150+ 返回 Promise
 async function 回到顶部() {
@@ -245,21 +249,23 @@ async function 回到顶部() {
 		左栏 = qs("main > .左");
 	左栏第三个元素观察器?.disconnect();
 	左栏第三个元素观察器 = null;
+	clearTimeout(左栏回顶定时器);
+	左栏回顶定时器 = undefined;
 
 	/**
-	 * 让左栏滚到第三个元素（博客列表的标签、文章页的目录）；没有第三个元素时回顶
+	 * 让左栏滚到第三个元素（博客列表的标签、文章页的目录）
 	 * @returns {boolean} 是否找到了第三个元素
 	 */
 	const 滚动左栏 = () => {
 		if (!左栏) return false;
-		const 第三个元素 = 左栏.children[2],
-			// 用两个矩形的差值求元素相对滚动容器的位置，不依赖 offsetParent 的判定
-			顶部 = 第三个元素
-				? 左栏.scrollTop +
-					第三个元素.getBoundingClientRect().top -
-					左栏.getBoundingClientRect().top +
-					2
-				: 0;
+		const 第三个元素 = 左栏.children[2];
+		if (!第三个元素) return false;
+		// 用两个矩形的差值求元素相对滚动容器的位置，不依赖 offsetParent 的判定
+		const 顶部 =
+			左栏.scrollTop +
+			第三个元素.getBoundingClientRect().top -
+			左栏.getBoundingClientRect().top +
+			2;
 		try {
 			左栏.scrollTo({ top: 顶部, behavior: 行为 });
 		} catch (错误) {
@@ -267,19 +273,39 @@ async function 回到顶部() {
 			console.warn("回到顶部：平滑滚动不可用，已降级为瞬时滚动", 错误);
 			左栏.scrollTop = 顶部;
 		}
-		return !!第三个元素;
+		return true;
+	};
+	/** 让左栏回到顶部 */
+	const 左栏回顶 = () => {
+		if (!左栏) return;
+		try {
+			左栏.scrollTo({ top: 0, behavior: 行为 });
+		} catch (错误) {
+			// 旧浏览器不支持 behavior 的取值（如 "smooth"）时 scrollTo 会抛 TypeError，降级为直接赋值
+			console.warn("回到顶部：平滑滚动不可用，已降级为瞬时滚动", 错误);
+			左栏.scrollTop = 0;
+		}
 	};
 
-	// 第三个元素常由子模块异步追加（如文章渲染完才生成目录），未出现时先观察左栏，出现后补一次滚动
+	// 第三个元素常由子模块异步追加（如文章渲染完才生成目录），未出现时先观察左栏、暂缓回顶：
+	// 300ms 内出现就直接滚到第三个元素，避免先回顶再滚过去的动画来回
 	if (左栏 && !滚动左栏()) {
 		const 观察器 = new MutationObserver(() => {
-			if (!左栏.children[2]) return;
+			if (!左栏?.children[2]) return;
 			滚动左栏();
 			观察器.disconnect();
 			左栏第三个元素观察器 = null;
+			clearTimeout(左栏回顶定时器);
+			左栏回顶定时器 = undefined;
 		});
 		左栏第三个元素观察器 = 观察器;
 		观察器.observe(左栏, { childList: true });
+		左栏回顶定时器 = setTimeout(() => {
+			左栏回顶();
+				观察器.disconnect();
+				左栏第三个元素观察器 = null;
+				左栏回顶定时器 = undefined;
+			}, 300);
 	}
 
 	try {
