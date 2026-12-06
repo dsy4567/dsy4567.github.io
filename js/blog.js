@@ -29,8 +29,9 @@ const og域名 = "dsy4567.github.io",
 	github仓库 = "dsy4567/dsy4567.github.io";
 
 /**
- * 强制预览文章：为 true 时，在白名单域名下拉取博客 Markdown 源文件
- * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章
+ * 强制预览文章：为 true 时，在白名单域名下拉取本地文章的博客 Markdown 源文件
+ * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章。
+ * 有远程地址的外链文章不受此开关影响，始终按 url 加载
  */
 const 免构建预览文章 = true;
 /**
@@ -181,8 +182,12 @@ async function 渲染文章(当前文章信息) {
 		if (!右) return;
 
 		//#region 渲染文章正文
-		// 强制预览：白名单域名下拉取 Markdown 源文件并覆盖构建产物；否则沿用外链文章的远程内容
-		const 免构建预览 = 免构建预览文章 && 预览白名单域名.includes(location.hostname);
+		// 强制预览：白名单域名下拉取 Markdown 源文件并覆盖构建产物；
+		// 有远程地址的外链文章不受开关影响，始终按 url 加载
+		const 免构建预览 =
+			免构建预览文章 &&
+			预览白名单域名.includes(location.hostname) &&
+			!当前文章信息.url;
 		let 文章源文本 = /** @type {string | null} */ (null);
 		if (免构建预览) {
 			const res = await fetch(`/blog/${encodeURIComponent(当前文章信息.id)}/index.md`).catch(
@@ -232,9 +237,8 @@ async function 渲染文章(当前文章信息) {
 			// 在游离节点里先把公式渲染好再插入文档，用户看不到未渲染的 TeX，也不会产生布局偏移。
 			// 构建期已渲染的公式带 data-已渲染，这里不会重复处理
 			await 渲染数学(arti);
-			// 强制预览时页面已有构建产物正文，直接整体替换；外链文章则替换加载提示
-			if (免构建预览) qs("main > .右 > article")?.replaceWith(arti);
-			else gd("正在加载文章提示")?.replaceWith(arti);
+			// 优先整体替换构建产物正文；尚未构建的文章（如新文章）只有加载提示，退回替换提示
+			(qs("main > .右 > article") || gd("正在加载文章提示"))?.replaceWith(arti);
 
 			// 更新 SEO 元数据
 			qs("meta[name='description']")?.setAttribute(
