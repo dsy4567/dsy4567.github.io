@@ -232,16 +232,58 @@ const ce = (/** @type {keyof HTMLElementTagNameMap} */ s) => {
 //#endregion
 
 //#region 常用工具类 DOM 操作
+/** 上一次 回到顶部 为等待左栏第三个元素而挂起的观察器；再次调用或导航时断开 */
+let /** @type {MutationObserver | null} */ 左栏第三个元素观察器 = null;
+// 导航（含前进/后退）后旧的等待不再有效，避免把元素滚进新页面
+addEventListener("URL发生变化", () => {
+	左栏第三个元素观察器?.disconnect();
+	左栏第三个元素观察器 = null;
+});
 // chrome 150+ 返回 Promise
 async function 回到顶部() {
 	const 行为 = 用户已禁用动画特效 ? "auto" : "smooth",
 		左栏 = qs("main > .左");
+	左栏第三个元素观察器?.disconnect();
+	左栏第三个元素观察器 = null;
+
+	/**
+	 * 让左栏滚到第三个元素（博客列表的标签、文章页的目录）；没有第三个元素时回顶
+	 * @returns {boolean} 是否找到了第三个元素
+	 */
+	const 滚动左栏 = () => {
+		if (!左栏) return false;
+		const 第三个元素 = 左栏.children[2],
+			// 用两个矩形的差值求元素相对滚动容器的位置，不依赖 offsetParent 的判定
+			顶部 = 第三个元素
+				? 左栏.scrollTop +
+					第三个元素.getBoundingClientRect().top -
+					左栏.getBoundingClientRect().top +
+					2
+				: 0;
+		try {
+			左栏.scrollTo({ top: 顶部, behavior: 行为 });
+		} catch (错误) {
+			// 旧浏览器不支持 behavior 的取值（如 "smooth"）时 scrollTo 会抛 TypeError，降级为直接赋值
+			console.warn("回到顶部：平滑滚动不可用，已降级为瞬时滚动", 错误);
+			左栏.scrollTop = 顶部;
+		}
+		return !!第三个元素;
+	};
+
+	// 第三个元素常由子模块异步追加（如文章渲染完才生成目录），未出现时先观察左栏，出现后补一次滚动
+	if (左栏 && !滚动左栏()) {
+		const 观察器 = new MutationObserver(() => {
+			if (!左栏.children[2]) return;
+			滚动左栏();
+			观察器.disconnect();
+			左栏第三个元素观察器 = null;
+		});
+		左栏第三个元素观察器 = 观察器;
+		观察器.observe(左栏, { childList: true });
+	}
+
 	try {
 		await document.documentElement.scrollTo({
-			top: 0,
-			behavior: 行为,
-		});
-		await 左栏?.scrollTo({
 			top: 0,
 			behavior: 行为,
 		});
@@ -249,7 +291,6 @@ async function 回到顶部() {
 		// 旧浏览器不支持 behavior 的取值（如 "smooth"）时 scrollTo 会抛 TypeError，降级为直接赋值
 		console.warn("回到顶部：平滑滚动不可用，已降级为瞬时滚动", 错误);
 		document.documentElement.scrollTop = 0;
-		if (左栏) 左栏.scrollTop = 0;
 	}
 }
 /**
@@ -809,7 +850,8 @@ function _解析图标定义(名) {
 	const 类名们 = (源.getAttribute("class") || "").split(/\s+/).filter(Boolean),
 		附加属性 = /** @type {Record<string, string>} */ ({});
 	for (const { name, value } of Array.from(源.attributes))
-		if (name !== "class" && name !== "aria-hidden" && name !== "viewBox") 附加属性[name] = value;
+		if (name !== "class" && name !== "aria-hidden" && name !== "viewBox")
+			附加属性[name] = value;
 	const 内容 = document.createDocumentFragment();
 	内容.append(...Array.from(源.childNodes));
 	图标定义[名] = {
@@ -837,9 +879,10 @@ function _取图标精灵(根) {
 		图标精灵.set(根, 记录);
 	}
 	if (记录.精灵.getRootNode() !== 根)
-		// 根的子树可能被整体重建（如 ncm 小组件重设 shadow.innerHTML），此时精灵已脱离该根，需重新挂回；
-		// 统一放在最前面，让定义位于使用之前，也避免精灵成为正文末尾的额外子元素
-		if (根 instanceof Document) (根.body || 根.documentElement).prepend(记录.精灵);
+		if (根 instanceof Document)
+			// 根的子树可能被整体重建（如 ncm 小组件重设 shadow.innerHTML），此时精灵已脱离该根，需重新挂回；
+			// 统一放在最前面，让定义位于使用之前，也避免精灵成为正文末尾的额外子元素
+			(根.body || 根.documentElement).prepend(记录.精灵);
 		else 根.prepend(记录.精灵);
 	return 记录;
 }
@@ -882,8 +925,10 @@ function 渲染图标(选项 = {}) {
 		// 故图标定义里的尺寸兜底、fill/stroke 等类和根属性都补到占位元素上
 		if (!元素.getAttribute("class")) 元素.classList.add(...定义.尺寸类);
 		元素.classList.add(...定义.类);
-		for (const [属性名, 属性值] of Object.entries(定义.附加属性)) 元素.setAttribute(属性名, 属性值);
-		if (定义.隐藏 && !元素.hasAttribute("aria-hidden")) 元素.setAttribute("aria-hidden", "true");
+		for (const [属性名, 属性值] of Object.entries(定义.附加属性))
+			元素.setAttribute(属性名, 属性值);
+		if (定义.隐藏 && !元素.hasAttribute("aria-hidden"))
+			元素.setAttribute("aria-hidden", "true");
 		const use = /** @type {SVGUseElement} */ (document.createElementNS(SVG命名空间, "use"));
 		use.setAttribute("href", "#" + 符号.id);
 		元素.append(use);
