@@ -205,6 +205,8 @@ body {
 	flex-direction: column;
 	align-items: center;
 	font-family: "站酷拉丁", "ZCOOL KuaiLe", "站酷回退", sans-serif;
+	/* 112.5% 即默认 16px 下的 18px，用百分比而非 px 以保留用户的浏览器默认字号设置 */
+	font-size: 112.5%;
 	font-weight: 400;
 	line-height: var(--line-height);
 	margin: 0;

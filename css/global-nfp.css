@@ -607,7 +607,7 @@ section#我 > .头像:hover {
 	background-color: var(--accent-color-transparent);
 	border: 1px solid var(--accent-color-transparent);
 	border-radius: var(--border-radius);
-	line-height: 3;
+	line-height: 2.5;
 	margin-left: 0px;
 	padding: 0 8px;
 	min-width: 4em;
@@ -645,6 +645,9 @@ section#我 > .头像:hover {
 div#侧边按钮容器 {
 	--border: 1px solid var(--overlay);
 	--border-soft: 1px solid var(--overlay);
+	/* 面板高度固定 36px，内部相对字号（如 #播放列表 的 0.9em）以 16px 为基准，
+	   不随 body 的全局字号放大，否则面板内容会溢出 */
+	font-size: 16px;
 	position: fixed;
 	right: 0px;
 	z-index: 1007;
