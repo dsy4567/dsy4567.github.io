@@ -800,13 +800,14 @@ async function 渲染文章列表(u) {
 					// tags 可选, 缺失时按无标签处理
 					文章标签 = 文章.tags || [];
 				//#region 渲染文章列表
-				// hidden 文章始终跳过, 已归档文章仅在"已归档"筛选下显示
+				// hidden 文章始终跳过；无标签筛选时跳过已归档文章，按标签筛选时归档文章也参与匹配
 				文章标签.forEach(标签 => 所有标签.add(标签));
 				if (文章.hidden) continue;
 				const 是已归档 = 文章标签.includes("已归档");
+				// 无标签筛选时隐藏已归档文章；筛选具体标签时按标签匹配放行，避免归档文章独有的标签点进去没有结果
 				if (限定标签 === "已归档") {
 					if (!是已归档) continue;
-				} else if (是已归档 || (限定标签 && !文章标签.includes(限定标签))) continue;
+				} else if (限定标签 ? !文章标签.includes(限定标签) : 是已归档) continue;
 				let a = ce("a"),
 					br = ce("br"),
 					预览 = ce("div"),
@@ -817,7 +818,11 @@ async function 渲染文章列表(u) {
 					鼠标按下时存在选中 = false;
 				a.href = `/blog/${文章.id}/`;
 				a.innerText = "阅读更多";
-				预览.innerHTML = marked.parse(文章.desc);
+				预览.innerHTML = marked.parse(
+					(是已归档 && 限定标签 !== "已归档"
+						? "> ⚠️ 本文章已归档\n\n"
+						: "") + 文章.desc
+				);
 				// 列表页不为公式加载 KaTeX，直接换成占位文案，避免预览里出现大段 TeX 源码
 				数学扩展.填充占位公式(预览);
 				const 发表时间 = new Date(文章.date),
@@ -903,6 +908,22 @@ async function 渲染文章列表(u) {
 			}
 			右.append(...待添加);
 			await schedulerYield();
+
+			// 筛选结果为空（如标签只存在于隐藏文章）时也要替换骨架屏，否则页面会一直停在加载态
+			if (!骨架屏已移除) {
+				const 空状态 = ce("section"),
+					提示 = ce("p"),
+					全部文章链接 = ce("a"),
+					操作提示 = ce("p");
+				提示.innerText = 限定标签
+					? `没有找到标签为「${限定标签}」的文章。`
+					: "暂无文章。";
+				全部文章链接.href = "/blog.html";
+				全部文章链接.innerText = "查看全部文章";
+				操作提示.append(全部文章链接);
+				空状态.append(提示, 操作提示);
+				gd("正在加载文章提示")?.replaceWith(空状态);
+			}
 
 			//#region 渲染标签列表
 			let 标签元素 = ce("section"),
