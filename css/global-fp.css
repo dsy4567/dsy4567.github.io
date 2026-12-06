@@ -679,7 +679,7 @@ section#我 > #联系方式 {
 	flex-wrap: wrap;
 	justify-content: center;
 	margin: 0 -8px;
-	padding: 0 24px;
+	padding: 0px 12px;
 }
 section#我 > #联系方式 > a {
 	display: flex;
@@ -727,7 +727,7 @@ footer#copyright {
 @media only screen and (max-width: 840px) {
 	:root {
 		--bg-top: 62px;
-		--bg-height: calc(min(calc(64vh), 420px));
+		--bg-height: calc(min(calc(47.5vh), 436px));
 	}
 	nav#导航栏 {
 		width: calc(100% - 18px);
