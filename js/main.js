@@ -18,9 +18,7 @@ const /** @type {Record<string, string[]>} */ 加载清单 = {
 	gr_sitekey = "6Ldo1dIkAAAAAM_2VtEneT3l7AE25HdWU45x03ng",
 	一言接口地址 = "https://dsy4567.icu/api/hitokoto",
 	人机验证接口地址 = "https://qwq.dsy4567.icu/api/getemail",
-	脏话数组 = ["\u4f60\u5988", "\u5c3c\u739b", "\u4f60\u5927\u7237", "\u5bc4\u5427"],
-	/* 该数值同时存在于 global-(n)fp.css 中 */
-	移动端界面最大宽度 = 840;
+	脏话数组 = ["\u4f60\u5988", "\u5c3c\u739b", "\u4f60\u5927\u7237", "\u5bc4\u5427"];
 let 路径 = 获取清理后当前路径(),
 	正在动态加载 = false;
 /** 「复制代码」事件在当前页面代次内是否已上报：直到下次导航只报首次 */
@@ -650,8 +648,7 @@ function 设置展开容器可访问名(展开容器) {
 
 			// 移动端左栏滚动到底部时给 body 加类名，让末项淡出、正文与页脚下移（样式见 global-nfp.css）
 			if (左栏) {
-				const 左栏到底类名 = "左栏滚动到底部",
-					移动端媒体查询 = matchMedia(`(max-width: ${移动端界面最大宽度}px)`);
+				const 左栏到底类名 = "左栏滚动到底部";
 				/**
 				 * 按左栏滚动位置与当前断点更新「到底部」类名：
 				 * 未在移动端或已离开底部时立即移除，不做延迟，状态即刻复原

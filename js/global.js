@@ -34,6 +34,10 @@ const 网页访问者不为爬虫 =
 	!navigator.userAgent.includes("bot") && !navigator.userAgent.includes("spider");
 /** 当前浏览器是否支持 :has() 选择器（Chrome 105+ 才支持），供 JS 侧选择器降级用 */
 const 支持has选择器 = CSS.supports("selector(:has(*))");
+/* 该数值同时存在于 global-(n)fp.css 中 */
+const 移动端界面最大宽度 = 840;
+/** 移动端断点媒体查询：与 css 的 max-width 断点一致，实时读取 matches 以兼容旋转屏幕、改窗口宽度 */
+const 移动端媒体查询 = matchMedia(`(max-width: ${移动端界面最大宽度}px)`);
 //#endregion
 
 //#region 简单工具函数
