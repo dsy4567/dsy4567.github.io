@@ -67,6 +67,7 @@ function 动态加载(元素) {
 		键 = 清理路径(目标url.pathname);
 	正在动态加载 = true;
 	已触发动态加载 = true;
+	本次导航来自历史 = !!元素.popstate;
 	显示或隐藏进度条(true);
 
 	gd("robots", true)?.setAttribute("content", "");
@@ -540,7 +541,10 @@ function 设置展开容器可访问名(展开容器) {
 			};
 
 			//#region 核心元素、事件、字体css等
-			gd("回到顶部")?.addEventListener("click", 回到顶部);
+			gd("回到顶部")?.addEventListener("click", () => {
+				回到顶部();
+				左栏回顶();
+			});
 			// 展开入口：容器是 div，补分组语义（避免 button 角色把内部控件当装饰而屏蔽）与键盘激活；
 			// 视觉上的收起仍靠指针离开让 hover 自然清除，可访问名与展开/收起播报交给 设置展开容器可访问名
 			qsa(".侧边按钮容器-拥有更多选项").forEach(el => {

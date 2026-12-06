@@ -236,94 +236,54 @@ const ce = (/** @type {keyof HTMLElementTagNameMap} */ s) => {
 //#endregion
 
 //#region 常用工具类 DOM 操作
-/** 上一次 回到顶部 为等待左栏第三个元素而挂起的观察器；再次调用或导航时断开 */
-let /** @type {MutationObserver | null} */ 左栏第三个元素观察器 = null;
-/** 上一次 回到顶部 等待左栏第三个元素出现的回顶定时器；再次调用或导航时清除 */
-let /** @type {ReturnType<typeof setTimeout> | undefined} */ 左栏回顶定时器;
-// 导航（含前进/后退）后旧的等待不再有效，避免把元素滚进新页面
-addEventListener("URL发生变化", () => {
-	左栏第三个元素观察器?.disconnect();
-	左栏第三个元素观察器 = null;
-	clearTimeout(左栏回顶定时器);
-	左栏回顶定时器 = undefined;
-});
 // chrome 150+ 返回 Promise
 async function 回到顶部() {
-	const 行为 = 用户已禁用动画特效 ? "auto" : "smooth",
-		左栏 = qs("main > .左");
-	左栏第三个元素观察器?.disconnect();
-	左栏第三个元素观察器 = null;
-	clearTimeout(左栏回顶定时器);
-	左栏回顶定时器 = undefined;
-
-	/**
-	 * 让左栏滚到第三个元素（博客列表的标签、文章页的目录）
-	 * @returns {boolean} 是否找到了第三个元素
-	 */
-	const 滚动左栏 = () => {
-		if (!左栏) return false;
-		const 第三个元素 = 左栏.children[2];
-		if (!第三个元素) return false;
-		// 用两个矩形的差值求元素相对滚动容器的位置，不依赖 offsetParent 的判定
-		const 顶部 =
-			左栏.scrollTop +
-			第三个元素.getBoundingClientRect().top -
-			左栏.getBoundingClientRect().top +
-			2;
-		try {
-			左栏.scrollTo({ top: 顶部, behavior: 行为 });
-		} catch (错误) {
-			// 旧浏览器不支持 behavior 的取值（如 "smooth"）时 scrollTo 会抛 TypeError，降级为直接赋值
-			console.warn("回到顶部：平滑滚动不可用，已降级为瞬时滚动", 错误);
-			左栏.scrollTop = 顶部;
-		}
-		return true;
-	};
-	/** 让左栏回到顶部 */
-	const 左栏回顶 = () => {
-		if (!左栏) return;
-		try {
-			左栏.scrollTo({ top: 0, behavior: 行为 });
-		} catch (错误) {
-			// 旧浏览器不支持 behavior 的取值（如 "smooth"）时 scrollTo 会抛 TypeError，降级为直接赋值
-			console.warn("回到顶部：平滑滚动不可用，已降级为瞬时滚动", 错误);
-			左栏.scrollTop = 0;
-		}
-	};
-
-	// 第三个元素（博客列表的标签、文章页的目录）的定位只在移动端有意义：桌面端左栏始终可见，直接回顶
-	if (左栏 && !移动端媒体查询.matches) 左栏回顶();
-	// 移动端第三个元素常由子模块异步追加（如文章渲染完才生成目录），未出现时先观察左栏、暂缓回顶：
-	// 300ms 内出现就直接滚到第三个元素，避免先回顶再滚过去的动画来回
-	else if (左栏 && !滚动左栏()) {
-		const 观察器 = new MutationObserver(() => {
-			if (!左栏?.children[2]) return;
-			滚动左栏();
-			观察器.disconnect();
-			左栏第三个元素观察器 = null;
-			clearTimeout(左栏回顶定时器);
-			左栏回顶定时器 = undefined;
-		});
-		左栏第三个元素观察器 = 观察器;
-		观察器.observe(左栏, { childList: true });
-		左栏回顶定时器 = setTimeout(() => {
-			左栏回顶();
-			观察器.disconnect();
-			左栏第三个元素观察器 = null;
-			左栏回顶定时器 = undefined;
-		}, 300);
-	}
-
 	try {
 		await document.documentElement.scrollTo({
 			top: 0,
-			behavior: 行为,
+			behavior: 用户已禁用动画特效 ? "auto" : "smooth",
 		});
 	} catch (错误) {
 		// 旧浏览器不支持 behavior 的取值（如 "smooth"）时 scrollTo 会抛 TypeError，降级为直接赋值
 		console.warn("回到顶部：平滑滚动不可用，已降级为瞬时滚动", 错误);
 		document.documentElement.scrollTop = 0;
 	}
+}
+/**
+ * 让左栏滚动到指定位置，旧浏览器不支持 behavior 时降级为瞬时滚动
+ * @param {number} 顶部 - 目标滚动位置
+ */
+function 左栏滚动到(顶部) {
+	const 左栏 = qs("main > .左", true);
+	if (!左栏) return;
+	try {
+		左栏.scrollTo({ top: 顶部, behavior: 用户已禁用动画特效 ? "auto" : "smooth" });
+	} catch (错误) {
+		console.warn("滚动左栏：平滑滚动不可用，已降级为瞬时滚动", 错误);
+		左栏.scrollTop = 顶部;
+	}
+}
+/** 让左栏回到顶部 */
+function 左栏回顶() {
+	左栏滚动到(0);
+}
+/**
+ * 移除加载遮罩后重置左栏滚动位置：移动端有第三个元素（博客列表的标签、文章页的目录）时滚到它，否则回顶。
+ * 第三个元素要么在遮罩移除前已由子模块追加，要么直到下次换页都不会出现，故不做等待。
+ */
+function 滚动左栏到第三项或顶部() {
+	const 左栏 = qs("main > .左", true);
+	if (!左栏) return;
+	const 第三个元素 = 移动端媒体查询.matches ? 左栏.children[2] : null;
+	// 用两个矩形的差值求元素相对滚动容器的位置，不依赖 offsetParent 的判定
+	左栏滚动到(
+		第三个元素
+			? 左栏.scrollTop +
+					第三个元素.getBoundingClientRect().top -
+					左栏.getBoundingClientRect().top +
+					2
+			: 0
+	);
 }
 /**
  * 传入 selector，使元素滚动到可见区域
@@ -369,16 +329,27 @@ async function 垂直滚动到容器内可见区域(s, 缓存 = false) {
 	}
 }
 let 显示或隐藏进度条_已执行至少一次 = false;
+/** 遮罩是否曾由 显示或隐藏进度条(true) 显示过：区分「移除遮罩」与初次打开时的例行隐藏 */
+let 遮罩曾被显示 = false;
+/** 本次动态加载是否来自前进/后退：是则移除遮罩后不重置左栏，文档滚动位置由浏览器恢复 */
+let 本次导航来自历史 = false;
 /**
- * 显示或隐藏页面顶部的进度条
+ * 显示或隐藏页面顶部的进度条（及其背后的全屏遮罩）
  * @param {boolean} 状态 - true 显示，false 隐藏
  */
 function 显示或隐藏进度条(状态) {
+	if (状态) 遮罩曾被显示 = true;
 	qs(".进度条外面", true)?.classList.toggle("显示", 状态);
 	document.body.classList.toggle("正在加载", 状态);
 	// 视觉上进度条不播报加载状态，靠读屏可读的隐藏提示让无障碍用户感知
 	if (显示或隐藏进度条_已执行至少一次) 提示(状态 ? "正在加载" : "加载完成", true);
 	显示或隐藏进度条_已执行至少一次 = true;
+	// 移除遮罩后按断点重置左栏滚动位置；初次打开（未显示过遮罩）不处理
+	if (!状态 && 遮罩曾被显示) {
+		遮罩曾被显示 = false;
+		if (!本次导航来自历史) 滚动左栏到第三项或顶部();
+		本次导航来自历史 = false;
+	}
 }
 /**
  * 设置 meta robots 为 noindex，阻止搜索引擎收录当前页面
