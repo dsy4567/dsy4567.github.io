@@ -603,11 +603,10 @@ async function 加载并渲染评论(评论区元素, issue, 动态加载自增�
 				用户主页 = 解析GitHub链接(用户?.html_url || ""),
 				头像地址 = 解析GitHub链接(用户?.avatar_url || ""),
 				评论元素 = ce("article"),
-				用户信息 = ce("div"),
-				头像链接 = ce("a"),
+				用户信息 = ce("a"),
 				头像 = ce("img"),
 				用户名 = ce("span"),
-				用户名链接 = ce("a"),
+				用户名文本 = ce("span"),
 				正文 = ce("div"),
 				元数据 = ce("span"),
 				创建时间 = ce("time"),
@@ -615,19 +614,17 @@ async function 加载并渲染评论(评论区元素, issue, 动态加载自增�
 			评论元素.className = "评论";
 
 			用户信息.className = "用户信息";
-			用户信息.setAttribute("aria-label", "用户信息");
-			if (用户主页) 头像链接.href = 用户主页;
+			if (用户主页) {
+				用户信息.href = 用户主页;
+				用户信息.setAttribute("rel", "author");
+			}
 			头像.className = "头像 小尺寸";
 			头像.alt = (用户?.login || "已注销用户") + "的头像";
 			if (头像地址) 头像.src = 头像地址;
-			头像链接.append(头像);
-			头像链接.classList.add("小尺寸");
 			用户名.className = "用户名";
-			if (用户主页) 用户名链接.href = 用户主页;
-			用户名链接.textContent = 用户?.login || "已注销用户";
-			用户名链接.setAttribute("rel", "author");
-			用户名.append(用户名链接);
-			用户信息.append(头像链接, 用户名);
+			用户名文本.textContent = 用户?.login || "已注销用户";
+			用户名.append(用户名文本);
+			用户信息.append(头像, 用户名);
 
 			正文.className = "评论正文";
 			// @ts-ignore DOMPurify 由动态脚本注入
