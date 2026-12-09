@@ -1291,7 +1291,7 @@ code.hljs.已复制:hover::before {
 	align-items: center;
 	column-gap: 8px;
 	padding: 8px 12px;
-	margin-bottom: 12px;
+	margin: -4px;
 	width: fit-content;
 }
 
