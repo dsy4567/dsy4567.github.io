@@ -1099,7 +1099,7 @@ const 小组件内容样式 = `
 	.卡片 {
 		background-color: var(--bg-color);
 		border: var(--border);
-		border-radius: 64px;
+		border-radius: 100cqh;
 		cursor: pointer;
 		display: flex;
 		flex-direction: row;
