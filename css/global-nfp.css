@@ -401,12 +401,14 @@ div.通知 {
 	animation-name: 显示;
 	/* animation-name: 隐藏; */
 	box-shadow: var(--box-shadow-strong);
-	background-color: var(--surface-2);
+	/* 恒深色 toast */
+	background-color: #333;
+	color: #fff;
 	border: var(--border);
-	border-radius: var(--border-radius);
+	border-radius: 50cqh;
 	opacity: 0;
 	margin: 16px;
-	padding: 8px;
+	padding: 8px 16px;
 	pointer-events: none;
 	position: fixed;
 	bottom: 32px;
@@ -1484,6 +1486,10 @@ x-163music:not(.已加载)::before {
 	:is(h1, h2, h3, h4, h5, h6).含图标::before {
 		background: var(--accent-color);
 		opacity: 1;
+	}
+	div.通知 {
+		background-color: #000;
+		color: #fff;
 	}
 	.侧边按钮容器-无更多选项,
 	.侧边按钮容器-拥有更多选项 {
