@@ -64,7 +64,11 @@ function 动态加载(元素) {
 		return 显示或隐藏进度条(false);
 	}
 	const 目标url = new URL(元素.href, location.href),
-		键 = 清理路径(目标url.pathname);
+		键 = 清理路径(目标url.pathname),
+		// 历史状态与页面的 路径（清理后路径 + search）保持同构：只存不含 search 的路径，
+		// 会让 ?tag= 这类同 pathname、不同查询串的往返被 popstate 误判为「仅 hash 变化」，
+		// 导致后退后再前进时正文不更新
+		状态路径 = 键 + 目标url.search;
 	正在动态加载 = true;
 	已触发动态加载 = true;
 	本次导航来自历史 = !!元素.popstate;
@@ -74,8 +78,8 @@ function 动态加载(元素) {
 
 	/** 将取得的页面正文应用到当前页面：更新历史状态、标题、正文并加载模块 @param {string} 正文 @param {string} 标题 */
 	const 应用正文 = (正文, 标题) => {
-		if (元素.replaceState) history.replaceState({ 路径: 键 }, "", 元素.href);
-		else if (!元素.popstate) history.pushState({ 路径: 键 }, "", 元素.href);
+		if (元素.replaceState) history.replaceState({ 路径: 状态路径 }, "", 元素.href);
+		else if (!元素.popstate) history.pushState({ 路径: 状态路径 }, "", 元素.href);
 		document.title = 标题 || 默认标题;
 		dispatchEvent(URL发生变化事件);
 		try {
