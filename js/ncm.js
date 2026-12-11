@@ -1089,6 +1089,9 @@ let 小组件批量定时器 = -1;
 
 /** 小组件内容（shadow DOM）的样式：文档级样式进不了 shadow，因此尺寸、填充色等需在此重写 */
 const 小组件内容样式 = `
+	* {
+		box-sizing: border-box;
+	}
 	:host {
 		display: flex;
 		justify-content: center;
@@ -1357,7 +1360,7 @@ function 渲染小组件内容(组件, 歌曲) {
 		// 与侧边栏一致地按 256×256 取图；加载失败退回灰底
 		封面图.src = 歌曲.封面 + "?param=256y256";
 		封面图.onerror = () => 封面图.removeAttribute("src");
-	} else 封面图.hidden = true;
+	} else 封面图.style.display = "none";
 	歌曲名称元素.textContent = 歌曲?.歌名 || "未知歌名";
 	歌手元素.textContent = 歌曲?.歌手 || "未知歌手";
 	// tabindex/role 放在内层带圆角的卡片上；非法歌曲不可播放，不赋予可聚焦语义
