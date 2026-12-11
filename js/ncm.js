@@ -1101,6 +1101,7 @@ const 小组件内容样式 = `
 		border: var(--border);
 		border-radius: 50cqh;
 		cursor: pointer;
+		-webkit-tap-highlight-color: transparent;
 		display: flex;
 		flex-direction: row;
 		align-items: stretch;
@@ -1143,6 +1144,8 @@ const 小组件内容样式 = `
 		flex-direction: row;
 		align-items: center;
 		justify-content: center;
+		font-size: 16px;
+		padding: 0 4px;
 		min-width: 0;
 		width: calc(100% - 64px - 4px);
 	}
