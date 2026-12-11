@@ -1089,9 +1089,6 @@ let 小组件批量定时器 = -1;
 
 /** 小组件内容（shadow DOM）的样式：文档级样式进不了 shadow，因此尺寸、填充色等需在此重写 */
 const 小组件内容样式 = `
-	* {
-		box-sizing: border-box;
-	}
 	:host {
 		display: flex;
 		justify-content: center;
