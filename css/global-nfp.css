@@ -606,7 +606,7 @@ section#我 > .头像:hover {
 	color: var(--text-color);
 	background-color: var(--accent-color-transparent);
 	border: 1px solid var(--accent-color-transparent);
-	border-radius: 100cqh;
+	border-radius: 50cqh;
 	line-height: 2.5;
 	margin-left: 0px;
 	padding: 0 12px;
@@ -1286,7 +1286,7 @@ code.hljs.已复制:hover::before {
 #评论区 .用户信息 {
 	background-color: var(--surface-2);
 	border: var(--border);
-	border-radius: 100cqh;
+	border-radius: 50cqh;
 	display: flex;
 	align-items: center;
 	column-gap: 8px;
