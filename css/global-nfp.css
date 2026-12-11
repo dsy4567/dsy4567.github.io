@@ -1538,7 +1538,8 @@ x-163music:not(.已加载)::before {
 		}
 	}
 }
-@media (prefers-contrast: more) {
+/* 同时要求未启用强制配色：此时纯黑白的 --text-color 等由上方 forced-colors 块接管，此处再改写会削弱对比度 */
+@media (prefers-contrast: more) and (forced-colors: none) {
 	/* 高对比度偏好：正文色取纯黑/纯白。选择器用 html 而非 :root，
 	   以便 @media print 中同特异性的黑字 !important 仍能靠源码顺序覆盖 */
 	html {
