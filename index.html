@@ -555,11 +555,11 @@
 						flex-direction: column;
 						min-width: 0;
 						/* 单列兜底高度：contain: size 会让内容不参与尺寸计算，
-						   此值需容纳置顶仓库、小玩具与约 5 行歌词 */
+						   此值需容纳置顶仓库、小玩具、博客入口与约 5 行歌词 */
 						min-height: 81rem;
 					}
-					/* 前两个模块保持内容高度 */
-					#首页右栏 > article:not(:last-child) {
+					/* 除网易云音乐外的模块保持内容高度 */
+					#首页右栏 > article:not(#网易云音乐-最近在听) {
 						flex: none;
 					}
 					/* 网易云音乐吃掉剩余高度，内部再分三行：标题、约 5 行歌词、填满剩余的排行 */
@@ -569,6 +569,31 @@
 						display: grid;
 						grid-template-rows: max-content max-content minmax(0, 1fr);
 						gap: 12px;
+					}
+					/* 博客入口：标题与「点击阅读」同一行，链接靠右 */
+					#博客入口 > h2 {
+						display: flex;
+						align-items: center;
+					}
+					#博客入口 > h2 > a {
+						display: inline-flex;
+						align-items: center;
+						gap: 4px;
+						font-size: 0.75em;
+						font-weight: bold;
+						margin-left: auto;
+						margin-top: 0.75em;
+						margin-right: 8px;
+						text-decoration: none;
+					}
+					#博客入口 > h2 > a::after {
+						content: "➜";
+						pointer-events: none; /* 否则箭头自己成为悬停区，位移时来回抖动 */
+						transition: var(--transition) transform;
+					}
+					#博客入口 > h2 > a:hover::after,
+					#博客入口 > h2 > a:focus-visible::after {
+						transform: translateX(8px);
 					}
 
 					/* 该数值同时存在于 global-(n)fp.css */
@@ -651,6 +676,14 @@
 							<li class="网易云音乐-最近在听-播放排行项"></li>
 							<li class="网易云音乐-最近在听-播放排行项"></li>
 						</ol>
+					</article>
+
+					<article id="博客入口">
+						<h2 class="含图标">
+							<svg class="小尺寸" data-icon="博客"></svg>
+							<span>博客</span>
+							<a href="/blog.html">点击阅读</a>
+						</h2>
 					</article>
 				</div>
 
