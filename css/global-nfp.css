@@ -1263,6 +1263,95 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 }
 
 /* ==================== 博客 ==================== */
+/* 列表底部分页条：容器透明无边框，按钮与输入区共用胶囊/圆形样式 */
+.分页 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.分页 > .分页按钮 {
+	background-color: var(--surface-2);
+	border: var(--border);
+	border-color: var(--overlay);
+	border-radius: 50%;
+	box-sizing: border-box;
+	color: var(--text-color);
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font: inherit;
+	height: 36px;
+	padding: 0;
+	text-decoration: none;
+	transition: var(--transition) background-color;
+	width: 36px;
+	-webkit-tap-highlight-color: transparent;
+}
+.分页 > .分页按钮:hover,
+.分页 > .分页按钮:focus-visible {
+	background-color: var(--active-color);
+}
+/* 边界态：第 1 页的「转到第一页」「上一页」、末页的「下一页」「转到最后一页」 */
+.分页 > .分页按钮.禁用 {
+	background-color: var(--bg-color);
+	cursor: not-allowed;
+}
+.分页 > .分页按钮.禁用 > .stroke {
+	stroke: var(--accent-color-transparent);
+}
+
+/* 页码按钮内容较长，改用胶囊圆角 */
+.分页 > .分页页码 {
+	border-radius: 9999px;
+	padding: 0 16px;
+	width: auto;
+}
+
+/* 镜像：右侧图标直接复用左侧图标，水平翻转即可 */
+.分页 > .镜像 {
+	transform: scaleX(-1);
+}
+
+/* 页码输入区：默认隐藏，点击页码按钮后显示，与页码按钮互斥 */
+.分页 > .分页输入 {
+	background-color: var(--surface-2);
+	border: var(--border);
+	border-color: var(--overlay);
+	border-radius: 9999px;
+	box-sizing: border-box;
+	display: none;
+	align-items: center;
+	gap: 8px;
+	height: 36px;
+	padding: 0 16px;
+}
+.分页 > .分页输入.输入中 {
+	display: flex;
+}
+.分页 > .分页页码.输入中 {
+	display: none;
+}
+.分页 > .分页输入 > .页码输入 {
+	background-color: transparent;
+	border: none;
+	border-bottom: 1px solid var(--overlay-strong);
+	border-radius: 0;
+	color: inherit;
+	font: inherit;
+	outline: none;
+	padding: 0;
+	text-align: center;
+	width: 3em;
+}
+.分页 > .分页输入 > .页码输入:focus {
+	border-bottom: 1px solid var(--accent-color);
+}
+
 .左 > .目录 > ul {
 	word-break: keep-all;
 	overflow-y: auto;

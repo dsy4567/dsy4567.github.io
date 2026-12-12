@@ -41,6 +41,8 @@ const 免构建预览文章 = true;
 const 预览白名单域名 = ["localhost", "127.0.0.1", "dev.dsy4567.icu"];
 /** 强制预览时追加到 Markdown 最前面的警告提示，提醒尽快运行构建命令 */
 const 预览警告 = "> ⚠️正在预览编辑中的文章，请记得运行构建命令\n\n";
+/** 博客列表每页展示的文章数 */
+const 每页文章数 = 5;
 
 /** 注意同步修改 [/tools/build.js](../tools/build.js) */
 const 博客默认封面 = [
@@ -773,6 +775,146 @@ async function 静默更新文章列表(动态加载自增计数器拷贝) {
 	}
 }
 /**
+ * 生成博客列表某一页的地址：保留标签筛选，第 1 页省略 page 参数
+ * @param {number} 页码
+ * @param {string | null} 限定标签
+ * @returns {string}
+ */
+function 生成分页地址(页码, 限定标签) {
+	const 地址 = new URL("/blog.html", location.href);
+	if (限定标签) 地址.searchParams.set("tag", 限定标签);
+	if (页码 > 1) 地址.searchParams.set("page", String(页码));
+	return 地址.href;
+}
+/**
+ * 解析地址栏里的页码：非数字、小于 1 时按第 1 页处理，超出末页时收敛到末页
+ * @param {string | null} 值 - ?page= 的原始值
+ * @param {number} 总页数
+ * @returns {number}
+ */
+function 解析页码(值, 总页数) {
+	const 页码 = Number(值);
+	if (!Number.isInteger(页码) || 页码 < 1) return 1;
+	return Math.min(页码, 总页数);
+}
+/**
+ * 跳到指定页：优先走动态加载，main.js 未注册时整页跳转
+ * @param {number} 页码
+ * @param {string | null} 限定标签
+ */
+function 跳转到分页(页码, 限定标签) {
+	const 地址 = 生成分页地址(页码, 限定标签),
+		动态加载 = _global["main.js"]?.()?.动态加载;
+	if (动态加载) 动态加载({ href: 地址 });
+	else location.href = 地址;
+}
+/**
+ * 渲染列表底部的分页条：首页、上一页、页码（可点击输入）、下一页、末页。
+ * 页码按钮旁另有一个默认隐藏的输入区，点击页码后显示并聚焦输入框
+ * @param {number} 当前页
+ * @param {number} 总页数
+ * @param {string | null} 限定标签
+ * @returns {HTMLElement}
+ */
+function 渲染分页(当前页, 总页数, 限定标签) {
+	const 容器 = ce("nav"),
+		页码按钮 = ce("button"),
+		输入容器 = ce("span"),
+		页码输入 = ce("input");
+	容器.className = "分页";
+	容器.setAttribute("aria-label", "分页");
+
+	/**
+	 * 创建翻页链接
+	 * @param {number} 目标页
+	 * @param {string} 图标名
+	 * @param {string} 标题
+	 * @param {boolean} 镜像 - 是否水平镜像（右侧图标直接复用左侧图标）
+	 * @param {boolean} 禁用 - 已达到该方向的边界时标记禁用
+	 * @returns {HTMLAnchorElement}
+	 */
+	const 创建翻页链接 = (目标页, 图标名, 标题, 镜像, 禁用) => {
+		const a = ce("a");
+		a.className = "分页按钮" + (镜像 ? " 镜像" : "") + (禁用 ? " 禁用" : "");
+		a.href = 生成分页地址(目标页, 限定标签);
+		a.title = 标题;
+		a.setAttribute("aria-label", 标题);
+		a.insertAdjacentHTML("afterbegin", `<svg data-icon="${图标名}"></svg>`);
+		if (禁用) {
+			a.setAttribute("aria-disabled", "true");
+			// 边界态的具体样式留待 css 补充；点击时提示并拦下跳转，避免动态加载重复渲染当前页。
+			// 必须同时阻止冒泡：站内链接的动态加载由 main.js 在 window 上统一接管，不会检查 defaultPrevented
+			a.addEventListener("click", 事件 => {
+				事件.preventDefault();
+				事件.stopPropagation();
+				提示(当前页 === 1 ? "已位于第一页" : "已位于最后一页");
+			});
+		}
+		return a;
+	};
+
+	页码按钮.type = "button";
+	页码按钮.className = "分页按钮 分页页码";
+	页码按钮.title = "点击以输入页码";
+	页码按钮.textContent = `第${当前页}页，共${总页数}页`;
+
+	页码输入.className = "页码输入";
+	页码输入.type = "text";
+	页码输入.inputMode = "numeric";
+	页码输入.setAttribute("aria-label", "页码");
+	输入容器.className = "分页输入";
+	输入容器.append("转到第 ", 页码输入, " 页");
+
+	/** 收起输入区，把焦点还给页码按钮 */
+	const 收起输入 = () => {
+		页码输入.value = "";
+		页码按钮.classList.remove("输入中");
+		输入容器.classList.remove("输入中");
+		页码按钮.focus();
+	};
+
+	页码按钮.addEventListener("click", () => {
+		页码按钮.classList.add("输入中");
+		输入容器.classList.add("输入中");
+		页码输入.value = String(当前页);
+		页码输入.focus();
+		页码输入.select();
+	});
+
+	页码输入.addEventListener("keydown", 事件 => {
+		if (事件.key === "Escape") {
+			事件.preventDefault();
+			收起输入();
+			return;
+		}
+		if (事件.key !== "Enter") return;
+		事件.preventDefault();
+		const 目标页 = Number(页码输入.value.trim());
+		if (!Number.isInteger(目标页) || 目标页 < 1 || 目标页 > 总页数) {
+			提示(`请输入 1 到 ${总页数} 之间的页码`);
+			return;
+		}
+		if (目标页 === 当前页) return 收起输入();
+		跳转到分页(目标页, 限定标签);
+	});
+
+	容器.append(
+		创建翻页链接(1, "双左", "转到第一页", false, 当前页 === 1),
+		创建翻页链接(Math.max(1, 当前页 - 1), "左", "上一页", false, 当前页 === 1),
+		页码按钮,
+		输入容器,
+		创建翻页链接(
+			Math.min(总页数, 当前页 + 1),
+			"左",
+			"下一页",
+			true,
+			当前页 === 总页数
+		),
+		创建翻页链接(总页数, "双左", "转到最后一页", true, 当前页 === 总页数)
+	);
+	return 容器;
+}
+/**
  * @param {URL} u
  */
 async function 渲染文章列表(u) {
@@ -793,15 +935,12 @@ async function 渲染文章列表(u) {
 				限定标签 = u.searchParams.get("tag"),
 				待添加 = [],
 				骨架屏已移除 = false;
-			for (let i = 0; i < j.length; i++) {
-				const _通用计数器 = 通用计数器++;
-				// console.time(`渲染文章列表 id:${_通用计数器}`);
-
-				const 文章 = j[i],
-					// tags 可选, 缺失时按无标签处理
-					文章标签 = 文章.tags || [];
-				//#region 渲染文章列表
-				// hidden 文章始终跳过；无标签筛选时跳过已归档文章，按标签筛选时归档文章也参与匹配
+			//#region 筛选与分页
+			// hidden 文章始终跳过；无标签筛选时跳过已归档文章，按标签筛选时归档文章也参与匹配
+			const /** @type {文章信息[]} */ 可见文章列表 = [];
+			for (const 文章 of j) {
+				const 文章标签 = 文章.tags || [];
+				// hidden 文章不展示，但其标签仍要进入标签栏
 				文章标签.forEach(标签 => 所有标签.add(标签));
 				if (文章.hidden) continue;
 				const 是已归档 = 文章标签.includes("已归档");
@@ -809,6 +948,31 @@ async function 渲染文章列表(u) {
 				if (限定标签 === "已归档") {
 					if (!是已归档) continue;
 				} else if (限定标签 ? !文章标签.includes(限定标签) : 是已归档) continue;
+				可见文章列表.push(文章);
+			}
+
+			const 总页数 = Math.ceil(可见文章列表.length / 每页文章数) || 1,
+				当前页 = 解析页码(u.searchParams.get("page"), 总页数),
+				起始序号 = (当前页 - 1) * 每页文章数,
+				当前页文章列表 = 可见文章列表.slice(起始序号, 起始序号 + 每页文章数);
+			// 页码非法（非数字、越界）时同步地址栏，避免分享或刷新后地址与展示不符
+			const 原始页码 = u.searchParams.get("page");
+			if (原始页码 !== null && 原始页码 !== String(当前页)) {
+				if (当前页 === 1) u.searchParams.delete("page");
+				else u.searchParams.set("page", String(当前页));
+				history.replaceState(history.state, "", u.href);
+			}
+			//#endregion
+
+			for (let i = 0; i < 当前页文章列表.length; i++) {
+				const _通用计数器 = 通用计数器++;
+				// console.time(`渲染文章列表 id:${_通用计数器}`);
+
+				const 文章 = 当前页文章列表[i],
+					// tags 可选, 缺失时按无标签处理
+					文章标签 = 文章.tags || [];
+				//#region 渲染文章列表
+				const 是已归档 = 文章标签.includes("已归档");
 				let a = ce("a"),
 					br = ce("br"),
 					预览 = ce("div"),
@@ -908,6 +1072,8 @@ async function 渲染文章列表(u) {
 				// console.timeEnd(`渲染文章列表 id:${_通用计数器}`);
 			}
 			右.append(...待添加);
+			// 分页条位于文章列表之后；只有一页时不需要翻页
+			if (总页数 > 1) 右.append(渲染分页(当前页, 总页数, 限定标签));
 			await schedulerYield();
 
 			// 筛选结果为空（如标签只存在于隐藏文章）时也要替换骨架屏，否则页面会一直停在加载态
