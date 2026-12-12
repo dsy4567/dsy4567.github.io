@@ -17,7 +17,7 @@ export async function main(/** @type {String} */ 路径) {
 		if (!a || !img) return;
 		img.src =
 			img.src ||
-			`https://t1.gstatic.cn/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${a.host}&size=32`;
+			`https://t1.gstatic.cn/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://${a.host}&size=48`;
 		img.alt = img.title = a.innerText;
 		// 友链点击用 JS 埋点（记录链接文字与完整地址），避免 data-umami-event 属性干扰外链的新标签页行为
 		// 标记后 main.js 的通用外链埋点会跳过该链接，避免重复上报
