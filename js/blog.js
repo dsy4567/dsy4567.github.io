@@ -187,9 +187,7 @@ async function 渲染文章(当前文章信息) {
 		// 强制预览：白名单域名下拉取 Markdown 源文件并覆盖构建产物；
 		// 有远程地址的外链文章不受开关影响，始终按 url 加载
 		const 免构建预览 =
-			免构建预览文章 &&
-			预览白名单域名.includes(location.hostname) &&
-			!当前文章信息.url;
+			免构建预览文章 && 预览白名单域名.includes(location.hostname) && !当前文章信息.url;
 		let 文章源文本 = /** @type {string | null} */ (null);
 		if (免构建预览) {
 			const res = await fetch(`/blog/${encodeURIComponent(当前文章信息.id)}/index.md`).catch(
@@ -469,8 +467,8 @@ function 清理交互() {
 
 /** 评论区的提前触发距离：评论区距视口这么近才请求并渲染评论 */
 const 评论提前触发距离 = "600px";
-/** 每篇文章最多展示的评论条数，超出的部分只追加一条文字提醒 */
-const 最多展示评论数 = 10;
+/** 评论区每页展示的评论条数 */
+const 每页评论数 = 10;
 /** 当前文章页的评论区观察器；换页重建评论区时需重新创建 */
 let /** @type {IntersectionObserver | null} */ 评论区观察器 = null;
 
@@ -488,49 +486,115 @@ function 解析末页页码(link) {
 }
 
 /**
- * 请求文章对应的评论，只下载最后 最多展示评论数 条。
- * 利用 per_page 限制单页返回量：先取第一页并借 Link 头得知末页，
- * 末页不足一页时再补齐上一页，从而在不下载全部评论的情况下凑出完整的「最后 10 条」
- * @param {string} 评论接口 - issues/<编号>/comments 接口地址
- * @returns {Promise<{ 评论列表: any[], 总数: number }>}
+ * 评论区上下文：每篇文章一份，换页重建评论区时整体丢弃
+ * @typedef {object} 评论区上下文
+ * @property {number} issue - 已校验的 issue 编号
+ * @property {string} 接口 - issues/<编号>/comments 接口地址
+ * @property {number} 动态加载自增计数器拷贝 - 发起评论加载时的代次，用于判断页面是否已切换
+ * @property {number} 当前页 - 展示页码，1 表示最新一页
+ * @property {number} 总页数 - 展示页数，评论区为空时也按 1 页处理
+ * @property {number} 总条数 - 0 表示尚未确定
+ * @property {Map<number, any[]>} 接口页缓存 - 接口页码 → 该页原始评论（升序）
+ * @property {number} 请求代次 - 递增后丢弃乱序返回的旧页请求
+ * @property {any} 净化模块 - 动态加载的 purify-comments.js
+ * @property {HTMLElement} 列表元素 - 评论列表容器，切页时整体替换其内容
+ * @property {HTMLElement} 概况元素 - 「共 N 条评论」与全部评论链接
+ * @property {{ 元素: HTMLElement, 更新: (当前页: number, 总页数: number) => void } | null} 分页条
  */
-async function 请求最后评论(评论接口) {
-	const 每页 = 最多展示评论数,
-		// 单个 issue 的评论接口固定按 ID 升序返回，不支持 sort/direction，只能翻页取末页
-		请求页 = async (/** @type {number} */ 页码) => {
-			const res = await fetch(`${评论接口}?per_page=${每页}&page=${页码}`);
-			// GitHub API 在限流、异常等情况下返回非 2xx，统一抛错交由调用方渲染提示
-			if (!res.ok) throw new Error("评论请求失败, 状态码: " + res.status);
-			return res;
-		},
-		解析评论数组 = (/** @type {Response} */ res) =>
-			new Promise(resolve => {
-				延迟执行("关键任务完成", () => resolve(res.json()), 3);
-			}).then(j => (Array.isArray(j) ? j : []));
 
-	const 首页响应 = await 请求页(1);
-	const 末页页码 = 解析末页页码(首页响应.headers.get("Link"));
-	// 只有一页：首页即为全部评论
-	if (!末页页码) {
-		const 评论列表 = await 解析评论数组(首页响应);
-		return { 评论列表, 总数: 评论列表.length };
+/**
+ * 请求指定展示页码的评论。
+ * GitHub 的 issue 评论接口固定按 ID 升序返回、不支持 sort/direction，
+ * 因此展示页码不能直接换算成接口页码：先由总条数逆推出该页评论在接口里的全局下标区间，
+ * 再取覆盖该区间的接口页（最多两页）切片并倒序，使第 1 页正好是最新的 每页评论数 条。
+ * 已请求过的接口页会缓存，来回翻页不重复下载
+ * @param {评论区上下文} 上下文
+ * @param {number} 页码 - 展示页码，1 表示最新一页
+ * @returns {Promise<{ 评论列表: any[], 总页数: number }>}
+ */
+async function 请求评论页(上下文, 页码) {
+	/**
+	 * @param {number} 接口页码
+	 * @returns {Promise<Response>}
+	 */
+	const 请求页 = async 接口页码 => {
+		const res = await fetch(`${上下文.接口}?per_page=${每页评论数}&page=${接口页码}`);
+		// GitHub API 在限流、异常等情况下返回非 2xx，统一抛错交由调用方渲染提示
+		if (!res.ok) throw new Error("评论请求失败, 状态码: " + res.status);
+		return res;
+	};
+	/**
+	 * @param {Response} res
+	 * @returns {Promise<any[]>}
+	 */
+	const 解析评论数组 = res =>
+		new Promise(resolve => {
+			延迟执行("关键任务完成", () => resolve(res.json()), 3);
+		}).then(j => (Array.isArray(j) ? j : []));
+
+	// 首次请求顺带确定总条数：Link 头的 rel="last" 即接口末页，配合末页条数即可算出精确总数
+	if (!上下文.总条数) {
+		const 首页响应 = await 请求页(1),
+			首页评论 = await 解析评论数组(首页响应),
+			末页页码 = 解析末页页码(首页响应.headers.get("Link")) || 1;
+		上下文.接口页缓存.set(1, 首页评论);
+		if (末页页码 === 1) 上下文.总条数 = 首页评论.length;
+		else {
+			const 末页评论 = await 解析评论数组(await 请求页(末页页码));
+			上下文.接口页缓存.set(末页页码, 末页评论);
+			上下文.总条数 = (末页页码 - 1) * 每页评论数 + 末页评论.length;
+		}
+		// 评论区为空时也保留 1 页，避免出现「共 0 页」
+		上下文.总页数 = Math.max(1, Math.ceil(上下文.总条数 / 每页评论数));
 	}
 
-	const 末页响应 = await 请求页(末页页码);
-	const 末页评论 = await 解析评论数组(末页响应),
-		总数 = (末页页码 - 1) * 每页 + 末页评论.length;
-	if (末页评论.length >= 每页) return { 评论列表: 末页评论, 总数 };
-
-	// 末页不满一页：再取上一页拼在后面，凑够最后 每页 条（末页为第 2 页时上一页就是首页）
-	const 上一页评论 =
-		末页页码 === 2
-			? await 解析评论数组(首页响应)
-			: await 解析评论数组(await 请求页(末页页码 - 1));
-	return { 评论列表: 上一页评论.concat(末页评论).slice(-每页), 总数 };
+	// 展示页码 1 对应接口里最新的 每页评论数 条，因此逆推出全局下标区间 [起点, 终点)
+	const 终点 = Math.max(0, 上下文.总条数 - (页码 - 1) * 每页评论数),
+		起点 = Math.max(0, 终点 - 每页评论数),
+		首个接口页码 = Math.floor(起点 / 每页评论数) + 1,
+		末个接口页码 = Math.floor((终点 - 1) / 每页评论数) + 1;
+	/** @type {any[]} */
+	const 原始评论 = [];
+	for (let 接口页码 = 首个接口页码; 接口页码 <= 末个接口页码; 接口页码++) {
+		let 该页评论 = 上下文.接口页缓存.get(接口页码);
+		if (!该页评论) {
+			该页评论 = await 解析评论数组(await 请求页(接口页码));
+			上下文.接口页缓存.set(接口页码, 该页评论);
+		}
+		原始评论.push(...该页评论);
+	}
+	// 原始评论的首条对应第 首个接口页码 页的首条，据此把全局下标换算成数组下标
+	const 首条全局下标 = (首个接口页码 - 1) * 每页评论数,
+		// 页内倒序：越靠后的评论越新，排在越前面
+		评论列表 = 原始评论.slice(起点 - 首条全局下标, 终点 - 首条全局下标).reverse();
+	return { 评论列表, 总页数: 上下文.总页数 };
 }
 
 /**
- * 渲染评论区框架：标题、发表评论链接与「加载中」占位。
+ * 创建评论区的文字占位
+ * @param {string} 文本
+ * @returns {HTMLElement}
+ */
+function 创建评论占位(文本) {
+	const 占位 = ce("p");
+	占位.className = "评论占位";
+	占位.textContent = 文本;
+	return 占位;
+}
+
+/**
+ * 更新评论概况：共 N 条评论与指向 GitHub 全部评论的链接
+ * @param {评论区上下文} 上下文
+ */
+function 更新评论概况(上下文) {
+	const 全部评论链接 = ce("a");
+	全部评论链接.href = `https://github.com/${github仓库}/issues/${上下文.issue}`;
+	全部评论链接.textContent = "前往 GitHub 查看全部评论";
+	上下文.概况元素.replaceChildren(`共 ${上下文.总条数} 条评论，`, 全部评论链接);
+}
+
+/**
+ * 渲染评论区框架：标题、发表评论链接、评论列表容器、评论概况与「加载中」占位。
  * 评论正文等评论区滚动接近视口时，才由 加载并渲染评论 请求并写入
  * @param {文章信息} 当前文章信息
  * @param {number} 动态加载自增计数器拷贝
@@ -540,7 +604,24 @@ function 渲染评论区(当前文章信息, 动态加载自增计数器拷贝) 
 		issue = Number(当前文章信息.issue);
 	// issue 必须是有效的正整数，避免把非预期内容拼进链接
 	if (!右元素 || !Number.isInteger(issue) || issue <= 0) return;
-	const sect = ce("section");
+	const sect = ce("section"),
+		列表元素 = ce("div"),
+		概况元素 = ce("p");
+	/** @type {评论区上下文} */
+	const 上下文 = {
+		issue,
+		接口: `https://api.github.com/repos/${github仓库}/issues/${issue}/comments`,
+		动态加载自增计数器拷贝,
+		当前页: 1,
+		总页数: 0,
+		总条数: 0,
+		接口页缓存: new Map(),
+		请求代次: 0,
+		净化模块: null,
+		列表元素,
+		概况元素,
+		分页条: null,
+	};
 	sect.id = "评论区";
 	sect.innerHTML = `
 <h2>
@@ -552,8 +633,12 @@ function 渲染评论区(当前文章信息, 动态加载自增计数器拷贝) 
 		id="评论链接"
 		href="https://github.com/${github仓库}/issues/${issue}#issue-comment-box"
 	>在 GitHub 上发表评论</a>
-</section>
-<p id="评论加载中提示">加载中</p>`;
+</section>`;
+	列表元素.id = "评论列表";
+	列表元素.className = "评论列表";
+	列表元素.append(创建评论占位("加载中"));
+	概况元素.className = "元数据 评论概况";
+	sect.append(列表元素, 概况元素);
 	右元素.append(sect);
 	渲染图标();
 
@@ -566,7 +651,7 @@ function 渲染评论区(当前文章信息, 动态加载自增计数器拷贝) 
 			评论区观察器?.disconnect();
 			评论区观察器 = null;
 			if (!sect.isConnected) return;
-			加载并渲染评论(sect, issue, 动态加载自增计数器拷贝);
+			加载并渲染评论(上下文);
 		},
 		{ rootMargin: `${评论提前触发距离} 0px` }
 	);
@@ -574,159 +659,176 @@ function 渲染评论区(当前文章信息, 动态加载自增计数器拷贝) 
 }
 
 /**
- * 请求并渲染评论：仅在评论区滚动接近视口时由观察器调用
- * @param {HTMLElement} 评论区元素 - 已渲染好的评论区框架
- * @param {number} issue - 已校验的 issue 编号
- * @param {number} 动态加载自增计数器拷贝
+ * 加载评论依赖并渲染第一页评论：仅在评论区滚动接近视口时由观察器调用
+ * @param {评论区上下文} 上下文
  */
-async function 加载并渲染评论(评论区元素, issue, 动态加载自增计数器拷贝) {
+async function 加载并渲染评论(上下文) {
 	try {
 		// 净化模块与 DOMPurify 并行加载，两者均在请求 GitHub API 之前完成
 		const [净化模块] = await Promise.all([
 			import("./purify-comments.js"),
 			添加脚本("/js/lib/purify.min.js"),
 		]);
-		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-		const { 评论列表, 总数 } = await 请求最后评论(
-			`https://api.github.com/repos/${github仓库}/issues/${issue}/comments`
-		);
-		// 避免加载太晚导致评论区显示错误
-		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-
-		const 待展示评论 = 评论列表.slice(-最多展示评论数);
-		// 评论区框架已被换页移除时放弃渲染
-		if (!评论区元素.isConnected) return;
-		评论区元素.querySelector("#评论加载中提示")?.remove();
-
-		// 评论数据来自 GitHub API，属不可信输入：文本一律 textContent，链接一律属性赋值，不拼接 HTML
-		for (const 评论 of 待展示评论) {
-			// 用户被删除时 user 可能为 null，按已注销用户兜底
-			const 用户 = 评论.user,
-				用户主页 = 解析GitHub链接(用户?.html_url || ""),
-				头像地址 = 解析GitHub链接(用户?.avatar_url || ""),
-				评论元素 = ce("article"),
-				用户信息 = ce("a"),
-				头像 = ce("img"),
-				用户名 = ce("span"),
-				用户名文本 = ce("span"),
-				正文 = ce("div"),
-				元数据 = ce("span"),
-				创建时间 = ce("time"),
-				更新时间 = ce("time");
-			评论元素.className = "评论";
-
-			用户信息.className = "用户信息";
-			if (用户主页) {
-				用户信息.href = 用户主页;
-				用户信息.setAttribute("rel", "author");
-			}
-			头像.className = "头像 小尺寸";
-			头像.alt = (用户?.login || "已注销用户") + "的头像";
-			if (头像地址) 头像.src = 头像地址;
-			用户名.className = "用户名";
-			用户名文本.textContent = 用户?.login || "已注销用户";
-			用户名.append(用户名文本);
-			用户信息.append(头像, 用户名);
-
-			正文.className = "评论正文";
-			// @ts-ignore DOMPurify 由动态脚本注入
-			const 片段 = 净化模块.净化评论HTML(DOMPurify, 评论.body);
-			// 评论里的公式与文章同一套渲染：片段尚未插入文档，渲染完再挂载，避免先显示 TeX 源码
-			await 渲染数学(片段);
-			正文.append(片段);
-
-			元数据.className = "元数据";
-			创建时间.dateTime = 评论.created_at;
-			创建时间.textContent = new Date(评论.created_at).toLocaleString();
-			更新时间.dateTime = 评论.updated_at;
-			更新时间.textContent = new Date(评论.updated_at).toLocaleString();
-			元数据.append("发表于: ", 创建时间, " 更新于: ", 更新时间);
-			评论元素.append(用户信息, 正文, 元数据);
-
-			// 表情反应
-			const 表情映射 = {
-				"+1": "👍",
-				"-1": "👎",
-				laugh: "😀",
-				hooray: "🎉",
-				confused: "😕",
-				heart: "❤️",
-				rocket: "🚀",
-				eyes: "👀",
-			};
-			let 反应文本 = "";
-			for (const [名称, 表情] of Object.entries(表情映射)) {
-				const 数量 = 评论.reactions?.[名称];
-				if (数量) 反应文本 += 表情 + ": " + 数量 + " ";
-			}
-			if (反应文本) {
-				const 反应 = ce("span");
-				反应.className = "元数据";
-				反应.textContent = 反应文本;
-				评论元素.append(反应);
-			}
-
-			评论区元素.append(评论元素);
-		}
-
-		if (总数 > 待展示评论.length) {
-			const 提醒 = ce("p"),
-				全部评论链接 = ce("a");
-			提醒.className = "元数据";
-			提醒.append(`仅展示最后 ${待展示评论.length} 条评论（共 ${总数} 条），`);
-			全部评论链接.href = `https://github.com/${github仓库}/issues/${issue}`;
-			全部评论链接.textContent = "前往 GitHub 查看全部评论";
-			提醒.append(全部评论链接);
-			评论区元素.append(提醒);
-		}
-
-		// 高亮
-		高亮代码(评论区元素);
+		if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+		上下文.净化模块 = 净化模块;
+		await 渲染评论页(上下文, 1);
 	} catch (e) {
-		处理评论加载失败(e, issue, 动态加载自增计数器拷贝);
+		处理评论加载失败(e, 上下文);
 	}
 }
 
 /**
- * 评论加载失败时的兜底：在评论区渲染提示信息，并给出指向 GitHub Issue 的链接
- * @param {unknown} e - 失败原因，仅用于控制台输出
- * @param {number} issue - 已校验的 issue 编号，用于拼接 GitHub Issue 地址
- * @param {number} 动态加载自增计数器拷贝 - 发起评论加载时的代次，用于判断页面是否已切换
+ * 请求并渲染某一页评论，同时更新评论概况与分页条
+ * @param {评论区上下文} 上下文
+ * @param {number} 页码 - 展示页码，1 表示最新一页
+ * @param {boolean} [需要滚动=false] - 切页后把评论列表顶部滚回视口
  */
-function 处理评论加载失败(e, issue, 动态加载自增计数器拷贝) {
+async function 渲染评论页(上下文, 页码, 需要滚动 = false) {
+	const 代次 = ++上下文.请求代次,
+		列表元素 = 上下文.列表元素;
+	列表元素.replaceChildren(创建评论占位("加载中"));
+	try {
+		const { 评论列表, 总页数 } = await 请求评论页(上下文, 页码);
+		// 期间又切了页或换掉了正文，丢弃本次结果
+		if (代次 !== 上下文.请求代次) return;
+		if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+
+		const 新列表 = document.createDocumentFragment();
+		for (const 评论 of 评论列表) {
+			新列表.append(await 创建评论元素(评论, 上下文.净化模块));
+			// 逐条渲染期间用户又切了页，停止继续渲染旧页
+			if (代次 !== 上下文.请求代次) return;
+		}
+		if (!列表元素.isConnected) return;
+		// 还没有评论时给出引导，避免评论区只剩一片空白
+		列表元素.replaceChildren(
+			评论列表.length ? 新列表 : 创建评论占位("还没有评论，去 GitHub 发表第一条评论吧")
+		);
+		上下文.当前页 = 页码;
+		更新评论概况(上下文);
+
+		// 分页条固定在评论区末尾；只有一页时不需要翻页
+		if (总页数 > 1) {
+			if (!上下文.分页条) {
+				上下文.分页条 = 创建分页条({
+					当前页: 页码,
+					总页数,
+					跳转: 目标页 => 渲染评论页(上下文, 目标页, true),
+					标题列表: ["转到最新一页", "较新的评论", "较旧的评论", "转到最早一页"],
+					边界提示: ["已经是最新的评论", "已经是最早的评论"],
+				});
+				上下文.分页条.元素.classList.add("评论分页");
+				上下文.概况元素.after(上下文.分页条.元素);
+				// 分页条的图标占位是评论区渲染完成后才插入的，此前对评论区调用的 渲染图标 扫不到它，
+				// 必须单独补一次，否则分页按钮里只剩空的 svg 占位
+				渲染图标({
+					要渲染图标的元素: 上下文.分页条.元素.getElementsByTagName("svg"),
+				});
+			}
+			上下文.分页条.更新(页码, 总页数);
+		}
+
+		// 高亮
+		await 高亮代码(列表元素);
+		if (需要滚动) 滚动到可见区域("#评论区");
+	} catch (e) {
+		处理评论加载失败(e, 上下文);
+	}
+}
+
+/**
+ * 创建单条评论元素
+ * @param {any} 评论 - GitHub 评论接口返回的单项
+ * @param {any} 净化模块 - purify-comments.js 模块
+ * @returns {Promise<HTMLElement>}
+ */
+async function 创建评论元素(评论, 净化模块) {
+	// 评论数据来自 GitHub API，属不可信输入：文本一律 textContent，链接一律属性赋值，不拼接 HTML
+	// 用户被删除时 user 可能为 null，按已注销用户兜底
+	const 用户 = 评论.user,
+		用户主页 = 解析GitHub链接(用户?.html_url || ""),
+		头像地址 = 解析GitHub链接(用户?.avatar_url || ""),
+		评论元素 = ce("article"),
+		用户信息 = ce("a"),
+		头像 = ce("img"),
+		用户名 = ce("span"),
+		用户名文本 = ce("span"),
+		正文 = ce("div"),
+		元数据 = ce("span"),
+		创建时间 = ce("time"),
+		更新时间 = ce("time");
+	评论元素.className = "评论";
+
+	用户信息.className = "用户信息";
+	if (用户主页) {
+		用户信息.href = 用户主页;
+		用户信息.setAttribute("rel", "author");
+	}
+	头像.className = "头像 小尺寸";
+	头像.alt = (用户?.login || "已注销用户") + "的头像";
+	if (头像地址) 头像.src = 头像地址;
+	用户名.className = "用户名";
+	用户名文本.textContent = 用户?.login || "已注销用户";
+	用户名.append(用户名文本);
+	用户信息.append(头像, 用户名);
+
+	正文.className = "评论正文";
+	// @ts-ignore DOMPurify 由动态脚本注入
+	const 片段 = 净化模块.净化评论HTML(DOMPurify, 评论.body);
+	// 评论里的公式与文章同一套渲染：片段尚未插入文档，渲染完再挂载，避免先显示 TeX 源码
+	await 渲染数学(片段);
+	正文.append(片段);
+
+	元数据.className = "元数据";
+	创建时间.dateTime = 评论.created_at;
+	创建时间.textContent = new Date(评论.created_at).toLocaleString();
+	更新时间.dateTime = 评论.updated_at;
+	更新时间.textContent = new Date(评论.updated_at).toLocaleString();
+	元数据.append("发表于: ", 创建时间, " 更新于: ", 更新时间);
+	评论元素.append(用户信息, 正文, 元数据);
+
+	// 表情反应
+	const 表情映射 = {
+		"+1": "👍",
+		"-1": "👎",
+		laugh: "😀",
+		hooray: "🎉",
+		confused: "😕",
+		heart: "❤️",
+		rocket: "🚀",
+		eyes: "👀",
+	};
+	let 反应文本 = "";
+	for (const [名称, 表情] of Object.entries(表情映射)) {
+		const 数量 = 评论.reactions?.[名称];
+		if (数量) 反应文本 += 表情 + ": " + 数量 + " ";
+	}
+	if (反应文本) {
+		const 反应 = ce("span");
+		反应.className = "元数据";
+		反应.textContent = 反应文本;
+		评论元素.append(反应);
+	}
+
+	return 评论元素;
+}
+
+/**
+ * 评论加载失败时的兜底：在评论列表区渲染提示信息，并给出指向 GitHub Issue 的链接
+ * @param {unknown} e - 失败原因，仅用于控制台输出
+ * @param {评论区上下文} 上下文
+ */
+function 处理评论加载失败(e, 上下文) {
 	console.error(e);
 	// 加载期间已切换页面则放弃渲染，避免污染新页面
-	if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-	const 评论提示 = `评论加载失败，可能是网络异常或 GitHub 接口访问受限，<a href="https://github.com/${github仓库}/issues/${issue}">前往 GitHub 查看评论</a>。`;
-	// 「加载中」占位还在时直接改成失败提示，避免出现两个评论区
-	const 加载中提示 = gd("评论加载中提示");
-	if (加载中提示) {
-		加载中提示.innerHTML = 评论提示;
-		return;
-	}
-	// 评论区已渲染（失败发生在后续步骤）时只补一条提示，避免出现两个评论区
-	const 已有评论区 = gd("评论区");
-	if (已有评论区) {
-		// 提示放在「发表评论」section 之后，保持该 section 只包含链接
-		已有评论区.querySelector("section")?.insertAdjacentHTML("afterend", `<p>${评论提示}</p>`);
-		return;
-	}
-	let sect = ce("section");
-	sect.id = "评论区";
-	sect.innerHTML = `
-<h2>
-	<svg data-icon="评论" class="小尺寸"></svg>
-	<span>评论</span>
-</h2>
-<section>
-	<a
-		id="评论链接"
-		href="https://github.com/${github仓库}/issues/${issue}#issue-comment-box"
-	>在 GitHub 上发表评论</a>
-</section>
-<p>${评论提示}</p>`;
-	qs("main > .右", true)?.append(sect);
-	渲染图标();
+	if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+	if (!上下文.列表元素.isConnected) return;
+	const 失败提示 = ce("p"),
+		评论链接 = ce("a");
+	评论链接.href = `https://github.com/${github仓库}/issues/${上下文.issue}`;
+	评论链接.textContent = "前往 GitHub 查看评论";
+	失败提示.append("评论加载失败，可能是网络异常或 GitHub 接口访问受限，", 评论链接, "。");
+	上下文.列表元素.replaceChildren(失败提示);
 }
 
 /**
@@ -809,54 +911,107 @@ function 跳转到分页(页码, 限定标签) {
 	else location.href = 地址;
 }
 /**
- * 渲染列表底部的分页条：首页、上一页、页码（可点击输入）、下一页、末页。
- * 页码按钮旁另有一个默认隐藏的输入区，点击页码后显示并聚焦输入框
- * @param {number} 当前页
- * @param {number} 总页数
- * @param {string | null} 限定标签
- * @returns {HTMLElement}
+ * 创建分页条：首页、上一页、页码（可点击输入）、下一页、末页。
+ * 页码按钮旁另有一个默认隐藏的输入区，点击页码后显示并聚焦输入框。
+ * 传入 生成地址 时渲染为链接（列表页，跳转由 main.js 接管）；不传时渲染为按钮并调用 跳转，
+ * 供评论区的页内翻页使用，不改变地址栏
+ * @param {object} 选项
+ * @param {number} 选项.当前页
+ * @param {number} 选项.总页数
+ * @param {(页码: number) => string} [选项.生成地址] - 传入时渲染为链接
+ * @param {(页码: number) => void} [选项.跳转] - 点击翻页控件时调用
+ * @param {[string, string, string, string]} [选项.标题列表] - 首页、上一页、下一页、末页的标题
+ * @param {[string, string]} [选项.边界提示] - 已在首页、已在末页时的提示
+ * @returns {{ 元素: HTMLElement, 更新: (当前页: number, 总页数: number) => void }}
  */
-function 渲染分页(当前页, 总页数, 限定标签) {
+function 创建分页条({
+	当前页,
+	总页数,
+	生成地址,
+	跳转,
+	标题列表 = ["转到第一页", "上一页", "下一页", "转到最后一页"],
+	边界提示 = ["已位于第一页", "已位于最后一页"],
+}) {
 	const 容器 = ce("nav"),
 		页码按钮 = ce("button"),
 		输入容器 = ce("span"),
 		页码输入 = ce("input");
+	let 当前状态 = 当前页,
+		总页数状态 = 总页数;
+
 	容器.className = "分页";
 	容器.setAttribute("aria-label", "分页");
 
 	/**
-	 * 创建翻页链接
-	 * @param {number} 目标页
+	 * 创建翻页控件：有 生成地址 时为链接，否则为按钮
 	 * @param {string} 图标名
-	 * @param {string} 标题
 	 * @param {boolean} 镜像 - 是否水平镜像（右侧图标直接复用左侧图标）
-	 * @param {boolean} 禁用 - 已达到该方向的边界时标记禁用
-	 * @returns {HTMLAnchorElement}
 	 */
-	const 创建翻页链接 = (目标页, 图标名, 标题, 镜像, 禁用) => {
-		const a = ce("a");
-		a.className = "分页按钮" + (镜像 ? " 镜像" : "") + (禁用 ? " 禁用" : "");
-		a.href = 生成分页地址(目标页, 限定标签);
-		a.title = 标题;
-		a.setAttribute("aria-label", 标题);
-		a.insertAdjacentHTML("afterbegin", `<svg data-icon="${图标名}"></svg>`);
-		if (禁用) {
-			a.setAttribute("aria-disabled", "true");
-			// 边界态的具体样式留待 css 补充；点击时提示并拦下跳转，避免动态加载重复渲染当前页。
-			// 必须同时阻止冒泡：站内链接的动态加载由 main.js 在 window 上统一接管，不会检查 defaultPrevented
-			a.addEventListener("click", 事件 => {
-				事件.preventDefault();
-				事件.stopPropagation();
-				提示(当前页 === 1 ? "已位于第一页" : "已位于最后一页");
-			});
+	const 创建翻页控件 = (图标名, 镜像) => {
+		/** @type {HTMLAnchorElement | HTMLButtonElement} */
+		let 控件;
+		if (生成地址) 控件 = ce("a");
+		else {
+			控件 = ce("button");
+			控件.type = "button";
 		}
-		return a;
+		控件.className = "分页按钮" + (镜像 ? " 镜像" : "");
+		控件.insertAdjacentHTML("afterbegin", `<svg data-icon="${图标名}"></svg>`);
+		return 控件;
 	};
+
+	/**
+	 * 四个翻页控件：目标页与禁用条件都按当前状态实时求值，切页后只需调 更新，无需重建 DOM
+	 */
+	const 翻页控件列表 = [
+		{
+			控件: 创建翻页控件("双左", false),
+			目标页: () => 1,
+			标题: 标题列表[0],
+			禁用: () => 当前状态 === 1,
+			禁用提示: 边界提示[0],
+		},
+		{
+			控件: 创建翻页控件("左", false),
+			目标页: () => Math.max(1, 当前状态 - 1),
+			标题: 标题列表[1],
+			禁用: () => 当前状态 === 1,
+			禁用提示: 边界提示[0],
+		},
+		{
+			控件: 创建翻页控件("左", true),
+			目标页: () => Math.min(总页数状态, 当前状态 + 1),
+			标题: 标题列表[2],
+			禁用: () => 当前状态 === 总页数状态,
+			禁用提示: 边界提示[1],
+		},
+		{
+			控件: 创建翻页控件("双左", true),
+			目标页: () => 总页数状态,
+			标题: 标题列表[3],
+			禁用: () => 当前状态 === 总页数状态,
+			禁用提示: 边界提示[1],
+		},
+	];
+
+	for (const 项 of 翻页控件列表)
+		项.控件.addEventListener("click", 事件 => {
+			if (项.禁用()) {
+				事件.preventDefault();
+				// 必须同时阻止冒泡：站内链接的动态加载由 main.js 在 window 上统一接管，不会检查 defaultPrevented
+				事件.stopPropagation();
+				提示(项.禁用提示);
+				return;
+			}
+			// 链接由其 href 导航，列表页的换页由 main.js 接管
+			if (生成地址) return;
+			事件.preventDefault();
+			跳转?.(项.目标页());
+		});
 
 	页码按钮.type = "button";
 	页码按钮.className = "分页按钮 分页页码";
 	页码按钮.title = "点击以输入页码";
-	页码按钮.textContent = `第${当前页}页，共${总页数}页`;
 
 	页码输入.className = "页码输入";
 	页码输入.type = "text";
@@ -876,7 +1031,7 @@ function 渲染分页(当前页, 总页数, 限定标签) {
 	页码按钮.addEventListener("click", () => {
 		页码按钮.classList.add("输入中");
 		输入容器.classList.add("输入中");
-		页码输入.value = String(当前页);
+		页码输入.value = String(当前状态);
 		页码输入.focus();
 		页码输入.select();
 	});
@@ -890,29 +1045,46 @@ function 渲染分页(当前页, 总页数, 限定标签) {
 		if (事件.key !== "Enter") return;
 		事件.preventDefault();
 		const 目标页 = Number(页码输入.value.trim());
-		if (!Number.isInteger(目标页) || 目标页 < 1 || 目标页 > 总页数) {
-			提示(`请输入 1 到 ${总页数} 之间的页码`);
+		if (!Number.isInteger(目标页) || 目标页 < 1 || 目标页 > 总页数状态) {
+			提示(`请输入 1 到 ${总页数状态} 之间的页码`);
 			return;
 		}
-		if (目标页 === 当前页) return 收起输入();
-		跳转到分页(目标页, 限定标签);
+		if (目标页 === 当前状态) return 收起输入();
+		收起输入();
+		跳转?.(目标页);
 	});
 
+	/**
+	 * 同步当前页：更新页码文本、各控件的地址与边界态
+	 * @param {number} 新当前页
+	 * @param {number} 新总页数
+	 */
+	const 更新 = (新当前页, 新总页数) => {
+		当前状态 = 新当前页;
+		总页数状态 = 新总页数;
+		页码按钮.textContent = `第${当前状态}页，共${总页数状态}页`;
+		for (const 项 of 翻页控件列表) {
+			const 禁用中 = 项.禁用();
+			项.控件.classList.toggle("禁用", 禁用中);
+			项.控件.title = 项.标题;
+			项.控件.setAttribute("aria-label", 项.标题);
+			if (禁用中) 项.控件.setAttribute("aria-disabled", "true");
+			else 项.控件.removeAttribute("aria-disabled");
+			if (生成地址) /** @type {HTMLAnchorElement} */ (项.控件).href = 生成地址(项.目标页());
+		}
+	};
+
+	更新(当前页, 总页数);
+
 	容器.append(
-		创建翻页链接(1, "双左", "转到第一页", false, 当前页 === 1),
-		创建翻页链接(Math.max(1, 当前页 - 1), "左", "上一页", false, 当前页 === 1),
+		翻页控件列表[0].控件,
+		翻页控件列表[1].控件,
 		页码按钮,
 		输入容器,
-		创建翻页链接(
-			Math.min(总页数, 当前页 + 1),
-			"左",
-			"下一页",
-			true,
-			当前页 === 总页数
-		),
-		创建翻页链接(总页数, "双左", "转到最后一页", true, 当前页 === 总页数)
+		翻页控件列表[2].控件,
+		翻页控件列表[3].控件
 	);
-	return 容器;
+	return { 元素: 容器, 更新 };
 }
 /**
  * @param {URL} u
@@ -984,9 +1156,7 @@ async function 渲染文章列表(u) {
 				a.href = `/blog/${文章.id}/`;
 				a.innerText = "阅读更多";
 				预览.innerHTML = marked.parse(
-					(是已归档 && 限定标签 !== "已归档"
-						? "> ⚠️ 本文章已归档\n\n"
-						: "") + 文章.desc
+					(是已归档 && 限定标签 !== "已归档" ? "> ⚠️ 本文章已归档\n\n" : "") + 文章.desc
 				);
 				// 列表页不为公式加载 KaTeX，直接换成占位文案，避免预览里出现大段 TeX 源码
 				数学扩展.填充占位公式(预览);
@@ -1073,7 +1243,15 @@ async function 渲染文章列表(u) {
 			}
 			右.append(...待添加);
 			// 分页条位于文章列表之后；只有一页时不需要翻页
-			if (总页数 > 1) 右.append(渲染分页(当前页, 总页数, 限定标签));
+			if (总页数 > 1)
+				右.append(
+					创建分页条({
+						当前页,
+						总页数,
+						生成地址: 页码 => 生成分页地址(页码, 限定标签),
+						跳转: 页码 => 跳转到分页(页码, 限定标签),
+					}).元素
+				);
 			await schedulerYield();
 
 			// 筛选结果为空（如标签只存在于隐藏文章）时也要替换骨架屏，否则页面会一直停在加载态
@@ -1082,9 +1260,7 @@ async function 渲染文章列表(u) {
 					提示 = ce("p"),
 					全部文章链接 = ce("a"),
 					操作提示 = ce("p");
-				提示.innerText = 限定标签
-					? `没有找到标签为「${限定标签}」的文章。`
-					: "暂无文章。";
+				提示.innerText = 限定标签 ? `没有找到标签为「${限定标签}」的文章。` : "暂无文章。";
 				全部文章链接.href = "/blog.html";
 				全部文章链接.innerText = "查看全部文章";
 				操作提示.append(全部文章链接);
