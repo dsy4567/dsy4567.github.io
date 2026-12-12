@@ -26,7 +26,9 @@ const /** @type {Map<string, Promise<any>>} */ 交互脚本模块 = new Map();
 const /** @type {(() => void)[]} */ 交互清理函数列表 = [];
 
 const og域名 = "dsy4567.github.io",
-	github仓库 = "dsy4567/dsy4567.github.io";
+	github仓库 = "dsy4567/dsy4567.github.io",
+	/** 本站域名，列表页左栏的搜索卡片用它拼出 site: 限定 */
+	站点域名 = "dsy4567.icu";
 
 /**
  * 强制预览文章：为 true 时，在白名单域名下拉取本地文章的博客 Markdown 源文件
@@ -1268,6 +1270,39 @@ async function 渲染文章列表(u) {
 				gd("正在加载文章提示")?.replaceWith(空状态);
 			}
 
+			//#region 渲染搜索卡片
+			// 与「标签」同生命周期：换页或重新渲染列表时整体重建，避免重复堆叠
+			[...(document.getElementsByClassName("搜索") || [])].forEach(元素 => {
+				元素.remove();
+			});
+			const 搜索元素 = ce("section"),
+				搜索表单 = ce("form"),
+				搜索输入 = ce("input"),
+				搜索按钮 = ce("button");
+			搜索元素.className = "搜索";
+			搜索元素.insertAdjacentHTML(
+				"afterbegin",
+				'<h2><svg class="小尺寸" data-icon="搜索"></svg><span>搜索</span></h2>'
+			);
+			搜索输入.type = "search";
+			搜索输入.required = true;
+			搜索输入.placeholder = "输入关键字，搜索本站";
+			搜索输入.setAttribute("aria-label", "搜索关键字");
+			搜索按钮.type = "submit";
+			搜索按钮.textContent = "搜索";
+			搜索表单.addEventListener("submit", 事件 => {
+				事件.preventDefault();
+				const 关键字 = 搜索输入.value.trim();
+				if (!关键字) return 提示("请输入搜索关键字");
+				const 搜索地址 = new URL("https://www.bing.com/search");
+				搜索地址.searchParams.set("q", `${站点域名} ${关键字}`);
+				window.open(搜索地址.href, "_blank", "noopener");
+			});
+			搜索表单.append(搜索输入, 搜索按钮);
+			搜索元素.append(搜索表单);
+			qs("main > .左", true)?.append(搜索元素);
+			//#endregion
+
 			//#region 渲染标签列表
 			let 标签元素 = ce("section"),
 				标签容器 = ce("div");
@@ -1397,6 +1432,7 @@ addEventListener("URL发生变化", () => {
 		[
 			...(document.getElementsByClassName("目录") || []),
 			...(document.getElementsByClassName("标签") || []),
+			...(document.getElementsByClassName("搜索") || []),
 		]?.forEach(元素 => {
 			元素.remove();
 		});

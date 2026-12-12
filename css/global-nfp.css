@@ -1260,6 +1260,14 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 }
 
 /* ==================== 博客 ==================== */
+/* 列表页左栏的搜索卡片：输入框撑满，按钮固定在右侧，控件造型与分页条一致 */
+.搜索 > form {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-top: 8px;
+}
+
 /* 列表底部分页条：容器透明无边框，按钮与输入区共用胶囊/圆形样式 */
 .分页 {
 	display: flex;
@@ -1273,7 +1281,8 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	margin: 32px 0 -16px;
 }
 
-.分页 > .分页按钮 {
+.分页 > .分页按钮,
+.搜索 > form > button {
 	background-color: var(--surface-2);
 	border: var(--border);
 	border-color: var(--overlay);
@@ -1293,7 +1302,9 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	-webkit-tap-highlight-color: transparent;
 }
 .分页 > .分页按钮:hover,
-.分页 > .分页按钮:focus-visible {
+.分页 > .分页按钮:focus-visible,
+.搜索 > form > button:hover,
+.搜索 > form > button:focus-visible {
 	background-color: var(--active-color);
 }
 /* 边界态：第 1 页的「转到第一页」「上一页」、末页的「下一页」「转到最后一页」 */
@@ -1305,8 +1316,9 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	stroke: var(--disabled-color);
 }
 
-/* 页码按钮内容较长，改用胶囊圆角 */
-.分页 > .分页页码 {
+/* 页码按钮内容较长，改用胶囊圆角；搜索按钮同样使用胶囊造型 */
+.分页 > .分页页码,
+.搜索 > form > button {
 	border-radius: 9999px;
 	padding: 0 16px;
 	width: auto;
@@ -1317,21 +1329,32 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	transform: scaleX(-1);
 }
 
-/* 页码输入区：默认隐藏，点击页码按钮后显示，与页码按钮互斥 */
-.分页 > .分页输入 {
+/* 胶囊输入控件外观：分页输入区与搜索输入框共用 */
+.分页 > .分页输入,
+.搜索 > form > input {
 	background-color: var(--surface-2);
 	border: var(--border);
 	border-color: var(--overlay);
 	border-radius: 9999px;
 	box-sizing: border-box;
-	display: none;
-	align-items: center;
-	gap: 8px;
+	color: var(--text-color);
+	font: inherit;
 	height: 36px;
 	padding: 0 16px;
 }
+/* 页码输入区：默认隐藏，点击页码按钮后显示，与页码按钮互斥 */
+.分页 > .分页输入 {
+	display: none;
+	align-items: center;
+	gap: 8px;
+}
 .分页 > .分页输入.输入中 {
 	display: flex;
+}
+/* 搜索输入框撑满卡片的剩余宽度 */
+.搜索 > form > input {
+	flex: 1;
+	min-width: 0;
 }
 .分页 > .分页页码.输入中 {
 	display: none;
