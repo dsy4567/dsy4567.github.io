@@ -1299,7 +1299,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	cursor: not-allowed;
 }
 .分页 > .分页按钮.禁用 > .stroke {
-	stroke: var(--accent-color-transparent);
+	stroke: var(--disabled-color);
 }
 
 /* 页码按钮内容较长，改用胶囊圆角 */
@@ -1512,12 +1512,14 @@ x-163music:not(.已加载)::before {
 		--active-text-color: #fff !important;
 		--bg-color: #000 !important;
 		--border-color: #fff !important;
+		--disabled-color: #00ff00 !important;
+		--neutral-color: #fff !important;
 		--surface-1: #000 !important;
 		--surface-2: #000 !important;
 		--text-color: #fff !important;
 		--text-color-contrast: #fff !important;
 		--overlay: #fff !important;
-		--overlay-strong: #000 !important;
+		--overlay-strong: #fff !important;
 		--overlay-soft: #fff !important;
 		--link-color: #ffff00 !important;
 		--accent-color: #ffff00 !important;
@@ -1555,7 +1557,7 @@ x-163music:not(.已加载)::before {
 		border-left: 4px solid var(--accent-color);
 	}
 	nav#导航栏 {
-		background-color: var(--overlay-strong);
+		background-color: var(--bg-color);
 	}
 	/* --overlay 在此兼作边框色（实色），遮罩需保留透明度，故单独指定 */
 	.进度条外面 {
@@ -1609,12 +1611,14 @@ x-163music:not(.已加载)::before {
 			--active-text-color: #000 !important;
 			--bg-color: #fff !important;
 			--border-color: #000 !important;
+			--disabled-color: #ff0000 !important;
+			--neutral-color: #000 !important;
 			--surface-1: #fff !important;
 			--surface-2: #fff !important;
 			--text-color: #000 !important;
 			--text-color-contrast: #000 !important;
 			--overlay: #000 !important;
-			--overlay-strong: #fff !important;
+			--overlay-strong: #000 !important;
 			--selection-bg: #000 !important;
 			--link-color: #0000ff !important;
 			--accent-color: #0000ff !important;

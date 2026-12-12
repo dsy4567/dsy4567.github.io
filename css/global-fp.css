@@ -72,8 +72,6 @@ section#我 > br {
 
 /* ==================== @media ==================== */
 :root {
-	--active-color: var(--overlay);
-	--active-text-color: var(--text-color);
 	--bg-color: #f7f7f7;
 	/* --bg-color 叠加 0.9 不透明度的结果，移动端左栏半透明背景用，修改 --bg-color 时需同步 */
 	--bg-color-translucent: #f7f7f7e6;
@@ -170,6 +168,11 @@ html {
 
 /* ==================== html/body/通用元素 ==================== */
 :root {
+	--active-color: var(--overlay);
+	--active-text-color: var(--text-color);
+	--disabled-color: var(--accent-color-transparent);
+	--neutral-color: #8885;
+
 	--border-width: 1px;
 	--border-style: solid;
 	--border-color: var(--overlay-soft);
@@ -177,9 +180,11 @@ html {
 	--border: var(--border-width) var(--border-style) var(--border-color);
 	--border-strong: var(--border-width) var(--border-style) var(--border-color-strong);
 	--border-radius: 18px;
+
 	--box-shadow-color: rgba(0, 0, 0, var(--accent-color-opacity));
 	--box-shadow: var(--box-shadow-color) 0px 0px 12px 0px;
 	--box-shadow-strong: var(--box-shadow-color) 0px 4px 16px 8px;
+
 	--bg-height: min(33vmin, 420px);
 	--bg-top: 112px;
 	--footer-margin-top: 32px;
@@ -504,7 +509,7 @@ nav#导航栏 {
 	background-color: var(--overlay-soft);
 	box-sizing: border-box;
 	border: var(--border);
-	border-color: #8885;
+	border-color: var(--neutral-color);
 	border-radius: 50cqh;
 	color: var(--text-color);
 	display: flex;
