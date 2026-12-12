@@ -504,7 +504,7 @@ nav#导航栏 {
 	background-color: var(--overlay-soft);
 	box-sizing: border-box;
 	border: var(--border);
-	border-radius: var(--border-radius);
+	border-radius: 50cqh;
 	color: var(--text-color);
 	display: flex;
 	align-items: center;
