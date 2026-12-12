@@ -670,8 +670,10 @@ section#我 > .头像 {
 	max-width: unset;
 	max-height: unset;
 }
-section#我 > h2 {
+section#我 > .我-用户名 {
+	font-size: 1.5em;
 	margin: 0.25em 0;
+	padding: 0 4px;
 }
 section#我 > #联系方式 {
 	display: flex;
