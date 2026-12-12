@@ -603,7 +603,8 @@ section#我 > .头像:hover {
 .标签 > div > a {
 	color: var(--text-color);
 	background-color: var(--accent-color-transparent);
-	border: 1px solid var(--accent-color-transparent);
+	border: var(--border);
+	border-color: var(--accent-color-transparent);
 	border-radius: 50cqh;
 	line-height: 2.5;
 	margin-left: 0px;
