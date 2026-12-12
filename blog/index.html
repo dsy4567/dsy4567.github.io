@@ -4,18 +4,123 @@
 		<meta charset="UTF-8" />
 		<style>:root{color-scheme: light dark;}</style>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content="dsy4567 的小站 - 记录 dsy4567 的日常生活、折腾经验、技术分享、编程笔记" />
+		<title>博客 | dsy4567 的小站</title>
+		<link rel="canonical" href="https://dsy4567.icu/blog.html" />
 	</head>
 	<body>
-		<p><a href="./markdown-test/">Markdown 特性测试</a></p>
-		<p><a href="./2024-browser-history/">2024 年总结——我在地址栏输入 A-Z，浏览器会补全哪些域名？</a></p>
-		<p><a href="./code-server-on-termux/">记一次在 Termux 上搭建 code-server 环境</a></p>
-		<p><a href="./vercel-dev-sidecar-fq/">用 Vercel + DevSidecar 实现科学上网</a></p>
-		<p><a href="./how-to-improve-performance/">如何优化网站加载速度</a></p>
-		<p><a href="./cf-vjmirror/">使用 CloudFlare Workers 免费搭建 Virtual Judge 反代</a></p>
-		<p><a href="./cf-workers-ip/">使用 Cloudflare Workers 获取别人的 IP 地址</a></p>
-		<p><a href="./P1932/">P1932 题解</a></p>
-		<p><a href="./ccf-noi-lncfgg/">(转) CCF NOI 历年处罚公告</a></p>
-		<p><a href="./2022-ccf-csp-j-you-ji/">(水文)2022 €€£ €$₽ J 组第二轮游寄</a></p>
+		<a href="/">返回首页</a><br />
+		<style>
+			/* 选中某个标签后高亮命中的条目并隐藏其余条目；radio 单选，「全部」选中时不过滤 */
+			#input-tag1:checked ~ article[data-tags~="技术"],
+			#input-tag2:checked ~ article[data-tags~="水文"],
+			#input-tag3:checked ~ article[data-tags~="已归档"],
+			#input-tag4:checked ~ article[data-tags~="CloudFlare"],
+			#input-tag5:checked ~ article[data-tags~="科学上网"],
+			#input-tag6:checked ~ article[data-tags~="题解"],
+			#input-tag7:checked ~ article[data-tags~="游寄"],
+			#input-tag8:checked ~ article[data-tags~="code-server"],
+			#input-tag9:checked ~ article[data-tags~="Termux"],
+			#input-tag10:checked ~ article[data-tags~="Vercel"] {
+				outline: 2px solid #ff0000;
+			}
+			/* 隐藏规则是渐进式增强：极旧浏览器不支持 :not() 时整条忽略，退回显示全部文章 */
+			#input-tag1:checked ~ article:not([data-tags~="技术"]),
+			#input-tag2:checked ~ article:not([data-tags~="水文"]),
+			#input-tag3:checked ~ article:not([data-tags~="已归档"]),
+			#input-tag4:checked ~ article:not([data-tags~="CloudFlare"]),
+			#input-tag5:checked ~ article:not([data-tags~="科学上网"]),
+			#input-tag6:checked ~ article:not([data-tags~="题解"]),
+			#input-tag7:checked ~ article:not([data-tags~="游寄"]),
+			#input-tag8:checked ~ article:not([data-tags~="code-server"]),
+			#input-tag9:checked ~ article:not([data-tags~="Termux"]),
+			#input-tag10:checked ~ article:not([data-tags~="Vercel"]) {
+				display: none;
+			}
+			body > article {
+				outline: 1px solid;
+			}
+			label {
+				margin-right: 1em;
+			}
+			.标签 label {
+				cursor: pointer;
+				text-decoration: underline;
+			}
+		</style>
+		按标签筛选：
+		<input type="radio" name="tag" id="input-tag0" checked /><label for="input-tag0">全部</label>
+		<input type="radio" name="tag" id="input-tag1" /><label for="input-tag1">技术</label>
+		<input type="radio" name="tag" id="input-tag2" /><label for="input-tag2">水文</label>
+		<input type="radio" name="tag" id="input-tag3" /><label for="input-tag3">已归档</label>
+		<input type="radio" name="tag" id="input-tag4" /><label for="input-tag4">CloudFlare</label>
+		<input type="radio" name="tag" id="input-tag5" /><label for="input-tag5">科学上网</label>
+		<input type="radio" name="tag" id="input-tag6" /><label for="input-tag6">题解</label>
+		<input type="radio" name="tag" id="input-tag7" /><label for="input-tag7">游寄</label>
+		<input type="radio" name="tag" id="input-tag8" /><label for="input-tag8">code-server</label>
+		<input type="radio" name="tag" id="input-tag9" /><label for="input-tag9">Termux</label>
+		<input type="radio" name="tag" id="input-tag10" /><label for="input-tag10">Vercel</label>
+		<br />
+		<article data-tags="已归档">
+			<a href="./markdown-test/">Markdown 特性测试</a>
+			<span class="标签">| 标签：<label for="input-tag3">已归档</label></span>
+			<span class="日期">| 发表于: <time datetime="2026-09-18T17:42:49.000Z">2026/9/19 01:42:49</time>, 更新于: <time datetime="2026-12-12T07:04:56.746Z">2026/12/12 15:04:56</time></span>
+			<p>这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。公式也在这篇里过一遍，例如行内的 E = mc^2。 \int_{0}^{1} x^2 \,\mathrm{d}x = \frac{1}{3} 本文章由 AI 生成。...</p>
+		</article>
+		<article data-tags="水文">
+			<a href="./2024-browser-history/">2024 年总结——我在地址栏输入 A-Z，浏览器会补全哪些域名？</a>
+			<span class="标签">| 标签：<label for="input-tag2">水文</label></span>
+			<span class="日期">| 发表于: <time datetime="2025-01-02T12:37:17.008Z">2025/1/2 20:37:17</time>, 更新于: <time datetime="2025-01-02T12:37:17.008Z">2025/1/2 20:37:17</time></span>
+			<p>2024 年已经过去，在这一年里，我有多半时间都是在和浏览器打交道。逛完别人的博客后，我也学到并想尝试一下这个别样的总结方法。...</p>
+		</article>
+		<article data-tags="技术 Termux code-server">
+			<a href="./code-server-on-termux/">记一次在 Termux 上搭建 code-server 环境</a>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag9">Termux</label> <label for="input-tag8">code-server</label></span>
+			<span class="日期">| 发表于: <time datetime="2023-07-31T13:17:09.742Z">2023/7/31 21:17:09</time>, 更新于: <time datetime="2023-10-02T04:12:07.650Z">2023/10/2 12:12:07</time></span>
+			<p>店里的电脑装着 Windows7，许多开发工具不能安装，因此有了远程开发的需求。说起远程开发，我第一个想到的肯定是 GitHub Codespaces。但这玩意服务器在国外，而且店里的宽带运营商是世界加钱可及的某信，裸连 GitHub Codespaces 时访问速度高达几十 kb/s。正好最近买了一台新手机，我准备在它上面借助 Termux 搭建 code-server 环境。...</p>
+		</article>
+		<article data-tags="技术 科学上网 Vercel">
+			<a href="./vercel-dev-sidecar-fq/">用 Vercel + DevSidecar 实现科学上网</a>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag5">科学上网</label> <label for="input-tag10">Vercel</label></span>
+			<span class="日期">| 发表于: <time datetime="2023-08-22T13:10:35.171Z">2023/8/22 21:10:35</time>, 更新于: <time datetime="2023-08-22T13:10:35.171Z">2023/8/22 21:10:35</time></span>
+			<p>由于本人翻墙时几乎只需要浏览网页，因此解除了封印的 DevSidecar（以下简称 DS）成为了我的首选翻墙工具。而且我听说 Vercel 对大陆线路做了优化，决定在 Vercel 上搭梯子。...</p>
+		</article>
+		<article data-tags="技术 已归档">
+			<a href="./how-to-improve-performance/">如何优化网站加载速度</a>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag3">已归档</label></span>
+			<span class="日期">| 发表于: <time datetime="2023-06-24T07:38:27.834Z">2023/6/24 15:38:27</time>, 更新于: <time datetime="2023-06-24T07:38:27.834Z">2023/6/24 15:38:27</time></span>
+			<p>中考完了之后，闲的没事的我拿 LightHouse 测了一下自己的网站，发现分数有点低。为了拿到四个圆圈圈以满足我的虚荣心，我决定花些力气来优化网站性能。...</p>
+		</article>
+		<article data-tags="技术 CloudFlare 已归档">
+			<a href="./cf-vjmirror/">使用 CloudFlare Workers 免费搭建 Virtual Judge 反代</a>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag4">CloudFlare</label> <label for="input-tag3">已归档</label></span>
+			<span class="日期">| 发表于: <time datetime="2023-05-20T14:57:26.700Z">2023/5/20 22:57:26</time>, 更新于: <time datetime="2023-05-21T03:19:53.502Z">2023/5/21 11:19:53</time></span>
+			<p>最近闲的没事干，受 如何科学地制作一个镜像反代站点 这篇文章的启发，我一个买不起服务器的穷逼准备用 CF Workers 搭一个 Virtual Judge 反代，以缓解 VJ 在大陆经常断网的情况。而且 CF Workers 有更高的 SLA 保证，如果运气好，访问速度还会嘎嘎快。...</p>
+		</article>
+		<article data-tags="技术 CloudFlare 已归档">
+			<a href="./cf-workers-ip/">使用 Cloudflare Workers 获取别人的 IP 地址</a>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag4">CloudFlare</label> <label for="input-tag3">已归档</label></span>
+			<span class="日期">| 发表于: <time datetime="2023-02-13T09:55:45.491Z">2023/2/13 17:55:45</time>, 更新于: <time datetime="2023-02-13T09:55:45.491Z">2023/2/13 17:55:45</time></span>
+			<p>本文将教你怎么顺着网线找到别人（...</p>
+		</article>
+		<article data-tags="水文 题解">
+			<a href="./P1932/">P1932 题解</a>
+			<span class="标签">| 标签：<label for="input-tag2">水文</label> <label for="input-tag6">题解</label></span>
+			<span class="日期">| 发表于: <time datetime="2023-02-04T08:56:05.388Z">2023/2/4 16:56:05</time>, 更新于: <time datetime="2023-02-04T08:56:05.388Z">2023/2/4 16:56:05</time></span>
+			<p>此文章无法提供描述...</p>
+		</article>
+		<article data-tags="水文">
+			<a href="./ccf-noi-lncfgg/">(转) CCF NOI 历年处罚公告</a>
+			<span class="标签">| 标签：<label for="input-tag2">水文</label></span>
+			<span class="日期">| 发表于: <time datetime="2023-01-16T09:41:54.000Z">2023/1/16 17:41:54</time>, 更新于: <time datetime="2023-01-16T09:41:54.000Z">2023/1/16 17:41:54</time></span>
+			<p>转自 https://fucksc.cf/penalties/  前言 本文旨在让各位选手/监考老师/特派员在历次处罚中引以为戒, 请各位读者理性看待以下事件, 不要对当事人/CCF做出不恰当的行为...</p>
+		</article>
+		<article data-tags="水文 游寄">
+			<a href="./2022-ccf-csp-j-you-ji/">(水文)2022 €€£ €$₽ J 组第二轮游寄</a>
+			<span class="标签">| 标签：<label for="input-tag2">水文</label> <label for="input-tag7">游寄</label></span>
+			<span class="日期">| 发表于: <time datetime="2023-01-12T16:00:00.000Z">2023/1/13 00:00:00</time>, 更新于: <time datetime="2023-01-12T16:00:00.000Z">2023/1/13 00:00:00</time></span>
+			<p>2022-10-28 J 组取消, S 组继续, 游寄结束   本文可随意转载/修改, 无需注明出处...</p>
+		</article>
 
 		<hr /><a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/"><img width="88" height="31" alt="知识共享许可协议" style="border-width:0;width:inherit;height:inherit;border-radius:unset;" src="/img/cc-by-sa-4.0.png" /></a><br />如无特别说明，以上作品采用<a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/">知识共享署名</a>进行许可。
 		<script>

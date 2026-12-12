@@ -473,8 +473,7 @@ function syncFileStates() {
 		let updated;
 		// 首次追踪：用 article.json 的 date 作为初始 updated
 		if (!prev) updated = new Date(meta.date || new Date()).toISOString();
-		else if (prev.hash !== hash || (prev.resourcesHash ?? "") !== resourcesHash)
-			updated = now;
+		else if (prev.hash !== hash || (prev.resourcesHash ?? "") !== resourcesHash) updated = now;
 		else updated = prev.updated;
 
 		states[relPath] = resourcesHash ? { hash, updated, resourcesHash } : { hash, updated };
@@ -736,7 +735,8 @@ class ArticleBuilder {
 		// 凭据模式不一致时预加载不会被复用（Chrome 会报 "preloaded but not used"）
 		const 交互预加载 = [
 			...(meta.styles || []).map(
-				href => `<link rel="preload" as="style" crossorigin="use-credentials" href="${href}" />`
+				href =>
+					`<link rel="preload" as="style" crossorigin="use-credentials" href="${href}" />`
 			),
 			// 脚本统一走动态 import（模块默认凭据模式），因此 modulepreload 不能带 crossorigin
 			...(meta.scripts || []).map(href => `<link rel="modulepreload" href="${href}" />`),
@@ -910,8 +910,89 @@ class SiteGenerator {
 	 * @returns {void}
 	 */
 	generateBlogIndex() {
-		let html = `<!DOCTYPE html>\n<html lang="zh-CN">\n\t<head>\n\t\t<meta charset="UTF-8" />\n\t\t<style>:root{color-scheme: light dark;}</style>\n\t\t<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n\t</head>\n\t<body>\n`;
-		for (const a of this.articles) html += `\t\t<p><a href="./${a.id}/">${a.title}</a></p>\n`;
+		// META 与 blog.html 的模板保持一致（描述、标题、canonical），避免两个入口页在搜索结果里被当成两份内容
+		let html =
+			`<!DOCTYPE html>\n<html lang="zh-CN">\n\t<head>\n\t\t<meta charset="UTF-8" />\n\t\t<style>:root{color-scheme: light dark;}</style>\n\t\t<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n` +
+			`\t\t<meta name="description" content="dsy4567 的小站 - 记录 dsy4567 的日常生活、折腾经验、技术分享、编程笔记" />\n` +
+			`\t\t<title>博客 | ${CONFIG.defaultTitle}</title>\n` +
+			`\t\t<link rel="canonical" href="https://${getDomain("public")}/blog.html" />\n` +
+			`\t</head>\n\t<body>\n\t\t<a href="/">返回首页</a><br />\n`;
+
+		// 标签筛选：radio 单选 + 纯 CSS 隐藏，无 JS 也能用（只用 :checked、~、:not()、[attr~=]，Chrome 86 即可）
+		// 标签按文章数降序、同数按名称排序，避免文章顺序变动导致选项顺序漂移
+		const 标签计数 = new Map();
+		for (const a of this.articles)
+			for (const 标签 of a.tags || []) 标签计数.set(标签, (标签计数.get(标签) || 0) + 1);
+		const 全部标签 = [...标签计数.keys()].sort(
+			(前者, 后者) =>
+				(标签计数.get(后者) || 0) - (标签计数.get(前者) || 0) ||
+				前者.localeCompare(后者, "zh-CN")
+		);
+
+		if (全部标签.length) {
+			// 标签 id 一律用序号：标签文本含中文、引号、空格等字符时不能直接进 id 与选择器，
+			// 选择器内只把反斜杠与双引号转义，其余按原样匹配 data-tags 里的词
+			/** @type {string[]} */
+			const 高亮选择器 = [];
+			/** @type {string[]} */
+			const 隐藏选择器 = [];
+			全部标签.forEach((标签, 索引) => {
+				const 值 = 标签.replace(/["\\]/g, "\\$&"),
+					选择器 = `#input-tag${索引 + 1}:checked ~ article`;
+				高亮选择器.push(`${选择器}[data-tags~="${值}"]`);
+				隐藏选择器.push(`${选择器}:not([data-tags~="${值}"])`);
+			});
+			const 筛选选项 = 全部标签
+				.map((标签, 索引) => {
+					const id = `input-tag${索引 + 1}`;
+					return `\t\t<input type="radio" name="tag" id="${id}" /><label for="${id}">${escapeHtml(标签)}</label>`;
+				})
+				.join("\n");
+
+			html +=
+				`\t\t<style>\n` +
+				`\t\t\t/* 选中某个标签后高亮命中的条目并隐藏其余条目；radio 单选，「全部」选中时不过滤 */\n` +
+				`\t\t\t${高亮选择器.join(",\n\t\t\t")} {\n\t\t\t\toutline: 2px solid #ff0000;\n\t\t\t}\n` +
+				// :not() 的隐藏规则是渐进式增强：极旧的浏览器不认识 :not() 会整条忽略，
+				// 退回「不过滤、显示全部文章」，正文仍可正常阅读，只是少了筛选能力
+				`\t\t\t/* 隐藏规则是渐进式增强：极旧浏览器不支持 :not() 时整条忽略，退回显示全部文章 */\n` +
+				`\t\t\t${隐藏选择器.join(",\n\t\t\t")} {\n\t\t\t\tdisplay: none;\n\t\t\t}\n` +
+				// 条目的常驻描边：正文里只有条目是 body 的直接 article 子元素
+				`\t\t\tbody > article {\n\t\t\t\toutline: 1px solid;\n\t\t\t}\n` +
+				`\t\t\tlabel {\n\t\t\t\tmargin-right: 1em;\n\t\t\t}\n` +
+				// 条目里的标签用 label 关联 radio，点击就能切换筛选（无 JS 也可用），因此给链接观感
+				`\t\t\t.标签 label {\n\t\t\t\tcursor: pointer;\n\t\t\t\ttext-decoration: underline;\n\t\t\t}\n` +
+				`\t\t</style>\n` +
+				`\t\t按标签筛选：\n` +
+				`\t\t<input type="radio" name="tag" id="input-tag0" checked /><label for="input-tag0">全部</label>\n` +
+				`${筛选选项}\n` +
+				`\t\t<br />\n`;
+		}
+
+		const 标签序号 = new Map(全部标签.map((标签, 索引) => [标签, 索引 + 1]));
+		for (const a of this.articles) {
+			const 标签 = a.tags || [];
+			// 标签以空格连接写入 data-tags，供上面的纯 CSS 标签筛选按词匹配；无标签时不落空属性
+			const 标签属性 = 标签.length ? ` data-tags="${escapeHtml(标签.join(" "))}"` : "";
+			const 标签栏 = 标签.length
+				? `\n\t\t\t<span class="标签">| 标签：${标签
+						.map(
+							标签名 =>
+								`<label for="input-tag${标签序号.get(标签名)}">${escapeHtml(标签名)}</label>`
+						)
+						.join(" ")}</span>`
+				: "";
+			// 发布/更新时间与文章页的写法保持一致（formatDate + ISO 8601 的 datetime 属性）
+			const 日期栏 =
+				`\n\t\t\t<span class="日期">| 发表于: <time datetime="${new Date(a.date).toISOString()}">${formatDate(a.date)}</time>` +
+				`, 更新于: <time datetime="${new Date(a.updated).toISOString()}">${formatDate(a.updated)}</time></span>`;
+			// 条目用 article 容器：摘要与标签都是块级排布，塞进 p 会被浏览器提前闭合，逃出筛选范围
+			html +=
+				`\t\t<article${标签属性}>\n` +
+				`\t\t\t<a href="./${a.id}/">${a.title}</a>${标签栏}${日期栏}\n` +
+				`\t\t\t<p>${escapeHtml(a.desc_text)}</p>\n` +
+				`\t\t</article>\n`;
+		}
 
 		html += `\n\t\t<hr /><a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/"><img width="88" height="31" alt="知识共享许可协议" style="border-width:0;width:inherit;height:inherit;border-radius:unset;" src="/img/cc-by-sa-4.0.png" /></a><br />如无特别说明，以上作品采用<a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/">知识共享署名</a>进行许可。\n\t\t<script>\n\t\t\t// 本站 JS 的语法基线（??=）：不支持该语法的旧浏览器在解析阶段直接报错，整块不执行，等同于「无 JS」，仍能读到上面的静态目录\n\t\t\tlet 参数 = new URLSearchParams(location.search).get("no-redirect");\n\t\t\t参数 ??= "";\n\t\t\t// noscript：脚本既然跑起来了就说明 JS 可用（如从书签打开），送去完整版；unsupported：完整版的脚本已确认跑不起来，再跳过去只会来回弹\n\t\t\tif (参数 === "noscript") location.replace("/blog.html");\n\t\t\telse if (参数 !== "unsupported") {\n\t\t\t\tconst 完整版链接 = document.createElement("a");\n\t\t\t\t完整版链接.href = "/blog.html";\n\t\t\t\t完整版链接.textContent = "点击这里访问完整版，体验更佳";\n\t\t\t\t完整版链接.style.cssText =\n\t\t\t\t\t"background: #000; color: #66ccff; display: block; margin-top: 1em; padding: 1em; text-align: center; text-decoration: none;";\n\t\t\t\tdocument.body.append(完整版链接);\n\t\t\t}\n\t\t</script>\n\t</body>\n</html>\n`;
 		fs.writeFileSync(CONFIG.blogIndexPath, html);
