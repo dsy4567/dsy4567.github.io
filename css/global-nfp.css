@@ -1267,7 +1267,10 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	align-items: center;
 	justify-content: center;
 	gap: 8px;
-	margin-top: 16px;
+	margin: 16px 0;
+}
+#main > .分页 {
+	margin: 32px 0 -16px;
 }
 
 .分页 > .分页按钮 {
