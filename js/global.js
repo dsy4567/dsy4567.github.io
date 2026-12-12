@@ -817,7 +817,7 @@ DOMContentLoaded
 //#endregion
 
 //#region 图标相关
-/** 图标数据：图标名 → SVG 字符串，由 main.js 拉取 /json/icon.json 后赋值 @type {Record<string, string | undefined>} */
+/** 图标数据：图标名 → SVG 字符串，另有 "_别名" 元数据键（别名 → 本体图标名），由 main.js 拉取 /json/icon.json 后赋值 @type {Record<string, string | Record<string, string> | undefined>} */
 let 图标 = {};
 /**
  * 图标字符串的解析结果：symbol 侧只留 viewBox 与内部结构，占位元素侧留类、根属性和无障碍信息。
@@ -838,6 +838,18 @@ const 尺寸类正则 = /^(?:特?小|中|大)尺寸$/;
 /** 匹配标题标签（h1~h6），用于判断图标是否直接位于标题内 */
 const 标题标签正则 = /^H[1-6]$/;
 /**
+ * 把图标名解析为本体图标名
+ * 别名表来自 icon.json 的 "_别名" 键（别名 → 本体），只做一次跳转，别名不得指向别名
+ * @param {string} 名
+ * @returns {string} 本体图标名；不是别名时原样返回
+ */
+function _解析图标别名(名) {
+	const 别名表 = 图标["_别名"];
+	if (typeof 别名表 !== "object" || !别名表) return 名;
+	const 本体名 = 别名表[名];
+	return typeof 本体名 === "string" ? 本体名 : 名;
+}
+/**
  * 解析图标定义（带缓存）
  * @param {string} 名
  * @returns {图标定义项 | undefined}
@@ -845,7 +857,7 @@ const 标题标签正则 = /^H[1-6]$/;
 function _解析图标定义(名) {
 	if (图标定义[名]) return 图标定义[名];
 	const h = 图标[名];
-	if (!h) return;
+	if (typeof h !== "string") return;
 	const 模板 = ce("template");
 	模板.innerHTML = h;
 	const 源 = 模板.content.firstElementChild;
@@ -914,10 +926,12 @@ function 渲染图标(选项 = {}) {
 		选项.要渲染图标的元素?.[0] ? 选项.要渲染图标的元素 : qsa("svg[data-icon]")
 	);
 	批量低阻塞操作(全部元素, 元素 => {
-		const 名 = 元素.dataset.icon;
-		if (!名) return;
+		const 原始名 = 元素.dataset.icon;
+		if (!原始名) return;
 		// 批量处理是异步分批的，期间元素可能已被并发的其他操作移出文档，对游离元素补图标纯属浪费
 		if (!元素.isConnected) return;
+		// 别名先解析成本体名：symbol 按本体名建立，多个别名共用同一份符号，不会重复定义
+		const 名 = _解析图标别名(原始名);
 		const 定义 = _解析图标定义(名);
 		if (!定义) return;
 		// 先保证 symbol 已建好再挂 use，避免依赖“后插入的符号能刷新已存在的 use”这一时序
