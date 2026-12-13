@@ -35,7 +35,7 @@ const og域名 = "dsy4567.github.io",
  * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章。
  * 有远程地址的外链文章不受此开关影响，始终按 url 加载
  */
-const 免构建预览文章 = true;
+const 免构建预览文章 = false;
 /**
  * 强制预览文章的域名白名单：仅本地与开发域名，避免线上直接读取未构建的源文件。
  * 与 location.hostname 严格全等匹配（不含端口）
@@ -529,13 +529,22 @@ async function 渲染推荐文章(当前文章信息, 动态加载自增计数�
 	const 容器 = ce("div"),
 		sect = ce("section");
 	容器.className = "横向卡片容器";
-	for (const { 文章, 共同标签 } of 推荐列表) {
+	for (const [索引, { 文章, 共同标签 }] of 推荐列表.entries()) {
 		const a = ce("a"),
 			标题 = ce("b"),
 			描述 = ce("p"),
 			附加 = ce("span");
 		a.className = "推荐文章项";
 		a.href = `/blog/${文章.id}/`;
+		// 记录推荐点击：来源文章、目标文章、展示位次与共同标签，便于评估推荐效果
+		a.addEventListener("click", () => {
+			埋点("related-article-click", {
+				articleId: 当前文章信息.id,
+				targetId: 文章.id,
+				position: 索引 + 1,
+				sharedTags: 共同标签.join(" "),
+			});
+		});
 		标题.className = "推荐文章-标题";
 		标题.textContent = 文章.title || "无标题";
 		描述.className = "推荐文章-描述";
