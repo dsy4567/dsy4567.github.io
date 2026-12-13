@@ -1401,6 +1401,7 @@ code.hljs.已复制:hover::before {
 	background-color: var(--surface-1);
 	border: var(--border);
 	border-radius: var(--border-radius);
+	box-shadow: var(--box-shadow);
 	color: inherit;
 	display: flex;
 	flex: none;
