@@ -1398,7 +1398,7 @@ code.hljs.已复制:hover::before {
 	background-color: var(--bg-color);
 }
 .评论列表 .评论 {
-	margin: 0 0 8px 0;
+	margin: 0 -4px 8px;
 }
 #评论区 .用户信息 {
 	background-color: var(--surface-2);
