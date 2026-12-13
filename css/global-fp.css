@@ -498,8 +498,8 @@ img:is(.特小尺寸, .小尺寸, .中尺寸, .大尺寸) {
 }
 
 /* ==================== 导航栏、左右栏 ==================== */
-@media only screen and (max-width: 435px) {
-	#导航栏 > .右 > a svg {
+@media only screen and (max-width: 464px) {
+	#导航栏 > .右 > a > span {
 		display: none;
 	}
 }
