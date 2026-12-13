@@ -561,22 +561,35 @@ const /** @type {Map<string, { 定时器: ReturnType<typeof setTimeout>, 事件�
 		new Map();
 
 /**
+ * 真正把事件交给统计脚本上报；统计脚本不存在（未启用、被拦截、尚未就绪）时什么都不做
+ * @param {string} 事件名 - 英文事件名
+ * @param {Record<string, string | number | boolean>} [数据] - 英文键值对
+ */
+function _上报埋点(事件名, 数据) {
+	const 统计 = window.umami;
+	if (!统计) return;
+	if (数据) 统计.track(事件名, 数据);
+	else 统计.track(事件名);
+}
+
+/**
  * 上报一个自定义统计事件；统计脚本未就绪时先入队，就绪后由 刷新埋点队列 补发。
+ * 无论统计脚本是否可用，都会在控制台打印日志，便于本地开发与线上排查
  * 事件名与数据键一律使用英文，避免 Umami 后台筛选、导出时出现兼容性问题
  * @param {string} 事件名 - 英文事件名，不超过 50 字符
  * @param {Record<string, string | number | boolean>} [数据] - 英文键值对，字符串值不超过 500 字符
  */
 function 埋点(事件名, 数据) {
 	if (!网页访问者不为爬虫) return;
-	const 统计 = window.umami;
-	if (!统计) {
+	if (数据) console.log(`埋点: ${事件名}`, 数据);
+	else console.log(`埋点: ${事件名}`);
+	if (!window.umami) {
 		if (埋点队列.length >= 埋点队列上限) 埋点队列.shift();
 		// 快照数据：调用方复用同一对象时，补发内容不会随之后的修改而漂移
 		埋点队列.push({ 事件名, 数据: 数据 ? { ...数据 } : undefined });
 		return;
 	}
-	if (数据) 统计.track(事件名, 数据);
-	else 统计.track(事件名);
+	_上报埋点(事件名, 数据);
 }
 
 /**
@@ -616,9 +629,10 @@ function 刷新埋点队列() {
 	if (!window.umami) return;
 	// 先出队并快照：单条上报抛错、或 umami 中途消失导致重新入队时，不会重复补发
 	const 快照 = 埋点队列.splice(0);
+	// 入队时已打印过日志，补发直接上报以免重复打印
 	for (const 事件 of 快照)
 		try {
-			埋点(事件.事件名, 事件.数据);
+			_上报埋点(事件.事件名, 事件.数据);
 		} catch {}
 }
 
