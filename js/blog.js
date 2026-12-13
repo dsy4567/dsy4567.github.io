@@ -547,6 +547,8 @@ async function 渲染推荐文章(当前文章信息, 动态加载自增计数�
 		附加.className = "元数据 推荐文章-附加信息";
 		附加.textContent = 共同标签.length ? `共同标签：${共同标签.join(" ")}` : "最近发布";
 		a.append(标题, 描述, 附加);
+		// 卡片较矮时文本会被省略号截断，悬停显示完整内容
+		for (const 子元素 of [标题, 描述, 附加]) 子元素.title = 子元素.innerText;
 		容器.append(a);
 	}
 	sect.id = "推荐文章";
