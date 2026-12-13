@@ -31,16 +31,11 @@ const og域名 = "dsy4567.github.io",
 	站点域名 = "dsy4567.icu";
 
 /**
- * 强制预览文章：为 true 时，在白名单域名下拉取本地文章的博客 Markdown 源文件
+ * 强制预览文章：为 true 时，在本地开发域名下拉取本地文章的博客 Markdown 源文件
  * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章。
  * 有远程地址的外链文章不受此开关影响，始终按 url 加载
  */
 const 免构建预览文章 = false;
-/**
- * 强制预览文章的域名白名单：仅本地与开发域名，避免线上直接读取未构建的源文件。
- * 与 location.hostname 严格全等匹配（不含端口）
- */
-const 预览白名单域名 = ["localhost", "127.0.0.1", "dev.dsy4567.icu"];
 /** 强制预览时追加到 Markdown 最前面的警告提示，提醒尽快运行构建命令 */
 const 预览警告 = "> ⚠️正在预览编辑中的文章，请记得运行构建命令\n\n";
 /** 博客列表每页展示的文章数 */
@@ -188,10 +183,10 @@ async function 渲染文章(当前文章信息) {
 		if (!右) return;
 
 		//#region 渲染文章正文
-		// 强制预览：白名单域名下拉取 Markdown 源文件并覆盖构建产物；
+		// 强制预览仅在本地开发域名下生效，避免线上直接读取未构建的源文件；
 		// 有远程地址的外链文章不受开关影响，始终按 url 加载
 		const 免构建预览 =
-			免构建预览文章 && 预览白名单域名.includes(location.hostname) && !当前文章信息.url;
+			免构建预览文章 && 本地开发域名.includes(location.hostname) && !当前文章信息.url;
 		let 文章源文本 = /** @type {string | null} */ (null);
 		if (免构建预览) {
 			const res = await fetch(`/blog/${encodeURIComponent(当前文章信息.id)}/index.md`).catch(

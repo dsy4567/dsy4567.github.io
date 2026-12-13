@@ -1214,7 +1214,6 @@ addEventListener("click", 事件 => {
 				U.searchParams.delete("from-non-icu-tld");
 				U.searchParams.delete("no-redirect");
 			};
-			const 本地域名 = ["dev.dsy4567.icu", "localhost"];
 			const 是否为纯ip = /** @param {string} hostname */ hostname => {
 				return hostname.split(".").every(p => {
 					const n = Number(p);
@@ -1230,7 +1229,7 @@ addEventListener("click", 事件 => {
 			if (
 				(location.hostname.endsWith("dsy4567.icu") && !来自旧域名) ||
 				location.hostname.endsWith(".ts.net") || // Tailscale
-				本地域名.includes(location.hostname) ||
+				本地开发域名.includes(location.hostname) ||
 				是否为纯ip(location.hostname)
 			)
 				return;

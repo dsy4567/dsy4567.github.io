@@ -32,6 +32,11 @@ let 动态加载自增计数器 = 0;
 let /** @type {number} */ 通用计数器 = 0;
 const 网页访问者不为爬虫 =
 	!navigator.userAgent.includes("bot") && !navigator.userAgent.includes("spider");
+/**
+ * 本地开发域名：严格全等匹配 hostname（不含端口）。
+ * 用于本地/开发环境专属的行为，如埋点日志输出、文章免构建预览
+ */
+const 本地开发域名 = ["localhost", "127.0.0.1", "dev.dsy4567.icu"];
 /** 当前浏览器是否支持 :has() 选择器（Chrome 105+ 才支持），供 JS 侧选择器降级用 */
 const 支持has选择器 = CSS.supports("selector(:has(*))");
 /* 该数值同时存在于 global-(n)fp.css 中 */
@@ -561,6 +566,17 @@ const /** @type {Map<string, { 定时器: ReturnType<typeof setTimeout>, 事件�
 		new Map();
 
 /**
+ * 打印埋点日志：仅在本地开发域名下输出，便于开发调试，也不给线上控制台制造噪音
+ * @param {string} 事件名 - 英文事件名
+ * @param {Record<string, string | number | boolean>} [数据] - 英文键值对
+ */
+function 打印埋点日志(事件名, 数据) {
+	if (!本地开发域名.includes(location.hostname)) return;
+	if (数据) console.log(`埋点: ${事件名}`, 数据);
+	else console.log(`埋点: ${事件名}`);
+}
+
+/**
  * 真正把事件交给统计脚本上报；统计脚本不存在（未启用、被拦截、尚未就绪）时什么都不做
  * @param {string} 事件名 - 英文事件名
  * @param {Record<string, string | number | boolean>} [数据] - 英文键值对
@@ -574,15 +590,14 @@ function _上报埋点(事件名, 数据) {
 
 /**
  * 上报一个自定义统计事件；统计脚本未就绪时先入队，就绪后由 刷新埋点队列 补发。
- * 无论统计脚本是否可用，都会在控制台打印日志，便于本地开发与线上排查
+ * 本地开发域名下无论统计脚本是否可用都会打印日志，便于开发调试
  * 事件名与数据键一律使用英文，避免 Umami 后台筛选、导出时出现兼容性问题
  * @param {string} 事件名 - 英文事件名，不超过 50 字符
  * @param {Record<string, string | number | boolean>} [数据] - 英文键值对，字符串值不超过 500 字符
  */
 function 埋点(事件名, 数据) {
 	if (!网页访问者不为爬虫) return;
-	if (数据) console.log(`埋点: ${事件名}`, 数据);
-	else console.log(`埋点: ${事件名}`);
+	打印埋点日志(事件名, 数据);
 	if (!window.umami) {
 		if (埋点队列.length >= 埋点队列上限) 埋点队列.shift();
 		// 快照数据：调用方复用同一对象时，补发内容不会随之后的修改而漂移
