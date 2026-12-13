@@ -45,6 +45,8 @@ const 预览白名单域名 = ["localhost", "127.0.0.1", "dev.dsy4567.icu"];
 const 预览警告 = "> ⚠️正在预览编辑中的文章，请记得运行构建命令\n\n";
 /** 博客列表每页展示的文章数 */
 const 每页文章数 = 5;
+/** 文章页底部推荐的文章条数 */
+const 推荐文章数 = 6;
 
 /** 注意同步修改 [/tools/build.js](../tools/build.js) */
 const 博客默认封面 = [
@@ -377,6 +379,11 @@ async function 渲染文章(当前文章信息) {
 		// }
 		//#endregion
 
+		//#region 推荐文章
+		// 列表数据已在内存时同步插入，否则等请求完成后再按 #评论区 定位
+		渲染推荐文章(当前文章信息, 动态加载自增计数器拷贝);
+		//#endregion
+
 		//#region 评论区
 		if (当前文章信息.issue) 渲染评论区(当前文章信息, 动态加载自增计数器拷贝);
 		//#endregion
@@ -466,6 +473,92 @@ function 清理交互() {
 	}
 }
 //#endregion
+
+/**
+ * 为当前文章挑选推荐文章：排除当前文章、隐藏文章与已归档文章，
+ * 按共同标签数降序、更新时间降序排列，不足 推荐文章数 时由最近更新的文章补齐
+ * @param {文章信息} 当前文章信息
+ * @param {文章信息[]} 文章列表
+ * @returns {{ 文章: 文章信息, 共同标签: string[] }[]}
+ */
+function 获取推荐文章列表(当前文章信息, 文章列表) {
+	const 当前标签 = new Set((当前文章信息.tags || []).filter(标签 => 标签 !== "已归档"));
+	return 文章列表
+		.filter(
+			文章 =>
+				文章.id !== 当前文章信息.id && !文章.hidden && !(文章.tags || []).includes("已归档")
+		)
+		.map(文章 => ({
+			文章,
+			共同标签: (文章.tags || []).filter(标签 => 标签 !== "已归档" && 当前标签.has(标签)),
+		}))
+		.sort(
+			(甲, 乙) =>
+				乙.共同标签.length - 甲.共同标签.length ||
+				new Date(乙.文章.updated).getTime() - new Date(甲.文章.updated).getTime() ||
+				甲.文章.id.localeCompare(乙.文章.id)
+		)
+		.slice(0, 推荐文章数);
+}
+
+/**
+ * 渲染「推荐文章」区块：按共同标签与更新时间挑出其他文章，插入在评论区之前。
+ * 请求失败或没有可推荐文章时静默跳过，不留空区块
+ * @param {文章信息} 当前文章信息
+ * @param {number} 动态加载自增计数器拷贝
+ * @returns {Promise<void>}
+ */
+async function 渲染推荐文章(当前文章信息, 动态加载自增计数器拷贝) {
+	const 右 = qs("main > .右", true);
+	if (!右) return;
+	let 文章列表 = 所有文章信息.length ? 所有文章信息 : 文章列表缓存;
+	try {
+		if (!文章列表) {
+			文章列表 = await 请求文章列表();
+			// 请求期间已换页，结果不再属于当前页面
+			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+			文章列表缓存 = 文章列表;
+		}
+	} catch (e) {
+		console.error(e);
+		return;
+	}
+	const 推荐列表 = 获取推荐文章列表(当前文章信息, 文章列表);
+	if (!推荐列表.length) return;
+
+	const 容器 = ce("div"),
+		sect = ce("section");
+	容器.className = "横向卡片容器";
+	for (const { 文章, 共同标签 } of 推荐列表) {
+		const a = ce("a"),
+			标题 = ce("b"),
+			描述 = ce("p"),
+			附加 = ce("span");
+		a.className = "推荐文章项";
+		a.href = `/blog/${文章.id}/`;
+		标题.className = "推荐文章-标题";
+		标题.textContent = 文章.title || "无标题";
+		描述.className = "推荐文章-描述";
+		描述.textContent = 文章.desc_text || "";
+		附加.className = "元数据 推荐文章-附加信息";
+		附加.textContent = 共同标签.length ? `共同标签：${共同标签.join(" ")}` : "最近发布";
+		a.append(标题, 描述, 附加);
+		容器.append(a);
+	}
+	sect.id = "推荐文章";
+	sect.insertAdjacentHTML(
+		"afterbegin",
+		'<h2><svg class="小尺寸" data-icon="推荐"></svg><span>推荐文章</span></h2>'
+	);
+	sect.append(容器);
+
+	gd("推荐文章")?.remove();
+	// 数据异步返回时评论区可能已经渲染，插到它前面才能保证顺序
+	const 评论区 = gd("评论区");
+	if (评论区) 评论区.before(sect);
+	else 右.append(sect);
+	渲染图标();
+}
 
 /** 评论区的提前触发距离：评论区距视口这么近才请求并渲染评论 */
 const 评论提前触发距离 = "600px";
