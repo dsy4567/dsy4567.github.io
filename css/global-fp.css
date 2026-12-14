@@ -469,7 +469,7 @@ input {
 	display: flex;
 	align-items: stretch;
 	overflow: auto;
-	padding: 16px;
+	padding: 16px 8px;
 	max-width: 100%;
 }
 .横向卡片容器 > * {
