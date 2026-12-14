@@ -1417,8 +1417,8 @@ code.hljs.已复制:hover::before {
 }
 #推荐文章 .推荐文章-标题 {
 	color: var(--accent-color);
+	margin: 0;
 }
-#推荐文章 .推荐文章-标题,
 #推荐文章 .推荐文章-描述 {
 	margin: 0;
 	overflow: hidden;
