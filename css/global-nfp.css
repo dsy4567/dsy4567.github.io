@@ -469,7 +469,7 @@ nav#导航栏 {
 	backdrop-filter: blur(4px);
 }
 .隐藏导航栏 #导航栏 {
-	transform: translateY(calc(-50px - 8px));
+	transform: translateY(calc(-50px - 14px));
 }
 
 /* ==================== 导航栏和进度条 ==================== */
