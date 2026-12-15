@@ -519,6 +519,14 @@ img:is(.特小尺寸, .小尺寸, .中尺寸, .大尺寸) {
 		display: none;
 	}
 }
+@media only screen and (max-width: 360px) {
+	#导航栏 > .右 > a > span {
+		display: none;
+	}
+	#导航栏 > .右 > a > svg {
+		display: inherit;
+	}
+}
 
 /* ==================== 导航栏、进度条、顶部大图 ==================== */
 nav#导航栏 {
