@@ -1097,7 +1097,7 @@ const 小组件内容样式 = `
 		height: 64px;
 	}
 	.卡片 {
-		background-color: var(--bg-color);
+		background-color: var(--surface-2);
 		border: var(--border);
 		border-radius: 50cqh;
 		cursor: pointer;
@@ -1114,7 +1114,7 @@ const 小组件内容样式 = `
 	}
 	.卡片:hover,
 	.卡片:focus-visible {
-		background-color: var(--accent-color-transparent);
+		background-color: var(--active-color);
 	}
 	.卡片:focus-visible {
 		outline: 2px dashed var(--link-color);
