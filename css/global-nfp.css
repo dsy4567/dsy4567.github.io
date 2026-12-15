@@ -1278,12 +1278,18 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	margin: 16px 0;
 }
 #main > .分页 {
-	margin: 32px 0 -16px;
+	background-color: var(--surface-1);
+	border: var(--border);
+	border-radius: 50cqh;
+	margin: 32px 8px -16px;
+	padding: 12px 0;
+	width: calc(100% - 12px);
 }
 
 .分页 > .分页按钮,
 .搜索 > form > button {
 	background-color: var(--surface-2);
+	background-color: var(--overlay-soft);
 	border: var(--border);
 	border-color: var(--overlay);
 	border-radius: 50%;
@@ -1319,23 +1325,23 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 /* 页码按钮内容较长，改用胶囊圆角；搜索按钮同样使用胶囊造型 */
 .分页 > .分页页码,
 .搜索 > form > button {
-	border-radius: 9999px;
+	border-radius: 50cqh;
 	padding: 0 16px;
 	width: auto;
 }
 
 /* 镜像：右侧图标直接复用左侧图标，水平翻转即可 */
-.分页 > .镜像 {
+.分页 > .镜像 > svg {
 	transform: scaleX(-1);
 }
 
 /* 胶囊输入控件外观：分页输入区与搜索输入框共用 */
 .分页 > .分页输入,
 .搜索 > form > input {
-	background-color: var(--surface-2);
+	background-color: var(--overlay-soft);
 	border: var(--border);
 	border-color: var(--overlay);
-	border-radius: 9999px;
+	border-radius: 50cqh;
 	box-sizing: border-box;
 	color: var(--text-color);
 	font: inherit;
