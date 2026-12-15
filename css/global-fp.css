@@ -76,7 +76,7 @@ section#我 > br {
 	/* --bg-color 叠加 0.9 不透明度的结果，移动端左栏半透明背景用，修改 --bg-color 时需同步 */
 	--bg-color-translucent: #f7f7f7e6;
 	--surface-1: #ffffff;
-	--surface-2: #f2f2f2;
+	--surface-2: #fafafa;
 	--text-color: #000;
 	--text-color-contrast-light: #000;
 	--text-color-contrast-dark: #fff;
@@ -119,7 +119,7 @@ section#我 > br {
 	--bg-color: #f7f7f7;
 	--bg-color-translucent: #f7f7f7e6;
 	--surface-1: #ffffff;
-	--surface-2: #f2f2f2;
+	--surface-2: #fafafa;
 	--text-color: #000;
 	--text-color-contrast: var(--text-color-contrast-light);
 	--overlay-soft: #8881;
