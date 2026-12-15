@@ -696,16 +696,16 @@ div#侧边遮罩 {
 }
 /* 加类名是为了防止首屏闪烁，元素必须变化一次才能应用样式 */
 div#侧边遮罩.隐藏 {
-	background-color: #000;
+	/* background-color: #000; */
 }
 div#侧边遮罩.显示 {
-	background-color: #000;
-	opacity: 0.7;
+	/* background-color: #000; */
+	/* opacity: 0.7; */
 	pointer-events: auto;
 	transition-delay: var(--transition);
 }
 body.正在加载 > #侧边遮罩.显示 {
-	opacity: 0;
+	/* opacity: 0; */
 }
 
 #侧边按钮容器 > .侧边按钮容器-无更多选项:hover,
@@ -925,14 +925,14 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	min-width: 64px;
 	max-width: min(calc(100vw - 306px), 33vw);
 	height: calc(var(--line-height) * var(--font-size));
-	transition:
+	/* transition:
 		var(--transition) color,
-		var(--transition) background-color;
-	transition-delay: 0s;
+		var(--transition) background-color; */
+	/* transition-delay: 0s; */
 }
 #侧边按钮容器.更多选项已激活 #歌词 {
-	color: #fff;
-	transition-delay: var(--transition);
+	/* color: #fff; */
+	/* transition-delay: var(--transition); */
 }
 
 #网易云音乐 > #音乐控件 {
