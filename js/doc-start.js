@@ -19,6 +19,9 @@ const 默认强调色 = "#66ccff";
  * 同时折算为十六进制 alpha，供无法使用 opacity 的边框、渐变、阴影等场景使用
  */
 const 强调色透明度 = 0.18;
+/** 实验前的背景色：作为所有半透明色的叠加基准，也是背景色的实际底色 */
+const 底色hex_深 = "#18171c",
+	底色hex_浅 = "#f7f7f7";
 
 /**
  * 将 RGB 颜色转换为 HSL 颜色
@@ -252,9 +255,7 @@ function 当前是否深色() {
  * @param {string} hex - 强调色原色，如 "#66ccff"
  */
 function 写入强调色变量(hex, 深 = 当前是否深色()) {
-	// 实验前的背景色：作为所有半透明色的叠加基准，也是背景色的实际底色
-	const 底色hex = 深 ? "#18171c" : "#f7f7f7";
-
+	const 底色hex = 深 ? 底色hex_深 : 底色hex_浅;
 	// 主色用作链接/图标等前景文字
 	const 主色 = 调整亮度以满足对比度(hex, 底色hex, 4.5);
 
@@ -262,7 +263,7 @@ function 写入强调色变量(hex, 深 = 当前是否深色()) {
 	   深色相反。三档叠在 --surface-1 上分别约 1.15 / 1.35 / 1.9 的对比度 */
 	const 背景透明度 = 深 ? 0.05 : 0.1;
 	const 导航背景透明度 = 0.1;
-	const 叠层透明度 = 深 ? [0.07, 0.28, 0.44] : [0.07, 0.22, 0.44];
+	const 叠层透明度 = 深 ? [0.07, 0.28, 0.35] : [0.07, 0.22, 0.44];
 
 	const 根 = document.documentElement.style;
 	根.setProperty("--accent-color", 主色);
@@ -291,7 +292,7 @@ function 写入强调色变量(hex, 深 = 当前是否深色()) {
 	根.setProperty("--overlay-strong", 叠层色[2]);
 	// 阴影色保留透明通道，才能在不同底色上自然压暗
 	// 根.setProperty("--box-shadow-color", "var(--overlay-strong)");
-	附加透明度(主色, 叠层透明度[2]);
+	// 附加透明度(主色, 叠层透明度[2]);
 	// 移动端地址栏跟随实际背景色，避免与页面出现色差
 	document.getElementById("主题色")?.setAttribute("content", 背景色);
 }
