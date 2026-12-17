@@ -374,7 +374,7 @@ blockquote {
 }
 code {
 	background-color: var(--overlay-soft);
-	border: var(--border);
+	border: var(--border-strong);
 	border-radius: 6px;
 	color: var(--text-color-contrast);
 	font-family: "Source Code Pro", "等宽回退", monospace;
