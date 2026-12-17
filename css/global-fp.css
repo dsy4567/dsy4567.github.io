@@ -530,10 +530,10 @@ img:is(.特小尺寸, .小尺寸, .中尺寸, .大尺寸) {
 
 /* ==================== 导航栏、进度条、顶部大图 ==================== */
 nav#导航栏 {
-	background-color: var(--bg-color-translucent);
-	box-sizing: border-box;
+	background-color: var(--nav-bg);
 	border: var(--border);
-	border-color: var(--neutral-color);
+	border-color: var(--border-color);
+	box-sizing: border-box;
 	border-radius: 50cqh;
 	color: var(--text-color);
 	display: flex;
