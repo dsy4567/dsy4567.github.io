@@ -3,8 +3,32 @@
     <title>博客 | dsy4567 的小站</title>
     <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog.html" />
     <link rel="self" type="application/atom+xml" href="https://dsy4567.github.io/rss.xml" />
-    <updated>2026-12-17T17:42:45.765Z</updated>
+    <updated>2026-12-17T17:48:54.655Z</updated>
     <generator uri="https://github.com/dsy4567/dsy4567.github.io">dsy4567/dsy4567.github.io</generator>
+    <entry>
+        <title>GitHub Issue 博客测试</title>
+        <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog/gh-issue2blog-test/" />
+        <id>gh-issue2blog-test</id>
+        <published>2026-12-17T17:00:56Z</published>
+        <updated>2026-12-17T17:48:54.655Z</updated>
+        <summary>在这里写简介（可选，会用作博客列表与 RSS 摘要）...</summary>
+        <author>
+            <name>dsy4567</name>
+            <uri>https://dsy4567.github.io/</uri>
+        </author>
+        <category term="Default" />
+        <content type="html" xml:lang="zh-cn">
+            <![CDATA[
+<h1 id="github-issue-博客测试">GitHub Issue 博客测试</h1>
+<p>在这里写简介（可选，会用作博客列表与 RSS 摘要）</p>
+<!-- more -->
+
+<p>在这里写正文 Markdown</p>
+<p>更新</p>
+
+            ]]>
+        </content>
+    </entry>
     <entry>
         <title>Markdown 特性测试</title>
         <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog/markdown-test/" />
@@ -351,29 +375,6 @@ $$\underset{\text{你的镁}}{\mathrm{Mg}} + \underset{\text{我的锌}}{\mathrm
 <li>评论区的公式：文章里的公式在构建时就渲染成静态 HTML，评论是运行时才拉取的，公式由浏览器补渲染，禁用 JavaScript 时只显示 TeX 源码。</li>
 </ul>
 <p><nocopyright value="true"></nocopyright></p>
-
-            ]]>
-        </content>
-    </entry>
-    <entry>
-        <title>GitHub Issue 博客测试</title>
-        <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog/gh-issue2blog-test/" />
-        <id>gh-issue2blog-test</id>
-        <published>2026-12-17T17:00:56Z</published>
-        <updated>2026-12-17T17:00:56.000Z</updated>
-        <summary>在这里写简介（可选，会用作博客列表与 RSS 摘要）...</summary>
-        <author>
-            <name>dsy4567</name>
-            <uri>https://dsy4567.github.io/</uri>
-        </author>
-        <category term="Default" />
-        <content type="html" xml:lang="zh-cn">
-            <![CDATA[
-<h1 id="github-issue-博客测试">GitHub Issue 博客测试</h1>
-<p>在这里写简介（可选，会用作博客列表与 RSS 摘要）</p>
-<!-- more -->
-
-<p>在这里写正文 Markdown</p>
 
             ]]>
         </content>
