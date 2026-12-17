@@ -1146,13 +1146,15 @@ function 创建分页条({
 		if (事件.key !== "Enter") return;
 		事件.preventDefault();
 		const 目标页 = Number(页码输入.value.trim());
-		if (!Number.isInteger(目标页) || 目标页 < 1 || 目标页 > 总页数状态) {
+		if (!Number.isInteger(目标页)) {
 			提示(`请输入 1 到 ${总页数状态} 之间的页码`);
 			return;
 		}
-		if (目标页 === 当前状态) return 收起输入();
+		// 合法整数越界时直接跳到第一页/最后一页
+		const 目标页收敛 = Math.min(Math.max(目标页, 1), 总页数状态);
+		if (目标页收敛 === 当前状态) return 收起输入();
 		收起输入();
-		跳转?.(目标页);
+		跳转?.(目标页收敛);
 	});
 
 	/**
