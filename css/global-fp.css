@@ -844,12 +844,6 @@ footer#copyright {
 		top: calc(var(--right-shift) * 0.5);
 		z-index: -1;
 	}
-
-	@supports (animation-timeline: scroll()) {
-		main > .右 {
-			background-color: transparent;
-		}
-	}
 }
 
 /* ==================== 网易云音乐小组件 ==================== */

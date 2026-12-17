@@ -1505,6 +1505,12 @@ code.hljs.已复制:hover::before {
 		main > .右::before {
 			animation-name: 右栏背景移动端;
 		}
+		/* 右栏底色改由 ::before 绘制并随滚动渐隐，故 .右 自身需透明。
+		   本文件由 JS 加载，透明只能写在这里：若写在 global-fp.css 的能力检测里，
+		   禁用 JS（本文件未加载、大图不会移走淡出）时右栏也会透明，固定的大图就会透出 */
+		main > .右 {
+			background-color: transparent;
+		}
 		main .左,
 		main .右::before,
 		body::before,
