@@ -348,7 +348,7 @@ blockquote {
 	padding: 0 8px;
 }
 code {
-	background-color: var(--overlay);
+	background-color: var(--overlay-soft);
 	border: var(--border);
 	border-radius: 6px;
 	color: var(--text-color-contrast);
