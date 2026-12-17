@@ -460,20 +460,20 @@ input {
 	border-radius: 50%;
 }
 
-/* 横向卡片容器：置顶仓库、推荐文章等共用。
-   背景低于子卡片一级，子项保持最小宽度，超出时横向滚动 */
 .横向卡片容器 {
 	background-color: var(--bg-color);
 	border: var(--border);
 	border-radius: var(--border-radius);
 	display: flex;
 	align-items: stretch;
+	gap: 16px;
 	overflow: auto;
-	padding: 16px 8px;
+	padding: 16px;
 	max-width: 100%;
 }
 .横向卡片容器 > * {
 	min-width: 256px;
+	margin: 0;
 }
 
 .特小尺寸,

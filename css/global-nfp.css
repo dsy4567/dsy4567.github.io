@@ -1398,9 +1398,6 @@ code.hljs.已复制:hover::before {
 }
 
 /* 文章页推荐：横排卡片复用 .横向卡片容器，整块排在评论区之前 */
-#推荐文章 .横向卡片容器 {
-	gap: 8px;
-}
 #推荐文章 .推荐文章项 {
 	background-color: var(--surface-1);
 	border: var(--border);
