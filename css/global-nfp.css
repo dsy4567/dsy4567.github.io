@@ -1722,6 +1722,6 @@ x-163music:not(.已加载)::before {
 	td,
 	hr,
 	.元数据 {
-		border-color: var(--border-color-strong) !important;
+		border-color: var(--accent-color) !important;
 	}
 }
