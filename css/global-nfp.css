@@ -836,7 +836,7 @@ div#侧边按钮容器 .更多选项 + .更多选项 {
 	display: none;
 }
 .侧边按钮容器-无更多选项#关闭侧边按钮 > svg {
-	transform: translateX(2px) rotateY(180deg);
+	transform: scaleX(-1);
 }
 @media (any-pointer: coarse) {
 	#侧边按钮容器 > .侧边按钮容器-无更多选项#关闭侧边按钮 {
