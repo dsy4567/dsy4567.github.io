@@ -874,3 +874,101 @@ x-163music {
 .数学 > .katex-error {
 	font-family: monospace;
 }
+
+/* ==================== 配色与阴影（覆盖层） ==================== */
+/* 以下变量均为默认强调色 #66ccff 下由 doc-start.js 计算出的首屏值，须与之保持一致 */
+:root {
+	--bg-color: #e9f3f8;
+	--bg-color-translucent: #f7f7f7e6;
+	--nav-bg: #66ccff1a;
+	--accent-color: #0078b5;
+	--accent-color-transparent: #66ccff2e;
+	--accent-color-opacity: 0.18;
+	--accent-text-color: #fff;
+	--link-color: #0078b5;
+	--overlay-soft: #d9eaf3;
+	--overlay: #b6d8e9;
+	--overlay-strong: #82bddb;
+	--box-shadow-color: var(--overlay-strong);
+	--border-width: 2px;
+	--border-color: var(--overlay-strong);
+	--box-shadow-soft: var(--box-shadow-color) 2px 2px 0px 0px;
+	--box-shadow: var(--box-shadow-color) 4px 4px 0px 0px;
+	--box-shadow-strong: var(--box-shadow-color) 8px 8px 0px 0px;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg-color: #1c2027;
+		--bg-color-translucent: #18171ce6;
+		--box-shadow-color: #000;
+		--border-color: #000;
+		--nav-bg: #66ccff1a;
+		--accent-color: #66ccff;
+		--accent-color-transparent: #66ccff2e;
+		--accent-color-opacity: 0.18;
+		--accent-text-color: #000;
+		--link-color: #66ccff;
+		--overlay-soft: #212c36;
+		--overlay: #315063;
+		--overlay-strong: #365c73;
+	}
+}
+:root.深色 {
+	--bg-color: #1c2027;
+	--bg-color-translucent: #18171ce6;
+	--box-shadow-color: #000;
+	--border-color: #000;
+	--nav-bg: #66ccff1a;
+	--accent-color: #66ccff;
+	--accent-color-transparent: #66ccff2e;
+	--accent-color-opacity: 0.18;
+	--accent-text-color: #000;
+	--link-color: #66ccff;
+	--overlay-soft: #212c36;
+	--overlay: #315063;
+	--overlay-strong: #365c73;
+}
+:root.浅色 {
+	--bg-color: #e9f3f8;
+	--bg-color-translucent: #f7f7f7e6;
+	--box-shadow-color: var(--overlay-strong);
+	--border-color: var(--overlay-strong);
+	--nav-bg: #66ccff1a;
+	--accent-color: #0078b5;
+	--accent-color-transparent: #66ccff2e;
+	--accent-color-opacity: 0.18;
+	--accent-text-color: #fff;
+	--link-color: #0078b5;
+	--overlay-soft: #d9eaf3;
+	--overlay: #b6d8e9;
+	--overlay-strong: #82bddb;
+}
+section,
+article {
+	box-shadow: var(--box-shadow-strong);
+	margin: 0 12px 16px 8px;
+}
+section > :is(section, article),
+article > :is(section, article) {
+	box-shadow: var(--box-shadow);
+}
+body > #顶部大图 {
+	border: var(--border);
+	box-shadow: var(--box-shadow-strong);
+}
+@media only screen and (max-width: 840px) {
+	nav#导航栏 {
+		box-shadow: var(--box-shadow-soft);
+	}
+	body > #顶部大图 {
+		border: none;
+		box-shadow: none;
+	}
+	main > .左 > section,
+	main > .右 > section,
+	main > .右 > article,
+	#首页右栏 > article {
+		box-shadow: var(--box-shadow-soft);
+		margin: 0 8px 8px 8px;
+	}
+}

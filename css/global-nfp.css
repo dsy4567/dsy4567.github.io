@@ -1726,3 +1726,36 @@ x-163music:not(.已加载)::before {
 		border-color: var(--accent-color) !important;
 	}
 }
+
+/* ==================== 配色与阴影（覆盖层） ==================== */
+/* 上面的声明保持原样，本块靠源码顺序在同特异性下胜出，只做覆盖 */
+div.通知 {
+	background-color: var(--accent-color);
+	border: var(--border);
+	box-shadow: var(--box-shadow);
+	color: var(--accent-text-color);
+}
+.侧边按钮容器-无更多选项,
+.侧边按钮容器-拥有更多选项 {
+	box-shadow: var(--box-shadow);
+}
+#网易云音乐 #播放列表,
+#切换主题 #所有主题 {
+	box-shadow: var(--box-shadow);
+}
+#main > .分页 {
+	box-shadow: var(--box-shadow-strong);
+}
+.评论列表 .评论 {
+	box-shadow: var(--box-shadow);
+}
+@media only screen and (max-width: 840px) {
+	.侧边按钮容器-无更多选项,
+	.侧边按钮容器-拥有更多选项,
+	#main > .分页 {
+		box-shadow: var(--box-shadow-soft);
+	}
+	#main > .分页 {
+		margin: 0 8px 8px 8px;
+	}
+}
