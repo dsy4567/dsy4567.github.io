@@ -2,8 +2,8 @@ name: 发布与构建
 
 # 仅手动触发：Issue 转博客、仅构建博客、全量构建（含网易云）
 # 需在仓库 Secrets 配置 BLOG_BOT_TOKEN：
-#   - 站点仓库 Contents: Read and write（用于 push）
 #   - 私有源仓库 dsy4567/blog-draft Issues: Read-only（用于 gh api 读取 Issue）
+# 推送使用 Actions 内置 GITHUB_TOKEN（需 workflow 的 contents: write 权限）
 on:
   workflow_dispatch:
     inputs:
@@ -70,7 +70,7 @@ jobs:
 
       - name: 提交并推送
         env:
-          GH_TOKEN: ${{ secrets.BLOG_BOT_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OPERATION: ${{ inputs.operation }}
           ISSUE_NUMBER: ${{ inputs.issue }}
         run: |
