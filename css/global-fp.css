@@ -530,7 +530,7 @@ img:is(.特小尺寸, .小尺寸, .中尺寸, .大尺寸) {
 
 /* ==================== 导航栏、进度条、顶部大图 ==================== */
 nav#导航栏 {
-	background-color: var(--overlay-soft);
+	background-color: var(--bg-color-translucent);
 	box-sizing: border-box;
 	border: var(--border);
 	border-color: var(--neutral-color);
