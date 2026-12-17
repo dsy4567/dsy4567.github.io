@@ -31,6 +31,7 @@ html[data-文章id="markdown-test"] main > .右 .歌单批量加载-容器 {
 	gap: 8px;
 	height: 75vh;
 	margin-top: 12px;
+	padding: 8px 0;
 	overflow-y: auto;
 	width: 100%;
 	scrollbar-gutter: stable both-edges;
