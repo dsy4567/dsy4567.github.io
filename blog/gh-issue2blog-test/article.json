@@ -1,0 +1,7 @@
+{
+	"$schema": "../../schema/article.schema.json",
+	"updated": "2026-12-17T17:00:56.000Z",
+	"date": "2026-12-17T17:00:56Z",
+	"issue": null,
+	"tags": ["已归档"]
+}

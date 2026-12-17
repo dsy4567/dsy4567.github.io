@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<!-- Copyright (c) 2023 dsy4567, view license at <https://github.com/dsy4567/dsy4567.github.io/blob/main/LICENSE.md> -->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="
+                        upgrade-insecure-requests;
+                        script-src 'self' cloud.umami.is www.recaptcha.net www.gstatic.cn www.gstatic.com static.cloudflareinsights.com;
+                        object-src 'none'
+                    "
+		/>
+		<!-- 浅色默认值须与 css/global-fp.css 的 --bg-color 一致，深色由 doc-start.js 运行时改写 -->
+		<meta id="主题色" name="theme-color" content="#e9f3f8" />
+		<meta id="robots" name="robots" content="all" />
+		<meta name="template" content="https://github.com/dsy4567/dsy4567.github.io" />
+		<!-- BEGIN META -->
+		<meta name="description" content="在这里写简介（可选，会用作博客列表与 RSS 摘要）..." />
+		<title>GitHub Issue 博客测试 | 博客 | dsy4567 的小站</title>
+		<link rel="canonical" href="https://dsy4567.icu/blog/gh-issue2blog-test/" />
+		<!-- END META -->
+		
+		<base target="_self" />
+		<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+		<link
+			rel="alternate"
+			type="application/atom+xml"
+			title="博客 | dsy4567 的小站"
+			href="https://dsy4567.github.io/rss.xml"
+		/>
+
+		<!-- 首屏资源 -->
+		<link rel="stylesheet" href="/css/global-fp.css" />
+		<link rel="preconnect" href="https://fonts.gstatic.cn" />
+		<link
+			rel="stylesheet"
+			as="style"
+			crossorigin="anonymous"
+			href="https://dsy4567.icu/google-fonts?family=ZCOOL+KuaiLe&display=swap"
+		/>
+		<link
+			rel="stylesheet"
+			as="style"
+			crossorigin="anonymous"
+			href="https://dsy4567.icu/google-fonts?family=Source+Code+Pro:wght@400&display=swap"
+		/>
+		<script src="/js/doc-start.js"></script>
+
+		<!-- BEGIN PRELOAD -->
+		<link
+			rel="preload"
+			href="/json/blog.json"
+			as="fetch"
+			crossorigin="anonymous"
+			fetchpriority="high"
+		/>
+		<!-- END PRELOAD -->
+
+		<script src="/js/global.js" defer></script>
+		<script src="/js/blog.js" type="module" fetchpriority="high" defer></script>
+		<link
+			rel="preload"
+			href="/js/lib/marked.min.js"
+			as="script"
+			crossorigin="use-credentials"
+			fetchpriority="high"
+		/>
+		<script src="/js/main.js" type="module" defer></script>
+
+		<link rel="preload" href="/json/icon.json" as="fetch" crossorigin="anonymous" />
+		<link
+			rel="preload"
+			href="/js/lib/highlight.min.js"
+			as="script"
+			crossorigin="use-credentials"
+		/>
+		<link rel="preload" href="/css/hl.min.css" as="style" crossorigin="use-credentials" />
+		<link rel="preload" as="style" data-preload="style" href="/css/global-nfp.css" />
+
+		<!-- 次要资源 -->
+		<link
+			rel="preload"
+			href="https://dsy4567.icu/api/hitokoto"
+			as="fetch"
+			fetchpriority="low"
+			crossorigin="anonymous"
+		/>
+		<link
+			rel="preload"
+			href="https://api.github.com/users/dsy4567"
+			as="fetch"
+			fetchpriority="low"
+			crossorigin="anonymous"
+		/>
+
+		<!-- 最次资源 -->
+		<link
+			rel="preload"
+			href="/json/ncm.json"
+			as="fetch"
+			crossorigin="anonymous"
+			fetchpriority="low"
+		/>
+		<link rel="modulepreload" href="/js/ncm.js" fetchpriority="low" />
+
+		<link
+			rel="preload"
+			href="/json/theme.json"
+			as="fetch"
+			crossorigin="anonymous"
+			fetchpriority="low"
+		/>
+
+		<link rel="modulepreload" href="/js/analytics.js" fetchpriority="low" />
+
+		<!-- BEGIN OG -->
+		<meta property="og:url" content="https://dsy4567.icu/blog/gh-issue2blog-test/" />
+		<meta property="og:type" content="article" />
+		<meta property="og:title" content="GitHub Issue 博客测试 | 博客 | dsy4567 的小站" />
+		<meta property="og:description" content="在这里写简介（可选，会用作博客列表与 RSS 摘要）..." />
+		<meta property="og:image" content="https://qwq.dsy4567.icu/files-2/63936697_p0.webp" />
+		<!-- END OG -->
+	</head>
+	<body>
+		<a href="#main" class="隐藏链接">转到正文</a>
+
+		<nav id="导航栏">
+			<div class="左">
+				<a class="标题" href="/">dsy4567 的小站</a>
+			</div>
+			<div class="右">
+				<a title="首页" href="/">
+					<svg class="特小尺寸" data-icon="首页"></svg>
+					<span>首页</span>
+				</a>
+				<a title="博客" href="/blog.html">
+					<svg class="特小尺寸" data-icon="博客"></svg>
+					<span>博客</span>
+				</a>
+				<a title="友链" href="/friends.html">
+					<svg class="特小尺寸" data-icon="友情链接"></svg>
+					<span>友链</span>
+				</a>
+			</div>
+		</nav>
+
+		<div id="侧边按钮容器">
+			<button
+				type="button"
+				title="关闭侧边按钮"
+				id="关闭侧边按钮"
+				class="侧边按钮容器-无更多选项"
+			>
+				<svg class="特小尺寸" data-icon="隐藏显示"></svg>
+			</button>
+			<button type="button" title="回到顶部" id="回到顶部" class="侧边按钮容器-无更多选项">
+				<svg class="特小尺寸" data-icon="回到顶部"></svg>
+			</button>
+			<div class="侧边按钮容器-拥有更多选项" type="button" title="网易云音乐" id="网易云音乐">
+				<img class="特小尺寸" id="网易云音乐封面" alt="封面" />
+				<svg aria-hidden="true" class="特小尺寸" data-icon="网易云音乐"></svg>
+				<div class="更多选项" id="音乐控件"></div>
+				<ol class="更多选项" id="播放列表"></ol>
+				<div id="歌词"></div>
+			</div>
+			<div class="侧边按钮容器-拥有更多选项" type="button" title="切换主题" id="切换主题">
+				<svg class="特小尺寸" data-icon="切换主题"></svg>
+				<div class="更多选项" id="主题控件"></div>
+				<div role="radiogroup" class="更多选项" id="所有主题"></div>
+			</div>
+		</div>
+
+		<div class="进度条外面"><div class="进度条"></div></div>
+
+		<!-- BEGIN COVER -->
+		<div id="顶部大图" role="img" aria-label="顶部大图">
+			<div class="顶部大图层 显示" data-优先级="1001" data-生命周期="仅当前页"><img alt="" src="https://qwq.dsy4567.icu/files-2/63936697_p0.webp" fetchpriority="high" /></div>
+			<div class="顶部大图层" data-优先级="9999" data-生命周期="永久"><img alt="" src="/img/bg.avif" data-回退src="/img/bg.webp" /></div>
+		</div>
+		<!-- END COVER -->
+
+		<main>
+			<aside class="左">
+				<section id="我">
+					<img
+						aria-label="自画像"
+						class="头像 大尺寸"
+						src="/img/avatar.webp"
+						alt="自画像"
+						title="头像"
+						fetchpriority="high"
+					/>
+					<p class="我-用户名">dsy4567</p>
+					<span id="关注被关注码龄"> 关注: 加载中 | 被关注: 加载中 | 码龄: 加载中 </span>
+					<br />
+					<span id="联系方式">
+						<a
+							href="https://qwq.dsy4567.icu/api/getemail"
+							title="电子邮箱"
+							id="电子邮箱"
+						>
+							<svg class="小尺寸" data-icon="电子邮箱"></svg>
+						</a>
+						<a href="https://qwq.dsy4567.icu/api/getemail" title="Telegram" id="tg">
+							<svg class="小尺寸" data-icon="Telegram"></svg>
+						</a>
+						<a href="https://github.com/dsy4567" title="GitHub">
+							<svg class="小尺寸" data-icon="GitHub"></svg>
+						</a>
+						<a href="https://x.com/dsy4567" title="X">
+							<svg class="小尺寸" data-icon="X"></svg>
+						</a>
+						<a href="https://misskey.march7th.cn/@dsy4567" title="Misskey">
+							<svg class="小尺寸" data-icon="Misskey"></svg>
+						</a>
+						<a href="https://space.bilibili.com/3493131695687933" title="Bilibili">
+							<svg class="小尺寸" data-icon="BiliBili"></svg>
+						</a>
+						<a href="https://music.163.com/user/home?id=8223493733" title="网易云音乐">
+							<svg class="小尺寸" data-icon="网易云音乐2"></svg>
+						</a>
+						<a href="https://www.luogu.com.cn/user/776713" title="洛谷">
+							<svg class="小尺寸" data-icon="洛谷"></svg>
+						</a>
+						<a href="/rss.xml" title="RSS" id="rss">
+							<svg class="小尺寸" data-icon="RSS"></svg>
+						</a>
+					</span>
+				</section>
+				<section class="一言">
+					<h2>
+						<svg class="小尺寸" data-icon="一言"></svg>
+						<span>一言</span>
+					</h2>
+					<p id="一言">加载中</p>
+					<a href="#">查看详细信息</a>
+				</section>
+			</aside>
+			<div aria-hidden="true" id="分界线">
+				<svg class="特小尺寸" data-icon="隐藏显示"></svg>
+			</div>
+			<div class="右" id="main">
+				<!-- BEGIN MAIN -->
+				<article>
+<h1 id="github-issue-博客测试">GitHub Issue 博客测试</h1>
+<p>在这里写简介（可选，会用作博客列表与 RSS 摘要）</p>
+<!-- more -->
+
+<p>在这里写正文 Markdown</p>
+<hr />如无特别说明，本作品采用<a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/">CC BY-NC-SA 4.0</a>进行许可。<br />
+<span class="元数据">发表于: <time datetime="2026-12-17T17:00:56.000Z">2026/12/18 01:00:56</time>, 更新于: <time datetime="2026-12-17T17:00:56.000Z">2026/12/18 01:00:56</time></br>标签: <a href="/blog.html?tag=已归档">已归档</a></span>
+				</article>
+				<script id="当前文章信息" type="application/json">{"updated":"2026-12-17T17:00:56.000Z","date":"2026-12-17T17:00:56Z","issue":null,"tags":["已归档"],"id":"gh-issue2blog-test","title":"GitHub Issue 博客测试","desc":"#  GitHub Issue 博客测试\n\n在这里写简介（可选，会用作博客列表与 RSS 摘要）\n\n","desc_text":"在这里写简介（可选，会用作博客列表与 RSS 摘要）..."}</script>
+		<!-- END MAIN -->
+			</div>
+		</main>
+
+		<footer id="copyright">
+			© 2022-2026
+			<a href="https://github.com/dsy4567">dsy4567</a><br />
+			<a href="https://icp.gov.moe/?keyword=20230212" target="_blank">萌ICP备20230212号</a>
+			|
+			<a href="https://beian.miit.gov.cn/" target="_blank"
+				>陕ICP备 备<span id="fuck">&#20320;&#22920;</span>的案</a
+			><br />
+			<!-- 修改代码时必须保留此链接和原作者信息, 可以添加修改后源代码的链接及作者信息 -->
+			Powered by
+			<a href="https://github.com/dsy4567/dsy4567.github.io">dsy4567/dsy4567.github.io</a>
+		</footer>
+		<noscript>
+			<div>请启用 JavaScript 以获得更好的浏览体验</div>
+		</noscript>
+	</body>
+</html>

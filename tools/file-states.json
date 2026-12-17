@@ -1,7 +1,7 @@
 {
     "blog.html": {
-        "hash": "05cbf1f7197ecbc14815879d4cb1744188b9f8fb5bf45de2772b4b9c0eba8e76",
-        "updated": "2026-12-12T07:04:58.454Z"
+        "hash": "86b6c770801999b581621f9d88a0de7b2d84eaf8fbbed9aa0b66c2ceab2047d7",
+        "updated": "2026-12-17T17:42:47.135Z"
     },
     "blog/2022-ccf-csp-j-you-ji/index.md": {
         "hash": "eef12de9b2048a1dd9b0865c4e4eac8c5c092637ac4f81001db05d51eb4a0483",
@@ -31,26 +31,30 @@
         "hash": "dab8dbe05339f0720534f9032f67ab7e6e0c09e52a875626355d80b026225270",
         "updated": "2023-10-02T04:12:07.650Z"
     },
+    "blog/gh-issue2blog-test/index.md": {
+        "hash": "26b9b73f1ddf4305897a515a26fcb5fb77bd340609e7246485a8520fd06ebde9",
+        "updated": "2026-12-17T17:00:56.000Z"
+    },
     "blog/how-to-improve-performance/index.md": {
         "hash": "73bb9d3f0948d5c5885cadae72d2713e1630811b5f05b788fc49d72ea4c8dbf1",
         "updated": "2023-06-24T07:38:27.834Z"
     },
     "blog/markdown-test/index.md": {
         "hash": "68ad3bd0a8d9c6333e04528515a39d3d7aea860f404a7c00b90513d3541f0a1c",
-        "updated": "2026-12-12T07:04:56.746Z",
-        "resourcesHash": "d380baa3300ea86bd4b7cd20c86d80dc9606448bb79c6defd9b021efd821eb74"
+        "updated": "2026-12-17T17:42:45.765Z",
+        "resourcesHash": "4ae28cd1c37562a2189fd94e4a34349629016b803df04c502d09af0da0234474"
     },
     "blog/vercel-dev-sidecar-fq/index.md": {
         "hash": "a9443fe80453692f065a98cc255449513b092aa032bdd2ed69f0c4caf79803a3",
         "updated": "2023-08-22T13:10:35.171Z"
     },
     "friends.html": {
-        "hash": "52bf4ba8deace0906827382643df6df2473477680b4761c594a730e0cf2ad80f",
-        "updated": "2026-12-12T15:04:22.938Z"
+        "hash": "a7b0e5b4c51ff7a2b5a4685dbb4b845186e755c8d6c78b4fc03e4cac4fcb0e56",
+        "updated": "2026-12-17T17:42:45.765Z"
     },
     "index.html": {
-        "hash": "5b45da65ee858514e35ae163a7a51f73ec4cfef990b63c0180ff0fd4be359486",
-        "updated": "2026-12-12T15:04:22.938Z"
+        "hash": "c1f1d26cb08c125d55e34cbbc7985c3439189bcca4c36daaa402364db2448c88",
+        "updated": "2026-12-17T17:42:45.765Z"
     },
     "json/ncm.json": {
         "hash": "8632df853ea796e0b4eb06ffeaa25575e0865e4ec78bdf654bcd1e941e71373c",

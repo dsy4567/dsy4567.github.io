@@ -13,8 +13,8 @@
 		<style>
 			/* 选中某个标签后高亮命中的条目并隐藏其余条目；radio 单选，「全部」选中时不过滤 */
 			#input-tag1:checked ~ article[data-tags~="技术"],
-			#input-tag2:checked ~ article[data-tags~="水文"],
-			#input-tag3:checked ~ article[data-tags~="已归档"],
+			#input-tag2:checked ~ article[data-tags~="已归档"],
+			#input-tag3:checked ~ article[data-tags~="水文"],
 			#input-tag4:checked ~ article[data-tags~="CloudFlare"],
 			#input-tag5:checked ~ article[data-tags~="科学上网"],
 			#input-tag6:checked ~ article[data-tags~="题解"],
@@ -26,8 +26,8 @@
 			}
 			/* 隐藏规则是渐进式增强：极旧浏览器不支持 :not() 时整条忽略，退回显示全部文章 */
 			#input-tag1:checked ~ article:not([data-tags~="技术"]),
-			#input-tag2:checked ~ article:not([data-tags~="水文"]),
-			#input-tag3:checked ~ article:not([data-tags~="已归档"]),
+			#input-tag2:checked ~ article:not([data-tags~="已归档"]),
+			#input-tag3:checked ~ article:not([data-tags~="水文"]),
 			#input-tag4:checked ~ article:not([data-tags~="CloudFlare"]),
 			#input-tag5:checked ~ article:not([data-tags~="科学上网"]),
 			#input-tag6:checked ~ article:not([data-tags~="题解"]),
@@ -51,8 +51,8 @@
 		按标签筛选：
 		<input type="radio" name="tag" id="input-tag0" checked /><label for="input-tag0">全部</label>
 		<input type="radio" name="tag" id="input-tag1" /><label for="input-tag1">技术</label>
-		<input type="radio" name="tag" id="input-tag2" /><label for="input-tag2">水文</label>
-		<input type="radio" name="tag" id="input-tag3" /><label for="input-tag3">已归档</label>
+		<input type="radio" name="tag" id="input-tag2" /><label for="input-tag2">已归档</label>
+		<input type="radio" name="tag" id="input-tag3" /><label for="input-tag3">水文</label>
 		<input type="radio" name="tag" id="input-tag4" /><label for="input-tag4">CloudFlare</label>
 		<input type="radio" name="tag" id="input-tag5" /><label for="input-tag5">科学上网</label>
 		<input type="radio" name="tag" id="input-tag6" /><label for="input-tag6">题解</label>
@@ -63,13 +63,19 @@
 		<br />
 		<article data-tags="已归档">
 			<a href="./markdown-test/">Markdown 特性测试</a>
-			<span class="标签">| 标签：<label for="input-tag3">已归档</label></span>
-			<span class="日期">| 发表于: <time datetime="2026-09-18T17:42:49.000Z">2026/9/19 01:42:49</time>, 更新于: <time datetime="2026-12-12T07:04:56.746Z">2026/12/12 15:04:56</time></span>
+			<span class="标签">| 标签：<label for="input-tag2">已归档</label></span>
+			<span class="日期">| 发表于: <time datetime="2026-09-18T17:42:49.000Z">2026/9/19 01:42:49</time>, 更新于: <time datetime="2026-12-17T17:42:45.765Z">2026/12/18 01:42:45</time></span>
 			<p>这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。公式也在这篇里过一遍，例如行内的 E = mc^2。 \int_{0}^{1} x^2 \,\mathrm{d}x = \frac{1}{3} 本文章由 AI 生成。...</p>
+		</article>
+		<article data-tags="已归档">
+			<a href="./gh-issue2blog-test/">GitHub Issue 博客测试</a>
+			<span class="标签">| 标签：<label for="input-tag2">已归档</label></span>
+			<span class="日期">| 发表于: <time datetime="2026-12-17T17:00:56.000Z">2026/12/18 01:00:56</time>, 更新于: <time datetime="2026-12-17T17:00:56.000Z">2026/12/18 01:00:56</time></span>
+			<p>在这里写简介（可选，会用作博客列表与 RSS 摘要）...</p>
 		</article>
 		<article data-tags="水文">
 			<a href="./2024-browser-history/">2024 年总结——我在地址栏输入 A-Z，浏览器会补全哪些域名？</a>
-			<span class="标签">| 标签：<label for="input-tag2">水文</label></span>
+			<span class="标签">| 标签：<label for="input-tag3">水文</label></span>
 			<span class="日期">| 发表于: <time datetime="2025-01-02T12:37:17.008Z">2025/1/2 20:37:17</time>, 更新于: <time datetime="2025-01-02T12:37:17.008Z">2025/1/2 20:37:17</time></span>
 			<p>2024 年已经过去，在这一年里，我有多半时间都是在和浏览器打交道。逛完别人的博客后，我也学到并想尝试一下这个别样的总结方法。...</p>
 		</article>
@@ -87,37 +93,37 @@
 		</article>
 		<article data-tags="技术 已归档">
 			<a href="./how-to-improve-performance/">如何优化网站加载速度</a>
-			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag3">已归档</label></span>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag2">已归档</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-06-24T07:38:27.834Z">2023/6/24 15:38:27</time>, 更新于: <time datetime="2023-06-24T07:38:27.834Z">2023/6/24 15:38:27</time></span>
 			<p>中考完了之后，闲的没事的我拿 LightHouse 测了一下自己的网站，发现分数有点低。为了拿到四个圆圈圈以满足我的虚荣心，我决定花些力气来优化网站性能。...</p>
 		</article>
 		<article data-tags="技术 CloudFlare 已归档">
 			<a href="./cf-vjmirror/">使用 CloudFlare Workers 免费搭建 Virtual Judge 反代</a>
-			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag4">CloudFlare</label> <label for="input-tag3">已归档</label></span>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag4">CloudFlare</label> <label for="input-tag2">已归档</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-05-20T14:57:26.700Z">2023/5/20 22:57:26</time>, 更新于: <time datetime="2023-05-21T03:19:53.502Z">2023/5/21 11:19:53</time></span>
 			<p>最近闲的没事干，受 如何科学地制作一个镜像反代站点 这篇文章的启发，我一个买不起服务器的穷逼准备用 CF Workers 搭一个 Virtual Judge 反代，以缓解 VJ 在大陆经常断网的情况。而且 CF Workers 有更高的 SLA 保证，如果运气好，访问速度还会嘎嘎快。...</p>
 		</article>
 		<article data-tags="技术 CloudFlare 已归档">
 			<a href="./cf-workers-ip/">使用 Cloudflare Workers 获取别人的 IP 地址</a>
-			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag4">CloudFlare</label> <label for="input-tag3">已归档</label></span>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag4">CloudFlare</label> <label for="input-tag2">已归档</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-02-13T09:55:45.491Z">2023/2/13 17:55:45</time>, 更新于: <time datetime="2023-02-13T09:55:45.491Z">2023/2/13 17:55:45</time></span>
 			<p>本文将教你怎么顺着网线找到别人（...</p>
 		</article>
 		<article data-tags="水文 题解">
 			<a href="./P1932/">P1932 题解</a>
-			<span class="标签">| 标签：<label for="input-tag2">水文</label> <label for="input-tag6">题解</label></span>
+			<span class="标签">| 标签：<label for="input-tag3">水文</label> <label for="input-tag6">题解</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-02-04T08:56:05.388Z">2023/2/4 16:56:05</time>, 更新于: <time datetime="2023-02-04T08:56:05.388Z">2023/2/4 16:56:05</time></span>
 			<p>此文章无法提供描述...</p>
 		</article>
 		<article data-tags="水文">
 			<a href="./ccf-noi-lncfgg/">(转) CCF NOI 历年处罚公告</a>
-			<span class="标签">| 标签：<label for="input-tag2">水文</label></span>
+			<span class="标签">| 标签：<label for="input-tag3">水文</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-01-16T09:41:54.000Z">2023/1/16 17:41:54</time>, 更新于: <time datetime="2023-01-16T09:41:54.000Z">2023/1/16 17:41:54</time></span>
 			<p>转自 https://fucksc.cf/penalties/  前言 本文旨在让各位选手/监考老师/特派员在历次处罚中引以为戒, 请各位读者理性看待以下事件, 不要对当事人/CCF做出不恰当的行为...</p>
 		</article>
 		<article data-tags="水文 游寄">
 			<a href="./2022-ccf-csp-j-you-ji/">(水文)2022 €€£ €$₽ J 组第二轮游寄</a>
-			<span class="标签">| 标签：<label for="input-tag2">水文</label> <label for="input-tag7">游寄</label></span>
+			<span class="标签">| 标签：<label for="input-tag3">水文</label> <label for="input-tag7">游寄</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-01-12T16:00:00.000Z">2023/1/13 00:00:00</time>, 更新于: <time datetime="2023-01-12T16:00:00.000Z">2023/1/13 00:00:00</time></span>
 			<p>2022-10-28 J 组取消, S 组继续, 游寄结束   本文可随意转载/修改, 无需注明出处...</p>
 		</article>
