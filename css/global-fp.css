@@ -745,7 +745,6 @@ section#我 > #关注被关注码龄 {
 footer#copyright {
 	background-color: var(--surface-1);
 	border-top: var(--border);
-	border-radius: var(--border-radius) var(--border-radius) 0 0;
 	padding: 16px 0;
 	margin: 32px 0 0;
 	text-align: center;
