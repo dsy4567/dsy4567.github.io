@@ -400,10 +400,9 @@ div.通知 {
 	animation-iteration-count: 1;
 	animation-name: 显示;
 	/* animation-name: 隐藏; */
-	box-shadow: var(--box-shadow-strong);
-	/* 恒深色 toast */
-	background-color: #333;
-	color: #fff;
+	box-shadow: var(--box-shadow);
+	background-color: var(--accent-color);
+	color: var(--accent-text-color);
 	border: var(--border);
 	border-radius: 50cqh;
 	opacity: 0;
@@ -656,7 +655,7 @@ div#侧边按钮容器 {
 }
 .侧边按钮容器-无更多选项,
 .侧边按钮容器-拥有更多选项 {
-	box-shadow: var(--box-shadow-strong);
+	box-shadow: var(--box-shadow);
 	background-color: var(--surface-2);
 	border: var(--border);
 	border-radius: 50%;
@@ -939,9 +938,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 
 #网易云音乐 > #播放列表 {
 	--border-radius: 14px;
-	box-shadow:
-		inset 0 16px 10px -5px var(--accent-color-transparent),
-		inset 0 -16px 10px -5px var(--accent-color-transparent);
+	box-shadow: var(--box-shadow);
 	flex-direction: column;
 	flex-wrap: nowrap;
 	font-size: 0.9em;
@@ -1057,6 +1054,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 
 /* 下方：预设强调色色板、自定义强调色调色盘，3 个一行 */
 #切换主题 > #所有主题 {
+	box-shadow: var(--box-shadow);
 	flex-wrap: wrap;
 	height: auto;
 	left: -1px;
@@ -1278,7 +1276,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	background-color: var(--surface-1);
 	border: var(--border);
 	border-radius: 50cqh;
-	box-shadow: var(--box-shadow);
+	box-shadow: var(--box-shadow-strong);
 	margin: 0 8px;
 	padding: 12px 0;
 	width: calc(100% - 12px);
@@ -1431,6 +1429,7 @@ code.hljs.已复制:hover::before {
 	background-color: var(--bg-color);
 }
 .评论列表 .评论 {
+	box-shadow: var(--box-shadow);
 	margin: 0 0 12px -4px;
 }
 #评论区 .用户信息 {
@@ -1452,7 +1451,7 @@ code.hljs.已复制:hover::before {
 @media only screen and (max-width: 840px) {
 	main > .左::before {
 		--width: min(calc(100% - 36px), var(--left-maxw));
-		box-shadow: var(--box-shadow-strong);
+		box-shadow: var(--box-shadow-black);
 		content: "";
 		display: block;
 		margin-left: calc((100% - var(--width)) / 2);
@@ -1556,6 +1555,14 @@ code.hljs.已复制:hover::before {
 			transition: none;
 		}
 	} */
+	.侧边按钮容器-无更多选项,
+	.侧边按钮容器-拥有更多选项,
+	#main > .分页 {
+		box-shadow: var(--box-shadow-soft);
+	}
+	#main > .分页 {
+		margin: 0 8px 8px 8px;
+	}
 }
 
 /* ==================== 网易云音乐小组件 ==================== */
@@ -1590,6 +1597,8 @@ x-163music:not(.已加载)::before {
 		--accent-color: #ffff00 !important;
 		--accent-color-transparent: #0000ff !important;
 		--accent-text-color: #000 !important;
+		/* 增强可读性：强制配色下统一使用系统无衬线字体 */
+		--font-family: sans-serif !important;
 	}
 	*,
 	*::before,
@@ -1613,8 +1622,6 @@ x-163music:not(.已加载)::before {
 		scrollbar-color: unset !important;
 	}
 	body {
-		/* 增强可读性 */
-		font-family: sans-serif;
 		/* Chrome 131+ 无色 emoji，接受兼容性问题 */
 		font-variant-emoji: text;
 	}
@@ -1648,8 +1655,8 @@ x-163music:not(.已加载)::before {
 		opacity: 1;
 	}
 	div.通知 {
-		background-color: #000;
-		color: #fff;
+		background-color: #000 !important;
+		color: #fff !important;
 	}
 	.侧边按钮容器-无更多选项,
 	.侧边按钮容器-拥有更多选项 {
@@ -1727,35 +1734,30 @@ x-163music:not(.已加载)::before {
 	}
 }
 
-/* ==================== 配色与阴影（覆盖层） ==================== */
-/* 上面的声明保持原样，本块靠源码顺序在同特异性下胜出，只做覆盖 */
-div.通知 {
-	background-color: var(--accent-color);
-	border: var(--border);
-	box-shadow: var(--box-shadow);
-	color: var(--accent-text-color);
+/* ==================== 旧设计样式（覆盖层） ==================== */
+/* 通过根元素的「旧设计」类启用，仅恢复新设计改动过的规则 */
+:root.旧设计 div.通知 {
+	background-color: #333;
+	box-shadow: var(--box-shadow-strong);
+	border-color: #333;
+	color: #fff;
 }
-.侧边按钮容器-无更多选项,
-.侧边按钮容器-拥有更多选项 {
-	box-shadow: var(--box-shadow);
-}
-#网易云音乐 #播放列表,
-#切换主题 #所有主题 {
-	box-shadow: var(--box-shadow);
-}
-#main > .分页 {
+:root.旧设计 .侧边按钮容器-无更多选项,
+:root.旧设计 .侧边按钮容器-拥有更多选项 {
 	box-shadow: var(--box-shadow-strong);
 }
-.评论列表 .评论 {
-	box-shadow: var(--box-shadow);
+:root.旧设计 #网易云音乐 #播放列表 {
+	box-shadow:
+		inset 0 16px 10px -5px var(--accent-color-transparent),
+		inset 0 -16px 10px -5px var(--accent-color-transparent);
 }
-@media only screen and (max-width: 840px) {
-	.侧边按钮容器-无更多选项,
-	.侧边按钮容器-拥有更多选项,
-	#main > .分页 {
-		box-shadow: var(--box-shadow-soft);
-	}
-	#main > .分页 {
-		margin: 0 8px 8px 8px;
-	}
+:root.旧设计 #切换主题 #所有主题 {
+	box-shadow: none;
+}
+:root.旧设计 #main > .分页 {
+	box-shadow: var(--box-shadow);
+	margin: 0 8px;
+}
+:root.旧设计 .评论列表 .评论 {
+	box-shadow: none;
 }

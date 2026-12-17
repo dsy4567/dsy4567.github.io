@@ -72,7 +72,7 @@ section#我 > br {
 
 /* ==================== @media ==================== */
 :root {
-	--bg-color: #f7f7f7;
+	--bg-color: #e9f3f8;
 	/* --bg-color 叠加 0.9 不透明度的结果，移动端左栏半透明背景用，修改 --bg-color 时需同步 */
 	--bg-color-translucent: #f7f7f7e6;
 	--surface-1: #ffffff;
@@ -81,51 +81,84 @@ section#我 > br {
 	--text-color-contrast-light: #000;
 	--text-color-contrast-dark: #fff;
 	--text-color-contrast: var(--text-color-contrast-light);
-	--overlay-soft: #8881;
-	--overlay: #8885;
-	--overlay-strong: #888;
+	--overlay-soft: #d9eaf3;
+	--overlay: #b6d8e9;
+	--overlay-strong: #82bddb;
 	--selection-bg: #0006;
+	--nav-bg: #66ccff1a;
+	--accent-color: #0078b5;
+	--accent-color-transparent: #66ccff2e;
+	--accent-color-opacity: 0.18;
+	--accent-text-color: #fff;
+	--link-color: #0078b5;
+	--box-shadow-color: var(--overlay-strong);
+	--border-color: var(--overlay-strong);
+	--font-family: "站酷拉丁", "ZCOOL KuaiLe", "站酷回退", sans-serif;
 	color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
 	:root {
-		--bg-color: #18171c;
+		--bg-color: #1c2027;
 		--bg-color-translucent: #18171ce6;
 		--surface-1: #222027;
 		--surface-2: #2a2931;
 		--text-color: #ddd;
 		--text-color-contrast: var(--text-color-contrast-dark);
-		--overlay-soft: #3333;
-		--overlay: #fff2;
-		--overlay-strong: #888;
+		--overlay-soft: #212c36;
+		--overlay: #315063;
+		--overlay-strong: #365c73;
 		--selection-bg: #fff5;
+		--nav-bg: #66ccff1a;
+		--accent-color: #66ccff;
+		--accent-color-transparent: #66ccff2e;
+		--accent-color-opacity: 0.18;
+		--accent-text-color: #000;
+		--link-color: #66ccff;
+		--box-shadow-color: #000;
+		--border-color: #000;
 		color-scheme: dark;
 	}
 }
 :root.深色 {
-	--bg-color: #18171c;
+	--bg-color: #1c2027;
 	--bg-color-translucent: #18171ce6;
 	--surface-1: #222027;
 	--surface-2: #2a2931;
 	--text-color: #ddd;
 	--text-color-contrast: var(--text-color-contrast-dark);
-	--overlay-soft: #3333;
-	--overlay: #fff2;
-	--overlay-strong: #888;
+	--overlay-soft: #212c36;
+	--overlay: #315063;
+	--overlay-strong: #365c73;
 	--selection-bg: #fff5;
+	--nav-bg: #66ccff1a;
+	--accent-color: #66ccff;
+	--accent-color-transparent: #66ccff2e;
+	--accent-color-opacity: 0.18;
+	--accent-text-color: #000;
+	--link-color: #66ccff;
+	--box-shadow-color: #000;
+	--border-color: #000;
 	color-scheme: dark;
 }
 :root.浅色 {
-	--bg-color: #f7f7f7;
+	--bg-color: #e9f3f8;
 	--bg-color-translucent: #f7f7f7e6;
 	--surface-1: #ffffff;
 	--surface-2: #fafafa;
 	--text-color: #000;
 	--text-color-contrast: var(--text-color-contrast-light);
-	--overlay-soft: #8881;
-	--overlay: #8885;
-	--overlay-strong: #888;
+	--overlay-soft: #d9eaf3;
+	--overlay: #b6d8e9;
+	--overlay-strong: #82bddb;
 	--selection-bg: #0006;
+	--nav-bg: #66ccff1a;
+	--accent-color: #0078b5;
+	--accent-color-transparent: #66ccff2e;
+	--accent-color-opacity: 0.18;
+	--accent-text-color: #fff;
+	--link-color: #0078b5;
+	--box-shadow-color: var(--overlay-strong);
+	--border-color: var(--overlay-strong);
 	color-scheme: light;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -172,19 +205,16 @@ html {
 	--active-text-color: var(--text-color);
 	--disabled-color: var(--accent-color-transparent);
 	--neutral-color: #8885;
-
-	--border-width: 1px;
+	--border-width: 2px;
 	--border-style: solid;
-	--border-color: var(--overlay-soft);
 	--border-color-strong: var(--overlay-strong);
 	--border: var(--border-width) var(--border-style) var(--border-color);
 	--border-strong: var(--border-width) var(--border-style) var(--border-color-strong);
 	--border-radius: 18px;
-
-	--box-shadow-color: rgba(0, 0, 0, var(--accent-color-opacity));
-	--box-shadow: var(--box-shadow-color) 0px 0px 12px 0px;
-	--box-shadow-strong: var(--box-shadow-color) 0px 4px 16px 8px;
-
+	--box-shadow-soft: var(--box-shadow-color) 2px 2px 0px 0px;
+	--box-shadow: var(--box-shadow-color) 4px 4px 0px 0px;
+	--box-shadow-strong: var(--box-shadow-color) 8px 8px 0px 0px;
+	--box-shadow-black: rgba(0, 0, 0, var(--accent-color-opacity)) 0px 4px 16px 8px;
 	--bg-height: min(33vmin, 420px);
 	--bg-top: 112px;
 	--footer-margin-top: 32px;
@@ -195,12 +225,6 @@ html {
 	--transition-slow: 1s;
 }
 html {
-	/* 中性缺省强调色 */
-	--accent-color: var(--text-color);
-	--accent-color-transparent: var(--overlay);
-	--accent-color-opacity: 0.18;
-	--accent-text-color: var(--bg-color);
-	--link-color: var(--text-color);
 	scroll-behavior: smooth;
 }
 body {
@@ -209,7 +233,7 @@ body {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	font-family: "站酷拉丁", "ZCOOL KuaiLe", "站酷回退", sans-serif;
+	font-family: var(--font-family);
 	/* 112.5% 即默认 16px 下的 18px，用百分比而非 px 以保留用户的浏览器默认字号设置 */
 	font-size: 112.5%;
 	font-weight: 400;
@@ -276,13 +300,14 @@ article {
 	background-color: var(--surface-1);
 	border: var(--border);
 	border-radius: var(--border-radius);
-	box-shadow: var(--box-shadow);
-	margin: 0 8px 8px 8px;
+	box-shadow: var(--box-shadow-strong);
+	margin: 0 12px 16px 8px;
 	padding: 12px;
 	word-break: break-word;
 }
 section > :is(section, article),
 article > :is(section, article) {
+	box-shadow: var(--box-shadow);
 	margin: 0 -4px 8px -4px;
 	padding: 12px;
 }
@@ -412,7 +437,7 @@ th {
 table,
 th,
 td {
-	border-color: var(--overlay);
+	border-color: var(--overlay-soft);
 }
 
 input {
@@ -583,7 +608,9 @@ body > #顶部大图 {
 
 body > #顶部大图 {
 	background-color: var(--bg-color);
+	border: var(--border);
 	border-radius: var(--border-radius);
+	box-shadow: var(--box-shadow-strong);
 	display: block;
 	height: var(--bg-height);
 	overflow: hidden;
@@ -835,7 +862,7 @@ footer#copyright {
 		width: 100%;
 	}
 	main > .右::before {
-		box-shadow: var(--box-shadow-strong);
+		box-shadow: var(--box-shadow-black);
 		height: var(--right-shift);
 		top: 0;
 		z-index: -1;
@@ -844,6 +871,20 @@ footer#copyright {
 		height: calc(100vh - var(--right-shift));
 		top: calc(var(--right-shift) * 0.5);
 		z-index: -1;
+	}
+	nav#导航栏 {
+		box-shadow: var(--box-shadow-soft);
+	}
+	body > #顶部大图 {
+		border: none;
+		box-shadow: none;
+	}
+	main > .左 > section,
+	main > .右 > section,
+	main > .右 > article,
+	#首页右栏 > article {
+		box-shadow: var(--box-shadow-soft);
+		margin: 0 8px 8px 8px;
 	}
 }
 
@@ -875,100 +916,58 @@ x-163music {
 	font-family: monospace;
 }
 
-/* ==================== 配色与阴影（覆盖层） ==================== */
-/* 以下变量均为默认强调色 #66ccff 下由 doc-start.js 计算出的首屏值，须与之保持一致 */
-:root {
-	--bg-color: #e9f3f8;
+/* ==================== 旧设计样式（覆盖层） ==================== */
+/* 通过根元素的「旧设计」类启用，仅恢复新设计改动过的变量与规则 */
+:root.旧设计 {
+	--bg-color: #f7f7f7;
 	--bg-color-translucent: #f7f7f7e6;
-	--nav-bg: #66ccff1a;
-	--accent-color: #0078b5;
-	--accent-color-transparent: #66ccff2e;
+	--overlay-soft: #8881;
+	--overlay: #8885;
+	--overlay-strong: #888;
+	--selection-bg: #0006;
+	--nav-bg: transparent;
+	--accent-color: var(--text-color);
+	--accent-color-transparent: var(--overlay);
 	--accent-color-opacity: 0.18;
-	--accent-text-color: #fff;
-	--link-color: #0078b5;
-	--overlay-soft: #d9eaf3;
-	--overlay: #b6d8e9;
-	--overlay-strong: #82bddb;
-	--box-shadow-color: var(--overlay-strong);
-	--border-width: 2px;
-	--border-color: var(--overlay-strong);
-	--box-shadow-soft: var(--box-shadow-color) 2px 2px 0px 0px;
-	--box-shadow: var(--box-shadow-color) 4px 4px 0px 0px;
-	--box-shadow-strong: var(--box-shadow-color) 8px 8px 0px 0px;
+	--accent-text-color: var(--bg-color);
+	--link-color: var(--text-color);
+	--box-shadow-color: rgba(0, 0, 0, var(--accent-color-opacity));
+	--border-width: 1px;
+	--border-color: var(--overlay-soft);
+	--box-shadow-soft: var(--box-shadow-color) 0px 0px 12px 0px;
+	--box-shadow: var(--box-shadow-color) 0px 0px 12px 0px;
+	--box-shadow-strong: var(--box-shadow-color) 0px 4px 16px 8px;
+	/* 旧设计不使用站酷字体，改用 Web 安全字体栈 */
+	--font-family:
+		Arial, "Helvetica Neue", Helvetica, "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
+		"Noto Sans CJK SC", sans-serif;
 }
-@media (prefers-color-scheme: dark) {
-	:root {
-		--bg-color: #1c2027;
-		--bg-color-translucent: #18171ce6;
-		--box-shadow-color: #000;
-		--border-color: #000;
-		--nav-bg: #66ccff1a;
-		--accent-color: #66ccff;
-		--accent-color-transparent: #66ccff2e;
-		--accent-color-opacity: 0.18;
-		--accent-text-color: #000;
-		--link-color: #66ccff;
-		--overlay-soft: #212c36;
-		--overlay: #315063;
-		--overlay-strong: #365c73;
-	}
-}
-:root.深色 {
-	--bg-color: #1c2027;
+:root.旧设计.深色 {
+	--bg-color: #18171c;
 	--bg-color-translucent: #18171ce6;
-	--box-shadow-color: #000;
-	--border-color: #000;
-	--nav-bg: #66ccff1a;
-	--accent-color: #66ccff;
-	--accent-color-transparent: #66ccff2e;
-	--accent-color-opacity: 0.18;
-	--accent-text-color: #000;
-	--link-color: #66ccff;
-	--overlay-soft: #212c36;
-	--overlay: #315063;
-	--overlay-strong: #365c73;
+	--overlay-soft: #3333;
+	--overlay: #fff2;
+	--overlay-strong: #888;
+	--selection-bg: #fff5;
 }
-:root.浅色 {
-	--bg-color: #e9f3f8;
-	--bg-color-translucent: #f7f7f7e6;
-	--box-shadow-color: var(--overlay-strong);
-	--border-color: var(--overlay-strong);
-	--nav-bg: #66ccff1a;
-	--accent-color: #0078b5;
-	--accent-color-transparent: #66ccff2e;
-	--accent-color-opacity: 0.18;
-	--accent-text-color: #fff;
-	--link-color: #0078b5;
-	--overlay-soft: #d9eaf3;
-	--overlay: #b6d8e9;
-	--overlay-strong: #82bddb;
-}
-section,
-article {
-	box-shadow: var(--box-shadow-strong);
-	margin: 0 12px 16px 8px;
-}
-section > :is(section, article),
-article > :is(section, article) {
+:root.旧设计 section,
+:root.旧设计 article {
 	box-shadow: var(--box-shadow);
+	margin: 0 8px 8px 8px;
 }
-body > #顶部大图 {
-	border: var(--border);
-	box-shadow: var(--box-shadow-strong);
+:root.旧设计 section > section,
+:root.旧设计 section > article,
+:root.旧设计 article > section,
+:root.旧设计 article > article {
+	margin: 0 -4px 8px -4px;
+}
+:root.旧设计 body > #顶部大图 {
+	border: none;
+	box-shadow: none;
 }
 @media only screen and (max-width: 840px) {
-	nav#导航栏 {
-		box-shadow: var(--box-shadow-soft);
-	}
-	body > #顶部大图 {
-		border: none;
-		box-shadow: none;
-	}
-	main > .左 > section,
-	main > .右 > section,
-	main > .右 > article,
-	#首页右栏 > article {
-		box-shadow: var(--box-shadow-soft);
-		margin: 0 8px 8px 8px;
+	:root.旧设计 main .左 > section {
+		margin-left: var(--margin-x);
+		margin-right: var(--margin-x);
 	}
 }
