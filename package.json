@@ -11,6 +11,7 @@
 		"blog": "node ./tools/build.js blog",
 		"playlist": "node ./tools/build.js playlist",
 		"new-blog": "node ./tools/new-blog.js",
+		"issue-to-blog": "node ./tools/issue-to-blog.js",
 		"server": "./tools/server.sh"
 	},
 	"repository": {

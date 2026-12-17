@@ -1,34 +1,95 @@
-name: update
+name: 发布与构建
 
+# 仅手动触发：Issue 转博客、仅构建博客、全量构建（含网易云）
+# 需在仓库 Secrets 配置 BLOG_BOT_TOKEN：
+#   - 站点仓库 Contents: Read and write（用于 push）
+#   - 私有源仓库 dsy4567/blog-draft Issues: Read-only（用于 gh api 读取 Issue）
 on:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: 操作
+        type: choice
+        required: true
+        default: "issue转blog+构建+推送"
+        options:
+          - "issue转blog+构建+推送"
+          - "仅构建博客"
+          - "全量构建（含网易云）"
+      issue:
+        description: 私有源仓库 Issue 编号（仅 issue转blog+构建+推送 需要）
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-issue
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [19.x]
     steps:
-      - uses: actions/checkout@v3
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
         with:
-          node-version: ${{ matrix.node-version }}
-      - name: install pnpm
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: 安装 pnpm
         run: npm i -g pnpm
-      - name: install dependencies
-        run: pnpm i
-      - name: run npm run upd
-        run: npm run upd
-      - name: commit
+
+      - name: 安装依赖
+        run: pnpm i --frozen-lockfile
+
+      - name: Issue 转博客并构建
+        if: inputs.operation == 'issue转blog+构建+推送'
+        env:
+          GH_TOKEN: ${{ secrets.BLOG_BOT_TOKEN }}
+          ISSUE_NUMBER: ${{ inputs.issue }}
         run: |
-          git config --global user.email dsy4567@outlook.com
-          git config --global user.name dsy4567
-          git add .
-          git commit -m "run npm run upd" -a
-      - name: GitHub Push
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          case "$ISSUE_NUMBER" in
+            ''|*[!0-9]*)
+              echo "::error::issue 输入必须是正整数"
+              exit 1
+              ;;
+          esac
+          pnpm run issue-to-blog -- "$ISSUE_NUMBER"
+
+      - name: 仅构建博客
+        if: inputs.operation == '仅构建博客'
+        run: pnpm run blog
+
+      - name: 全量构建（含网易云）
+        if: inputs.operation == '全量构建（含网易云）'
+        run: pnpm run build2
+
+      - name: 提交并推送
+        env:
+          GH_TOKEN: ${{ secrets.BLOG_BOT_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+          ISSUE_NUMBER: ${{ inputs.issue }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "没有文件变更，跳过提交与推送"
+            exit 0
+          fi
+
+          git config user.name "dsy4567"
+          git config user.email "dsy4567@outlook.com"
+          git add -A
+
+          case "$OPERATION" in
+            "issue转blog+构建+推送") MESSAGE="📝 从私仓 Issue #${ISSUE_NUMBER}（dsy4567/blog-draft）同步文章（由 GitHub Actions 触发）" ;;
+            "仅构建博客") MESSAGE="🚀 仅构建博客（由 GitHub Actions 触发）" ;;
+            "全量构建（含网易云）") MESSAGE="🚀 全量构建（由 GitHub Actions 触发）" ;;
+            *) MESSAGE="🚀 其他构建（由 GitHub Actions 触发）" ;;
+          esac
+
+          git commit -m "$MESSAGE"
+          gh auth setup-git
+          git push
