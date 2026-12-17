@@ -559,7 +559,6 @@ main > #分界线 > .特小尺寸 {
 	background-color: var(--surface-1);
 	border: var(--border);
 	border-radius: 50%;
-	box-shadow: var(--box-shadow-strong);
 	opacity: 0;
 	transition:
 		var(--transition) opacity,
