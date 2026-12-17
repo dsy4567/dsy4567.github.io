@@ -146,6 +146,43 @@ function 调整亮度以满足对比度(前景hex, 背景hex, 目标对比度 = 
 	return hsl转hex(h, s, 最终亮度);
 }
 /**
+ * 把带透明通道的前景色叠加到不透明背景色上，得到不透明的等价色。
+ * 用于 `--bg-color` 这类背后只有画布、必须给出确定颜色的场景：
+ * 半透明色的观感取决于画布底色，而画布底色各浏览器不一致，无法稳定。
+ * @param {string} 前景hex - 形如 "#66ccff"
+ * @param {string} 背景hex - 形如 "#f7f7f7"
+ * @param {number} 透明度 - 0~1
+ * @returns {string} 形如 "#e8f3f8" 的不透明颜色
+ */
+function 叠加色(前景hex, 背景hex, 透明度) {
+	const 前景 = hex转rgb(前景hex),
+		背景 = hex转rgb(背景hex);
+	return (
+		"#" +
+		前景
+			.map((值, 序号) =>
+				Math.round(值 * 透明度 + 背景[序号] * (1 - 透明度))
+					.toString(16)
+					.padStart(2, "0")
+			)
+			.join("")
+	);
+}
+/**
+ * 给不透明 hex 附加 8 位 hex 的 alpha 后缀，得到带透明通道的颜色
+ * @param {string} hex - 形如 "#66ccff"
+ * @param {number} 透明度 - 0~1
+ * @returns {string} 形如 "#66ccff2e"
+ */
+function 附加透明度(hex, 透明度) {
+	return (
+		hex +
+		Math.round(透明度 * 255)
+			.toString(16)
+			.padStart(2, "0")
+	);
+}
+/**
  * 主题设置缓存：把「背景模式、强调色」两个键合并成一次读取后缓存，
  * 避免刷新主题、控件渲染等路径反复访问同步阻塞的 localStorage。
  * 本标签页写入或跨标签页变更（storage 事件）时用 更新主题设置缓存 同步。
@@ -215,26 +252,48 @@ function 当前是否深色() {
  * @param {string} hex - 强调色原色，如 "#66ccff"
  */
 function 写入强调色变量(hex, 深 = 当前是否深色()) {
-	// 此值须与 css/global-fp.css 中 --bg-color 的深浅色定义保持一致，改背景色时同步更新
-	const 背景hex = 深 ? "#18171c" : "#f7f7f7";
+	// 实验前的背景色：作为所有半透明色的叠加基准，也是背景色的实际底色
+	const 底色hex = 深 ? "#18171c" : "#f7f7f7";
 
 	// 主色用作链接/图标等前景文字
-	const 主色 = 调整亮度以满足对比度(hex, 背景hex, 4.5);
+	const 主色 = 调整亮度以满足对比度(hex, 底色hex, 4.5);
+
+	/* 叠加透明度按深浅色分开：浅色主题的底色和强调色都亮，需要更大的透明度才有区分度，
+	   深色相反。三档叠在 --surface-1 上分别约 1.15 / 1.35 / 1.9 的对比度 */
+	const 背景透明度 = 深 ? 0.05 : 0.1;
+	const 导航背景透明度 = 0.1;
+	const 叠层透明度 = 深 ? [0.07, 0.28, 0.44] : [0.07, 0.22, 0.44];
 
 	const 根 = document.documentElement.style;
 	根.setProperty("--accent-color", 主色);
 	// 原色低透明度，用作高亮底色（保持原色不变，因为透明度会降低对比度要求）
-	根.setProperty(
-		"--accent-color-transparent",
-		hex +
-			Math.round(强调色透明度 * 255)
-				.toString(16)
-				.padStart(2, "0")
-	);
+	根.setProperty("--accent-color-transparent", 附加透明度(hex, 强调色透明度));
 	// 配合 opacity + --accent-color 绘制透明色（如伪元素底色）
 	根.setProperty("--accent-color-opacity", `${强调色透明度}`);
-	// --accent-text-color 不在此写死：css/global-fp.css 已定义 var(--bg-color)，跟随背景深浅自动生效
+	// 强调色背景上的文字色：纯黑、纯白中取对比度更高的一个
+	根.setProperty(
+		"--accent-text-color",
+		对比度("#000000", 主色) > 对比度("#ffffff", 主色) ? "#000" : "#fff"
+	);
 	根.setProperty("--link-color", 主色);
+
+	// 背景色背后只有画布，故预先叠加成不透明色
+	const 背景色 = 叠加色(hex, 底色hex, 背景透明度);
+	根.setProperty("--bg-color", 背景色);
+	根.setProperty("--bg-color-translucent", 底色hex + "e6");
+	// 导航栏背景叠在背景色上且需要 backdrop-filter，须保留透明通道
+	根.setProperty("--nav-bg", 附加透明度(hex, 导航背景透明度));
+	/* 叠层用主色而非原色：浅色主题下原色叠白底的对比度天花板只有 1.8，做不出「强」档。
+	   先取带透明度的叠层色，再与背景色叠加成不透明等价色，避免同一色在不同底色上偏色 */
+	const 叠层色 = 叠层透明度.map(透明度 => 叠加色(主色, 背景色, 透明度));
+	根.setProperty("--overlay-soft", 叠层色[0]);
+	根.setProperty("--overlay", 叠层色[1]);
+	根.setProperty("--overlay-strong", 叠层色[2]);
+	// 阴影色保留透明通道，才能在不同底色上自然压暗
+	// 根.setProperty("--box-shadow-color", "var(--overlay-strong)");
+	附加透明度(主色, 叠层透明度[2]);
+	// 移动端地址栏跟随实际背景色，避免与页面出现色差
+	document.getElementById("主题色")?.setAttribute("content", 背景色);
 }
 /**
  * 依据 localStorage 重算背景类、meta 主题色和强调色变量
@@ -245,8 +304,7 @@ function 刷新主题() {
 	// 自动模式也解析为具体类，保证 hljs 等只认类的地方能跟随
 	document.documentElement.classList.toggle("深色", 深);
 	document.documentElement.classList.toggle("浅色", !深);
-	// 深浅两色须与 --bg-color 一致，避免移动端地址栏与页面背景出现色差
-	document.getElementById("主题色")?.setAttribute("content", 深 ? "#18171c" : "#f7f7f7");
+	// meta 主题色在写入强调色变量里随背景色一起更新
 	写入强调色变量(读取强调色(), 深);
 	console.timeEnd("刷新主题");
 }
