@@ -70,7 +70,7 @@ jobs:
 
       - name: 提交并推送
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           OPERATION: ${{ inputs.operation }}
           ISSUE_NUMBER: ${{ inputs.issue }}
         run: |
