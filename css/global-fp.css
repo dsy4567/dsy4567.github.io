@@ -534,6 +534,7 @@ nav#导航栏 {
 	border: var(--border);
 	border-color: var(--border-color);
 	box-sizing: border-box;
+	box-shadow: var(--box-shadow);
 	border-radius: 50cqh;
 	color: var(--text-color);
 	display: flex;

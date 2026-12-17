@@ -462,7 +462,6 @@ div.通知.不可见 {
 }
 /* ==================== 导航栏、左右栏 ==================== */
 nav#导航栏 {
-	box-shadow: var(--box-shadow);
 	transition:
 		var(--transition) background-color,
 		var(--transition) transform;
