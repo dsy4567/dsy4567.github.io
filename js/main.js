@@ -239,7 +239,7 @@ fetch("/json/theme.json")
 			if (!控件容器 || !主题容器) return;
 
 			const f = () => {
-				//#region 第一行：背景模式切换、自定义强调色调色盘
+				//#region 第一行：背景模式切换、新设计开关
 				/** @type {HTMLButtonElement} */
 				let 模式按钮 = ce("button");
 				模式按钮.id = "背景模式";
@@ -269,11 +269,54 @@ fetch("/json/theme.json")
 				控件容器.append(模式按钮);
 
 				/** @type {HTMLButtonElement} */
+				let 新设计开关按钮 = ce("button");
+				新设计开关按钮.type = "button";
+				新设计开关按钮.className = "侧边按钮容器-更多选项-按钮";
+				新设计开关按钮.setAttribute("role", "checkbox");
+				新设计开关按钮.innerHTML = "<svg class='特小尺寸' data-icon='新设计'></svg>";
+				let 新设计开启 = true;
+				/** 把新设计开关状态同步到按钮的可访问状态、激活样式与 title */
+				const 同步新设计开关外观 = () => {
+					新设计开关按钮.setAttribute("aria-checked", "" + 新设计开启);
+					新设计开关按钮.classList.toggle("激活", 新设计开启);
+					新设计开关按钮.title = "新设计开关: " + (新设计开启 ? "开" : "关");
+				};
+				同步新设计开关外观();
+				新设计开关按钮.onclick = () => {
+					// 仅切换按钮自身状态，具体逻辑后续填充
+					新设计开启 = !新设计开启;
+					同步新设计开关外观();
+				};
+				控件容器.append(新设计开关按钮);
+				//#endregion
+
+				//#region 下方：预设强调色色板、自定义强调色调色盘
+				/** @type {HTMLButtonElement[]} */
+				let 待添加元素 = [];
+				Object.entries(主题表).forEach(([名字, hex]) => {
+					/** @type {HTMLButtonElement} */
+					let btn = ce("button");
+					btn.dataset.hex = hex;
+					btn.style.backgroundColor = hex;
+					btn.title = "强调色: " + 名字;
+					btn.setAttribute("role", "radio");
+					btn.setAttribute("aria-checked", "false");
+					btn.className = "切换主题-所有主题-切换强调色 侧边按钮容器-更多选项-按钮";
+					btn.onclick = () => {
+						应用强调色(hex);
+						同步选中态();
+						提示("已切换强调色: " + 名字);
+						延迟埋点("强调色", "accent-color-change", { color: hex, preset: 名字 });
+					};
+					待添加元素.push(btn);
+				});
+
+				/** @type {HTMLButtonElement} */
 				let 调色盘按钮 = ce("button");
-				调色盘按钮.className = "侧边按钮容器-更多选项-按钮";
+				调色盘按钮.className = "切换主题-所有主题-切换强调色 侧边按钮容器-更多选项-按钮";
 				调色盘按钮.title = "自定义强调色";
-				调色盘按钮.role = "radio";
-				调色盘按钮.ariaChecked = "false";
+				调色盘按钮.setAttribute("role", "radio");
+				调色盘按钮.setAttribute("aria-checked", "false");
 				调色盘按钮.innerHTML =
 					"<svg class='特小尺寸' data-icon='调色盘'></svg><input aria-label='自定义强调色调色盘' style='opacity:0;pointer-events:none;position:absolute;top:0;width:0;height:0' tabindex='-1' id='自定义强调色' type='color' />";
 				调色盘按钮.onclick = () => {
@@ -291,49 +334,36 @@ fetch("/json/theme.json")
 						});
 					};
 				};
-				控件容器.append(调色盘按钮);
-				//#endregion
+				待添加元素.push(调色盘按钮);
 
-				//#region 下方：预设强调色色板
 				/** 根据当前强调色高亮对应色板，为自定义色时高亮调色盘 */
 				const 同步选中态 = () => {
-					const 当前 = 读取强调色();
+					const 当前 = 读取强调色().toLowerCase();
 					let 命中预设 = false;
 					主题容器.querySelectorAll("button").forEach(元素 => {
+						if (!元素.dataset.hex) return; // 跳过调色盘按钮，它由下方单独设置
 						const 命中 = 元素.dataset.hex === 当前;
-						元素.ariaChecked = "" + 命中;
+						元素.setAttribute("aria-checked", "" + 命中);
 						if (命中) 命中预设 = true;
 					});
-					调色盘按钮.ariaChecked = "" + !命中预设;
+					调色盘按钮.setAttribute("aria-checked", "" + !命中预设);
 				};
-				/** @type {HTMLButtonElement[]} */
-				let 待添加元素 = [];
-				Object.entries(主题表).forEach(([名字, hex]) => {
-					/** @type {HTMLButtonElement} */
-					let btn = ce("button");
-					btn.dataset.hex = hex;
-					btn.style.backgroundColor = hex;
-					btn.title = "强调色: " + 名字;
-					btn.role = "radio";
-					btn.ariaChecked = "false";
-					btn.className = "切换主题-所有主题-切换强调色 侧边按钮容器-更多选项-按钮";
-					btn.onclick = () => {
-						应用强调色(hex);
-						同步选中态();
-						提示("已切换强调色: " + 名字);
-						延迟埋点("强调色", "accent-color-change", { color: hex, preset: 名字 });
-					};
-					待添加元素.push(btn);
-				});
 				主题容器.append(...待添加元素);
 				同步选中态();
+				// 跨标签页切换强调色后同步选中态（global.js 已先行更新主题设置缓存）
+				addEventListener("storage", 事件 => {
+					if (事件.key === "强调色") 同步选中态();
+				});
 				//#endregion
 
 				// 渲染图标();
 				// 此前指定元素渲染报“没有父节点”，根因是多个“渲染图标”调用并发时，
 				// 异步分批处理会处理到已被替换而脱离文档的元素，现已在“渲染图标”内跳过
 				渲染图标({
-					要渲染图标的元素: 调色盘按钮.getElementsByTagName("svg"),
+					要渲染图标的元素: [
+						...新设计开关按钮.getElementsByTagName("svg"),
+						...调色盘按钮.getElementsByTagName("svg"),
+					],
 				});
 			};
 			// 首次鼠标移动或首次按键时渲染一次主题控件：
