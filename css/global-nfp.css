@@ -597,17 +597,16 @@ section#我 > .头像:hover {
 .标签 > div {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
+	gap: 12px;
 	justify-content: center;
 }
 .标签 > div > a {
 	color: var(--text-color);
-	background-color: var(--accent-color-transparent);
+	background-color: var(--overlay-soft);
 	border: var(--border);
-	border-color: var(--accent-color-transparent);
 	border-radius: 50cqh;
+	box-shadow: var(--box-shadow);
 	line-height: 2.5;
-	margin-left: 0px;
 	padding: 0 12px;
 	min-width: 4em;
 	text-align: center;
@@ -1264,7 +1263,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 .搜索 > form {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	gap: 12px;
 	margin-top: 8px;
 }
 
@@ -1288,12 +1287,11 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 
 .分页 > .分页按钮,
 .搜索 > form > button {
-	background-color: var(--surface-2);
 	background-color: var(--overlay-soft);
 	border: var(--border);
-	border-color: var(--overlay);
 	border-radius: 50%;
 	box-sizing: border-box;
+	box-shadow: var(--box-shadow);
 	color: var(--text-color);
 	cursor: pointer;
 	display: flex;
@@ -1340,9 +1338,9 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 .搜索 > form > input {
 	background-color: var(--overlay-soft);
 	border: var(--border);
-	border-color: var(--overlay);
 	border-radius: 50cqh;
 	box-sizing: border-box;
+	box-shadow: var(--box-shadow);
 	color: var(--text-color);
 	font: inherit;
 	height: 36px;
