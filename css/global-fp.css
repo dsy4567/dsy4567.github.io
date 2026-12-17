@@ -267,7 +267,7 @@ x-spoiler:focus-visible {
 }
 
 svg[data-icon] {
-	background-color: var(--bg-color);
+	background-color: var(--accent-color);
 	border-radius: 50%;
 }
 
