@@ -3,14 +3,14 @@
     <title>博客 | dsy4567 的小站</title>
     <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog.html" />
     <link rel="self" type="application/atom+xml" href="https://dsy4567.github.io/rss.xml" />
-    <updated>2026-12-17T17:48:54.655Z</updated>
+    <updated>2026-12-17T17:57:10.180Z</updated>
     <generator uri="https://github.com/dsy4567/dsy4567.github.io">dsy4567/dsy4567.github.io</generator>
     <entry>
         <title>GitHub Issue 博客测试</title>
         <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog/gh-issue2blog-test/" />
         <id>gh-issue2blog-test</id>
         <published>2026-12-17T17:00:56Z</published>
-        <updated>2026-12-17T17:48:54.655Z</updated>
+        <updated>2026-12-17T17:57:10.180Z</updated>
         <summary>在这里写简介（可选，会用作博客列表与 RSS 摘要）...</summary>
         <author>
             <name>dsy4567</name>
@@ -25,6 +25,10 @@
 
 <p>在这里写正文 Markdown</p>
 <p>更新</p>
+<p>图片上传测试
+<img src="https://github.com/user-attachments/assets/ee4c26dc-d2fe-4adc-9e0e-10b82d7d2e8f" alt="1797130303158.jpg" loading="lazy"></p>
+<p>自定义标签
+<x-163music data-id="114514"></x-163music></p>
 
             ]]>
         </content>
