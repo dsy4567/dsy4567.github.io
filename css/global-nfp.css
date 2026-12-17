@@ -907,6 +907,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 
 #网易云音乐 #歌词 {
 	--font-size: 14px;
+	background-color: var(--bg-color);
 	color: var(--text-color);
 	font-size: var(--font-size);
 	display: flex;
@@ -920,7 +921,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	width: max-content;
 	min-width: 64px;
 	max-width: min(calc(100vw - 306px), 33vw);
-	height: calc(var(--line-height) * var(--font-size));
+	/* height: calc(var(--line-height) * var(--font-size)); */
 	/* transition:
 		var(--transition) color,
 		var(--transition) background-color; */
