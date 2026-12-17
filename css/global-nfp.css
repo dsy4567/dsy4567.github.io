@@ -1584,8 +1584,8 @@ x-163music:not(.已加载)::before {
 		--text-color: #fff !important;
 		--text-color-contrast: #fff !important;
 		--overlay: #fff !important;
-		--overlay-strong: #fff !important;
-		--overlay-soft: #fff !important;
+		--overlay-strong: #000 !important;
+		--overlay-soft: #000 !important;
 		--link-color: #ffff00 !important;
 		--accent-color: #ffff00 !important;
 		--accent-color-transparent: #0000ff !important;
@@ -1594,6 +1594,7 @@ x-163music:not(.已加载)::before {
 	*,
 	*::before,
 	*::after {
+		box-shadow: none !important;
 		forced-color-adjust: none;
 	}
 	.淡化 {
@@ -1637,7 +1638,10 @@ x-163music:not(.已加载)::before {
 		background-color: var(--bg-color);
 	}
 	main > .右 :where(h1, h2, h3, h4, h5, h6)::before {
-		opacity: 0.5;
+		opacity: 0.4;
+	}
+	main > .右 :is(h1, h2, h3, h4, h5, h6):not(.含图标):target::before {
+		background-color: var(--disabled-color);
 	}
 	:is(h1, h2, h3, h4, h5, h6).含图标::before {
 		background: var(--accent-color);
@@ -1683,7 +1687,8 @@ x-163music:not(.已加载)::before {
 			--text-color: #000 !important;
 			--text-color-contrast: #000 !important;
 			--overlay: #000 !important;
-			--overlay-strong: #000 !important;
+			--overlay-soft: #fff !important;
+			--overlay-strong: #fff !important;
 			--selection-bg: #000 !important;
 			--link-color: #0000ff !important;
 			--accent-color: #0000ff !important;
@@ -1704,10 +1709,10 @@ x-163music:not(.已加载)::before {
 		--text-color: var(--text-color-contrast) !important;
 	}
 	:root {
-		--border-color: var(--border-color-strong) !important;
+		--border-color: var(--accent-color) !important;
 	}
 	div#侧边按钮容器 {
-		--border: 1px solid var(--border-color-strong) !important;
+		--border: 1px solid var(--accent-color) !important;
 		--border-soft: var(--border) !important;
 	}
 	blockquote {
