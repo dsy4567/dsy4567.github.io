@@ -158,15 +158,25 @@ function 解析GitHub链接(url) {
 	}
 }
 /**
- *
- * @param {文章信息} 当前文章信息
+ * @typedef {object} 草稿渲染选项
+ * @property {string} 源文本 - 私仓草稿 Markdown 源文本（已含警告提示）
+ * @property {Element | null} [占位] - 正文插入前用于替换的占位元素
+ * @property {{ 地址: string, 文本: string }} [编辑历史] - 自定义底部编辑历史链接
+ * @property {(正文元素: Element) => Promise<void> | void} [处理正文元素] - 正文 HTML 构建后、插入文档前的处理钩子
+ * @property {boolean} [更新页面标题] - 是否根据正文 h1 更新 document.title
  */
-async function 渲染文章(当前文章信息) {
+
+/**
+ * @param {文章信息} 当前文章信息
+ * @param {草稿渲染选项} [草稿选项] - 传入时按私仓草稿预览渲染：不跳转文章路径、不覆盖 SEO、使用指定源文本
+ */
+async function 渲染文章(当前文章信息, 草稿选项) {
 	// /blog/<id>/
 	try {
-		const 动态加载自增计数器拷贝 = 动态加载自增计数器;
+		const 动态加载自增计数器拷贝 = 动态加载自增计数器,
+			是草稿预览 = !!草稿选项;
 		// 直接访问文章页时，构建产物已声明好封面层；此处只为 SPA 换页补注册，优先级见 global.js 的 顶部大图优先级
-		if (入口函数首次调用)
+		if (!是草稿预览 && 入口函数首次调用)
 			更新顶部大图({
 				url: 当前文章信息.cover || 获取默认封面(当前文章信息.id),
 				优先级: 当前文章信息.cover ? 顶部大图优先级.文章封面 : 顶部大图优先级.文章随机封面,
@@ -178,25 +188,30 @@ async function 渲染文章(当前文章信息) {
 		);
 		const _通用计数器 = 通用计数器++;
 		// console.time(`渲染文章 id:${_通用计数器}`);
-		if (!location.pathname.endsWith("/")) location.href = `/blog/${当前文章信息.id}/`;
+		if (!是草稿预览 && !location.pathname.endsWith("/"))
+			location.href = `/blog/${当前文章信息.id}/`;
 		const 右 = qs("main > .右", true);
 		if (!右) return;
 
 		//#region 渲染文章正文
-		// 强制预览仅在本地开发域名下生效，避免线上直接读取未构建的源文件；
-		// 有远程地址的外链文章不受开关影响，始终按 url 加载
-		const 免构建预览 =
-			免构建预览文章 && 本地开发域名.includes(location.hostname) && !当前文章信息.url;
 		let 文章源文本 = /** @type {string | null} */ (null);
-		if (免构建预览) {
-			const res = await fetch(`/blog/${encodeURIComponent(当前文章信息.id)}/index.md`).catch(
-				() => null
-			);
-			if (res?.ok) 文章源文本 = 预览警告 + (await res.text());
+		if (草稿选项) 文章源文本 = 草稿选项.源文本;
+		else {
+			// 强制预览仅在本地开发域名下生效，避免线上直接读取未构建的源文件；
+			// 有远程地址的外链文章不受开关影响，始终按 url 加载
+			const 免构建预览 =
+				免构建预览文章 && 本地开发域名.includes(location.hostname) && !当前文章信息.url;
+			if (免构建预览) {
+				const res = await fetch(`/blog/${encodeURIComponent(当前文章信息.id)}/index.md`).catch(
+					() => null
+				);
+				if (res?.ok) 文章源文本 = 预览警告 + (await res.text());
+			}
+			if (文章源文本 === null && 当前文章信息.url)
+				文章源文本 = await (await fetch(当前文章信息.url)).text();
 		}
-		if (文章源文本 === null && 当前文章信息.url)
-			文章源文本 = await (await fetch(当前文章信息.url)).text();
 
+		let 正文根元素 = qs("main > .右 > article");
 		if (文章源文本 !== null) {
 			let t = 文章源文本;
 			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
@@ -233,40 +248,51 @@ async function 渲染文章(当前文章信息) {
 					.split("x")
 					.map(s => +s);
 			}
+			// 草稿预览在插入文档前处理正文（如换取私有图片临时地址），避免先显示裂图
+			await 草稿选项?.处理正文元素?.(arti);
 			// 在游离节点里先把公式渲染好再插入文档，用户看不到未渲染的 TeX，也不会产生布局偏移。
 			// 构建期已渲染的公式带 data-已渲染，这里不会重复处理
 			await 渲染数学(arti);
 			// 优先整体替换构建产物正文；尚未构建的文章（如新文章）只有加载提示，退回替换提示
-			(qs("main > .右 > article") || gd("正在加载文章提示"))?.replaceWith(arti);
+			(qs("main > .右 > article") || gd("正在加载文章提示") || 草稿选项?.占位)?.replaceWith(
+				arti
+			);
+			正文根元素 = arti;
 
-			// 更新 SEO 元数据
-			qs("meta[name='description']")?.setAttribute(
-				"content",
-				获取纯文本(arti.querySelector("p")) || "此文章无法提供描述"
-			);
-			qs('meta[property="og:description"]')?.setAttribute(
-				"content",
-				获取纯文本(arti.querySelector("p")) || "此文章无法提供描述"
-			);
-			qs('meta[property="og:title"]')?.setAttribute(
-				"content",
-				(获取纯文本(arti.querySelector("h1")) || "无标题") + " | " + document.title
-			);
-			qs('meta[property="og:url"]')?.setAttribute(
-				"content",
-				`https://${og域名}/blog/${当前文章信息.id}/`
-			);
-			qs('meta[property="og:image"]')?.setAttribute(
-				"content",
-				new URL(当前文章信息.cover || 获取默认封面(当前文章信息.id), location.href).href
-			);
+			if (!草稿选项) {
+				// 更新 SEO 元数据
+				qs("meta[name='description']")?.setAttribute(
+					"content",
+					获取纯文本(arti.querySelector("p")) || "此文章无法提供描述"
+				);
+				qs('meta[property="og:description"]')?.setAttribute(
+					"content",
+					获取纯文本(arti.querySelector("p")) || "此文章无法提供描述"
+				);
+				qs('meta[property="og:title"]')?.setAttribute(
+					"content",
+					(获取纯文本(arti.querySelector("h1")) || "无标题") + " | " + document.title
+				);
+				qs('meta[property="og:url"]')?.setAttribute(
+					"content",
+					`https://${og域名}/blog/${当前文章信息.id}/`
+				);
+				qs('meta[property="og:image"]')?.setAttribute(
+					"content",
+					new URL(当前文章信息.cover || 获取默认封面(当前文章信息.id), location.href).href
+				);
+			}
 		}
-		const 文章元素 = qs("main > .右 > article", true);
-		if (文章元素) 文章元素.classList.add("博客正文");
+		if (正文根元素) 正文根元素.classList.add("博客正文");
 		// 供 main.js 的「复制代码」埋点读取文章 id；挂在正文容器上，外链文章/免构建预览替换 article 后仍可读取
 		右.dataset.articleId = 当前文章信息.id;
 		// 供文章级样式定位：交互样式表加载后不随换页移除，靠 html 上的文章 id 天然避免残留到其他页面
 		document.documentElement.dataset.文章id = 当前文章信息.id;
+		if (草稿选项?.更新页面标题) {
+			const 文章标题 =
+				获取纯文本(正文根元素?.querySelector("h1")) || 当前文章信息.title || "无标题";
+			document.title = `${文章标题} | 博客 | ${默认标题}`;
+		}
 		// 正文已挂载：执行文章声明的交互脚本（脚本与样式的下载在 _main 中已提前发起）
 		await 执行交互脚本(当前文章信息, 右, 动态加载自增计数器拷贝);
 		// 脚本加载可能较慢：期间若已换页，后续步骤不得再往新页面上写
@@ -274,16 +300,18 @@ async function 渲染文章(当前文章信息) {
 		//#endregion
 
 		//#region 文章编辑历史
-		// 文章源文件位于 blog/<id>/index.md，链接到 GitHub 上该文件的提交历史
+		// 正式文章链接到公开仓库的提交历史；私仓草稿预览通过 草稿选项.编辑历史 指向草稿 Issue
 		const 编辑历史元素 = ce("span"),
 			编辑历史链接 = ce("a");
-		编辑历史链接.href = `https://github.com/${github仓库}/commits/main/blog/${encodeURIComponent(
-			当前文章信息.id
-		)}/index.md`;
-		编辑历史链接.textContent = "查看文章编辑历史";
+		编辑历史链接.href =
+			草稿选项?.编辑历史?.地址 ||
+			`https://github.com/${github仓库}/commits/main/blog/${encodeURIComponent(
+				当前文章信息.id
+			)}/index.md`;
+		编辑历史链接.textContent = 草稿选项?.编辑历史?.文本 || "查看文章编辑历史";
 		编辑历史元素.className = "元数据";
 		编辑历史元素.append(编辑历史链接);
-		qs("main > .右 > article")?.append(编辑历史元素);
+		正文根元素?.append(编辑历史元素);
 		//#endregion
 
 		//#region 目录
@@ -383,6 +411,8 @@ async function 渲染文章(当前文章信息) {
 		if (当前文章信息.issue) 渲染评论区(当前文章信息, 动态加载自增计数器拷贝);
 		//#endregion
 	} catch (e) {
+		// 草稿预览由预览模块自行展示错误并允许重试
+		if (草稿选项) throw e;
 		console.error(e);
 		阻止搜索引擎收录();
 		显示或隐藏进度条(false);
@@ -1478,6 +1508,70 @@ function 重定向到博文(resolve) {
 	//#endregion
 }
 
+/**
+ * 渲染私仓草稿预览：/blog.html?issue=n 时由 _main 调用，延迟加载预览模块
+ * @param {string} 原始编号 - 地址栏 issue 参数原始值
+ */
+async function 渲染草稿预览(原始编号) {
+	const 右 = qs("main > .右", true);
+	if (!右) return;
+	const 动态加载自增计数器拷贝 = 动态加载自增计数器;
+	if (!/^[1-9]\d*$/.test(原始编号) || !Number.isSafeInteger(Number(原始编号))) {
+		const 错误区 = ce("section"),
+			标题 = ce("h2"),
+			说明 = ce("p"),
+			返回链接 = ce("a");
+		标题.textContent = "私仓草稿预览";
+		说明.append(
+			`issue 参数无效（${原始编号.slice(0, 50) || "空"}），应为正整数，例如 /blog.html?issue=1。`
+		);
+		返回链接.href = "/blog.html";
+		返回链接.textContent = "返回博客列表";
+		说明.append(" ", 返回链接);
+		错误区.append(标题, 说明);
+		右.replaceChildren(错误区);
+		显示或隐藏进度条(false);
+		return;
+	}
+	try {
+		const 模块 = await import("./issue-preview.js");
+		if (动态加载自增计数器拷贝 !== 动态加载自增计数器 || !右.isConnected) return;
+		await 模块.预览草稿({
+			编号: Number(原始编号),
+			容器: 右,
+			动态加载自增计数器拷贝,
+			渲染正文: async (文章信息, 源文本, 拷贝, 选项) => {
+				if (拷贝 !== 动态加载自增计数器) return false;
+				await 渲染文章(文章信息, {
+					源文本,
+					占位: 选项.正文占位,
+					编辑历史: 选项.编辑历史,
+					处理正文元素: 选项.处理正文元素,
+					更新页面标题: 选项.更新页面标题,
+				});
+				return true;
+			},
+		});
+	} catch (e) {
+		if (动态加载自增计数器拷贝 !== 动态加载自增计数器 || !右.isConnected) return;
+		console.error(e);
+		显示或隐藏进度条(false);
+		const 错误区 = ce("section"),
+			标题 = ce("h2"),
+			说明 = ce("p"),
+			返回链接 = ce("a");
+		标题.textContent = "草稿预览加载失败";
+		说明.append(
+			`预览模块加载或执行失败：${e instanceof Error ? e.message : String(e)}。`
+		);
+		返回链接.href = "/blog.html";
+		返回链接.textContent = "返回博客列表";
+		说明.append(" ", 返回链接);
+		错误区.append(标题, 说明);
+		右.replaceChildren(错误区);
+	}
+}
+
 let 入口函数首次调用 = false;
 /** @returns {Promise<void>} */
 export async function main(/** @type {String} */ 路径) {
@@ -1506,6 +1600,12 @@ async function _main() {
 				JSON.parse(当前文章信息script?.text)
 			: null;
 	gd("当前文章信息")?.remove();
+	// 私仓草稿预览：仅博客列表页（非文章页）且无旧版 ?id= 时生效，预览页禁止搜索引擎收录
+	const 草稿预览参数 =
+		!当前文章信息 && !旧版id && 获取清理后一级路径() === "/blog"
+			? U.searchParams.get("issue")
+			: null;
+	if (草稿预览参数 !== null) 阻止搜索引擎收录();
 	if (当前文章信息) 预加载交互资源(当前文章信息);
 
 	await 添加脚本("/js/lib/marked.min.js");
@@ -1518,7 +1618,8 @@ async function _main() {
 	}
 
 	if (当前文章信息) 渲染文章(当前文章信息);
-	else if (获取清理后一级路径() === "/blog" && !旧版id) 渲染文章列表(U);
+	else if (获取清理后一级路径() === "/blog" && !旧版id)
+		草稿预览参数 !== null ? 渲染草稿预览(草稿预览参数) : 渲染文章列表(U);
 }
 _main();
 

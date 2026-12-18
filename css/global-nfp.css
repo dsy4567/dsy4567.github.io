@@ -1264,6 +1264,59 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	margin-top: 8px;
 }
 
+/* 私仓草稿预览：令牌引导表单、错误提示与元数据/图片提示 */
+.草稿预览引导 > form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-top: 12px;
+}
+.草稿预览引导 > form > input[type="password"] {
+	background-color: var(--overlay-soft);
+	border: var(--border);
+	border-radius: 50cqh;
+	box-sizing: border-box;
+	box-shadow: var(--box-shadow);
+	color: var(--text-color);
+	flex: 1;
+	font: inherit;
+	height: 36px;
+	min-width: 12em;
+	padding: 0 16px;
+}
+.草稿预览引导 button {
+	background-color: var(--overlay-soft);
+	border: var(--border);
+	border-radius: 50cqh;
+	box-sizing: border-box;
+	box-shadow: var(--box-shadow);
+	color: var(--text-color);
+	cursor: pointer;
+	font: inherit;
+	height: 36px;
+	padding: 0 16px;
+	transition: var(--transition) background-color;
+}
+.草稿预览引导 button:hover,
+.草稿预览引导 button:focus-visible {
+	background-color: var(--active-color);
+}
+.草稿预览引导 button:disabled {
+	cursor: progress;
+	opacity: 0.7;
+}
+.草稿预览错误 {
+	color: var(--accent-color);
+}
+.草稿预览错误:empty {
+	display: none;
+}
+.草稿预览提示 {
+	border-left: 4px solid var(--accent-color);
+	padding-left: 16px;
+}
+
 /* 列表底部分页条：容器透明无边框，按钮与输入区共用胶囊/圆形样式 */
 .分页 {
 	display: flex;
