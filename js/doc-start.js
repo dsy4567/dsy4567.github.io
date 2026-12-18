@@ -9,9 +9,7 @@
 // @ts-check
 "use strict";
 
-//#region 前期准备
-//#region 主题（两级模型：背景模式 + 强调色，另含设计风格设置）
-
+//#region 常量
 /** 默认强调色（天依蓝） */
 const 默认强调色 = "#66ccff";
 /**
@@ -22,7 +20,21 @@ const 强调色透明度 = 0.18;
 /** 实验前的背景色：作为所有半透明色的叠加基准，也是背景色的实际底色 */
 const 底色hex_深 = "#18171c",
 	底色hex_浅 = "#f7f7f7";
+//#endregion
 
+//#region 颜色格式转换
+/**
+ * 将十六进制颜色拆为 RGB 分量
+ * @param {string} hex - 形如 "#66ccff" 的颜色
+ * @returns {[number, number, number]} [红, 绿, 蓝]，范围 0-255
+ */
+function hex转rgb(hex) {
+	return [
+		parseInt(hex.slice(1, 3), 16),
+		parseInt(hex.slice(3, 5), 16),
+		parseInt(hex.slice(5, 7), 16),
+	];
+}
 /**
  * 将 RGB 颜色转换为 HSL 颜色
  * @param {number} 红 - 红色分量，范围 0-255
@@ -55,18 +67,6 @@ function rgb转hsl(红, 绿, 蓝) {
 	return [色相, 饱和度, 亮度];
 }
 /**
- * 将十六进制颜色拆为 RGB 分量
- * @param {string} hex - 形如 "#66ccff" 的颜色
- * @returns {[number, number, number]} [红, 绿, 蓝]，范围 0-255
- */
-function hex转rgb(hex) {
-	return [
-		parseInt(hex.slice(1, 3), 16),
-		parseInt(hex.slice(3, 5), 16),
-		parseInt(hex.slice(5, 7), 16),
-	];
-}
-/**
  * 将 HSL 颜色转换为十六进制颜色
  * @param {number} 色相 - 0-1
  * @param {number} 饱和度 - 0-1
@@ -83,6 +83,9 @@ function hsl转hex(色相, 饱和度, 亮度) {
 	};
 	return "#" + 分量(0) + 分量(8) + 分量(4);
 }
+//#endregion
+
+//#region 对比度计算
 /**
  * 将 hex 颜色转换为 WCAG 相对亮度（0~1）
  * @param {string} hex - 形如 "#66ccff"
@@ -148,6 +151,9 @@ function 调整亮度以满足对比度(前景hex, 背景hex, 目标对比度 = 
 	const 最终亮度 = 需要变暗 ? 低 : 高;
 	return hsl转hex(h, s, 最终亮度);
 }
+//#endregion
+
+//#region 颜色叠加与透明度
 /**
  * 把带透明通道的前景色叠加到不透明背景色上，得到不透明的等价色。
  * 用于 `--bg-color` 这类背后只有画布、必须给出确定颜色的场景：
@@ -185,6 +191,9 @@ function 附加透明度(hex, 透明度) {
 			.padStart(2, "0")
 	);
 }
+//#endregion
+
+//#region 主题设置读取与缓存
 /**
  * 主题设置缓存：把「背景模式、强调色、设计」键合并成一次读取后缓存，
  * 避免刷新主题、控件渲染等路径反复访问同步阻塞的 localStorage。
@@ -240,13 +249,9 @@ function 读取强调色() {
 function 读取设计() {
 	return 读取主题设置().设计;
 }
-/**
- * 把设计风格同步为根元素的类名，供样式表启用旧设计覆盖层
- * @param {"新" | "旧"} [设计] - 默认读取当前设置
- */
-function 应用设计类(设计 = 读取设计()) {
-	document.documentElement.classList.toggle("旧设计", 设计 === "旧");
-}
+//#endregion
+
+//#region 主题应用
 /**
  * 系统是否启用了强制配色（如 Windows 高对比度）。此时颜色由系统接管，
  * 主题固定等同「自动」，只跟随系统深浅色，且界面隐藏主题切换入口
@@ -326,13 +331,21 @@ function 刷新主题() {
 	写入强调色变量(读取强调色(), 深);
 	console.timeEnd("刷新主题");
 }
+/**
+ * 把设计风格同步为根元素的类名，供样式表启用旧设计覆盖层
+ * @param {"新" | "旧"} [设计] - 默认读取当前设置
+ */
+function 应用设计类(设计 = 读取设计()) {
+	document.documentElement.classList.toggle("旧设计", 设计 === "旧");
+}
+//#endregion
 
+//#region 初始化
 // 尽早应用主题与设计风格，避免加载闪烁
 刷新主题();
 应用设计类();
 // 强制配色开启/关闭时立即重算主题（开启即等同切到「自动」）
 matchMedia("(forced-colors: active)").addEventListener("change", 刷新主题);
-//#endregion
 
 let DOMContentLoaded = false,
 	loaded = false;
