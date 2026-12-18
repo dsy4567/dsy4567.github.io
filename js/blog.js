@@ -9,6 +9,55 @@
 // @ts-check
 "use strict";
 
+添加脚本("/js/lib/highlight.min.js");
+添加样式("/css/hl.min.css");
+添加样式(
+	"https://dsy4567.icu/google-fonts?family=Source+Code+Pro:wght@400&display=swap",
+	"anonymous"
+);
+
+//#region 常量和全局变量
+const og域名 = "dsy4567.github.io",
+	github仓库 = "dsy4567/dsy4567.github.io",
+	/** 本站域名，列表页左栏的搜索卡片用它拼出 site: 限定 */
+	站点域名 = "dsy4567.icu";
+
+/**
+ * 强制预览文章：为 true 时，在本地开发域名下拉取本地文章的博客 Markdown 源文件
+ * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章。
+ * 有远程地址的外链文章不受此开关影响，始终按 url 加载
+ */
+const 免构建预览文章 = false;
+/** 强制预览时追加到 Markdown 最前面的警告提示，提醒尽快运行构建命令 */
+const 预览警告 = "> ⚠️正在预览编辑中的文章，请记得运行构建命令\n\n";
+
+/** 博客列表每页展示的文章数 */
+const 每页文章数 = 5;
+/** 文章页底部推荐的文章条数 */
+const 推荐文章数 = 6;
+
+/** 评论区的提前触发距离：评论区距视口这么近才请求并渲染评论 */
+const 评论提前触发距离 = "600px";
+/** 评论区每页展示的评论条数 */
+const 每页评论数 = 10;
+
+/** 注意同步修改 [/tools/build.js](../tools/build.js) */
+const 博客默认封面 = [
+	"https://qwq.dsy4567.icu/files-2/63936697_p0.webp",
+	"/img/bg.webp",
+	"https://qwq.dsy4567.icu/files-2/95681846.webp",
+	"https://qwq.dsy4567.icu/files-2/90904448_p0.webp",
+];
+
+/** GitHub 域名白名单：匹配 github.com 及其子域，配合协议校验放行 GitHub 链接 */
+const GitHub域名正则 = /(^|\.)(github\.com|githubusercontent\.com)$/;
+/** 图片 alt 中的尺寸前缀，如 s:640x480 */
+const 图片尺寸正则 = /^s:[0-9]+(\.[0-9]+)?x[0-9]+(\.[0-9]+)?/gi;
+/** GitHub API Link 响应头中 rel="last" 的末页页码条目 */
+const 末页页码正则 = /<[^>]*[?&]page=(\d+)[^>]*>\s*;\s*rel="last"/;
+/** 正整数（无前导零），用于校验草稿 issue 编号 */
+const 正整数正则 = /^[1-9]\d*$/;
+
 let /** @type {文章信息[]} */ 所有文章信息 = [],
 	路径 = 获取清理后当前路径(),
 	/**
@@ -25,31 +74,38 @@ const /** @type {Map<string, Promise<any>>} */ 交互脚本模块 = new Map();
 /** 当前页面已执行的文章交互脚本留下的清理函数，换页或重渲染前逆序调用 */
 const /** @type {(() => void)[]} */ 交互清理函数列表 = [];
 
-const og域名 = "dsy4567.github.io",
-	github仓库 = "dsy4567/dsy4567.github.io",
-	/** 本站域名，列表页左栏的搜索卡片用它拼出 site: 限定 */
-	站点域名 = "dsy4567.icu";
+let 入口函数首次调用 = false;
+
+/** 当前文章页的评论区观察器；换页重建评论区时需重新创建 */
+let /** @type {IntersectionObserver | null} */ 评论区观察器 = null;
+//#endregion
+
+//#region 类型定义
+/**
+ * @typedef {object} 渲染文章选项
+ * @property {{ 地址: string, 文本: string }} [编辑历史] - 自定义底部编辑历史链接
+ * @property {boolean} [更新页面标题] - 是否根据正文 h1 更新 document.title
+ */
 
 /**
- * 强制预览文章：为 true 时，在本地开发域名下拉取本地文章的博客 Markdown 源文件
- * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章。
- * 有远程地址的外链文章不受此开关影响，始终按 url 加载
+ * 评论区上下文：每篇文章一份，换页重建评论区时整体丢弃
+ * @typedef {object} 评论区上下文
+ * @property {number} issue - 已校验的 issue 编号
+ * @property {string} 接口 - issues/<编号>/comments 接口地址
+ * @property {number} 动态加载自增计数器拷贝 - 发起评论加载时的代次，用于判断页面是否已切换
+ * @property {number} 当前页 - 展示页码，1 表示最新一页
+ * @property {number} 总页数 - 展示页数，评论区为空时也按 1 页处理
+ * @property {number} 总条数 - 0 表示尚未确定
+ * @property {Map<number, any[]>} 接口页缓存 - 接口页码 → 该页原始评论（升序）
+ * @property {number} 请求代次 - 递增后丢弃乱序返回的旧页请求
+ * @property {any} 净化模块 - 动态加载的 purify-comments.js
+ * @property {HTMLElement} 列表元素 - 评论列表容器，切页时整体替换其内容
+ * @property {HTMLElement} 概况元素 - 「共 N 条评论」与全部评论链接
+ * @property {{ 元素: HTMLElement, 更新: (当前页: number, 总页数: number) => void } | null} 分页条
  */
-const 免构建预览文章 = false;
-/** 强制预览时追加到 Markdown 最前面的警告提示，提醒尽快运行构建命令 */
-const 预览警告 = "> ⚠️正在预览编辑中的文章，请记得运行构建命令\n\n";
-/** 博客列表每页展示的文章数 */
-const 每页文章数 = 5;
-/** 文章页底部推荐的文章条数 */
-const 推荐文章数 = 6;
+//#endregion
 
-/** 注意同步修改 [/tools/build.js](../tools/build.js) */
-const 博客默认封面 = [
-	"https://qwq.dsy4567.icu/files-2/63936697_p0.webp",
-	"/img/bg.webp",
-	"https://qwq.dsy4567.icu/files-2/95681846.webp",
-	"https://qwq.dsy4567.icu/files-2/90904448_p0.webp",
-];
+//#region 通用工具
 /**
  * 以文章 id 为种子挑选默认封面：同一篇文章始终得到同一张图，不同文章尽量落在不同的图上
  * @param {string} 文章id - 文章 id
@@ -60,14 +116,6 @@ function 获取默认封面(文章id) {
 	for (let i = 0; i < 文章id.length; i++) 哈希 = (哈希 * 31 + 文章id.charCodeAt(i)) >>> 0;
 	return 博客默认封面[哈希 % 博客默认封面.length];
 }
-
-添加脚本("/js/lib/highlight.min.js");
-添加样式("/css/hl.min.css");
-添加样式(
-	"https://dsy4567.icu/google-fonts?family=Source+Code+Pro:wght@400&display=swap",
-	"anonymous"
-);
-
 /**
  * 高亮目标元素中的代码
  * @param {Element} 目标 目标元素
@@ -149,898 +197,14 @@ function 获取纯文本(元素) {
 function 解析GitHub链接(url) {
 	try {
 		const u = new URL(url);
-		return u.protocol === "https:" &&
-			/(^|\.)(github\.com|githubusercontent\.com)$/.test(u.hostname)
-			? u.href
-			: "";
+		return u.protocol === "https:" && GitHub域名正则.test(u.hostname) ? u.href : "";
 	} catch (e) {
 		return "";
 	}
 }
-/**
- * @typedef {object} 草稿渲染选项
- * @property {string} 源文本 - 私仓草稿 Markdown 源文本（已含警告提示）
- * @property {Element | null} [占位] - 正文插入前用于替换的占位元素
- * @property {{ 地址: string, 文本: string }} [编辑历史] - 自定义底部编辑历史链接
- * @property {(正文元素: Element) => Promise<void> | void} [处理正文元素] - 正文 HTML 构建后、插入文档前的处理钩子
- * @property {boolean} [更新页面标题] - 是否根据正文 h1 更新 document.title
- */
-
-/**
- * @param {文章信息} 当前文章信息
- * @param {草稿渲染选项} [草稿选项] - 传入时按私仓草稿预览渲染：不跳转文章路径、不覆盖 SEO、使用指定源文本
- */
-async function 渲染文章(当前文章信息, 草稿选项) {
-	// /blog/<id>/
-	try {
-		const 动态加载自增计数器拷贝 = 动态加载自增计数器,
-			是草稿预览 = !!草稿选项;
-		// 直接访问文章页时，构建产物已声明好封面层；此处只为 SPA 换页补注册，优先级见 global.js 的 顶部大图优先级
-		if (!是草稿预览 && 入口函数首次调用)
-			更新顶部大图({
-				url: 当前文章信息.cover || 获取默认封面(当前文章信息.id),
-				优先级: 当前文章信息.cover ? 顶部大图优先级.文章封面 : 顶部大图优先级.文章随机封面,
-			});
-		await new Promise(
-			/** @type {() => void} */ resolve => {
-				延迟执行("DOMContentLoaded", resolve, 0);
-			}
-		);
-		const _通用计数器 = 通用计数器++;
-		// console.time(`渲染文章 id:${_通用计数器}`);
-		if (!是草稿预览 && !location.pathname.endsWith("/"))
-			location.href = `/blog/${当前文章信息.id}/`;
-		const 右 = qs("main > .右", true);
-		if (!右) return;
-
-		//#region 渲染文章正文
-		let 文章源文本 = /** @type {string | null} */ (null);
-		if (草稿选项) 文章源文本 = 草稿选项.源文本;
-		else {
-			// 强制预览仅在本地开发域名下生效，避免线上直接读取未构建的源文件；
-			// 有远程地址的外链文章不受开关影响，始终按 url 加载
-			const 免构建预览 =
-				免构建预览文章 && 本地开发域名.includes(location.hostname) && !当前文章信息.url;
-			if (免构建预览) {
-				const res = await fetch(`/blog/${encodeURIComponent(当前文章信息.id)}/index.md`).catch(
-					() => null
-				);
-				if (res?.ok) 文章源文本 = 预览警告 + (await res.text());
-			}
-			if (文章源文本 === null && 当前文章信息.url)
-				文章源文本 = await (await fetch(当前文章信息.url)).text();
-		}
-
-		let 正文根元素 = qs("main > .右 > article");
-		if (文章源文本 !== null) {
-			let t = 文章源文本;
-			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-
-			// 解析 Markdown、追加许可与元信息
-			let arti = ce("section"),
-				html = t && marked.parse(t),
-				span = ce("span");
-			arti.innerHTML =
-				html +
-				(html.includes('<nocopyright value="true"></nocopyright>')
-					? ""
-					: '<hr />如无特别说明，本作品采用<a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/">CC BY-NC-SA 4.0</a>进行许可。<br />');
-
-			const 标签html = (() => {
-				let html = "";
-				for (const 标签 of 当前文章信息.tags || [])
-					html += `<a href="/blog.html?tag=${标签}">${标签}</a> `;
-				return html.trim();
-			})();
-			const 发表时间 = new Date(当前文章信息.date),
-				更新时间 = new Date(当前文章信息.updated);
-			span.innerHTML = `发表于: <time datetime="${发表时间.toISOString()}">${发表时间.toLocaleString()}</time>, 更新于: <time datetime="${更新时间.toISOString()}">${更新时间.toLocaleString()}</time>${标签html ? `</br>标签: ${标签html}` : ""}`;
-			span.classList.add("元数据");
-			arti.append(span);
-			// 设置大小和懒加载
-			for (const img of arti.getElementsByTagName("img")) {
-				const m = img.alt.match(/^s:[0-9]+(\.[0-9]+)?x[0-9]+(\.[0-9]+)?/gi);
-				if (!m) continue;
-				img.alt = img.alt.replace(m[0], "");
-				img.loading = "lazy";
-				[img.width, img.height] = m[0]
-					.replaceAll("s:", "")
-					.split("x")
-					.map(s => +s);
-			}
-			// 草稿预览在插入文档前处理正文（如换取私有图片临时地址），避免先显示裂图
-			await 草稿选项?.处理正文元素?.(arti);
-			// 在游离节点里先把公式渲染好再插入文档，用户看不到未渲染的 TeX，也不会产生布局偏移。
-			// 构建期已渲染的公式带 data-已渲染，这里不会重复处理
-			await 渲染数学(arti);
-			// 优先整体替换构建产物正文；尚未构建的文章（如新文章）只有加载提示，退回替换提示
-			(qs("main > .右 > article") || gd("正在加载文章提示") || 草稿选项?.占位)?.replaceWith(
-				arti
-			);
-			正文根元素 = arti;
-
-			if (!草稿选项) {
-				// 更新 SEO 元数据
-				qs("meta[name='description']")?.setAttribute(
-					"content",
-					获取纯文本(arti.querySelector("p")) || "此文章无法提供描述"
-				);
-				qs('meta[property="og:description"]')?.setAttribute(
-					"content",
-					获取纯文本(arti.querySelector("p")) || "此文章无法提供描述"
-				);
-				qs('meta[property="og:title"]')?.setAttribute(
-					"content",
-					(获取纯文本(arti.querySelector("h1")) || "无标题") + " | " + document.title
-				);
-				qs('meta[property="og:url"]')?.setAttribute(
-					"content",
-					`https://${og域名}/blog/${当前文章信息.id}/`
-				);
-				qs('meta[property="og:image"]')?.setAttribute(
-					"content",
-					new URL(当前文章信息.cover || 获取默认封面(当前文章信息.id), location.href).href
-				);
-			}
-		}
-		if (正文根元素) 正文根元素.classList.add("博客正文");
-		// 供 main.js 的「复制代码」埋点读取文章 id；挂在正文容器上，外链文章/免构建预览替换 article 后仍可读取
-		右.dataset.articleId = 当前文章信息.id;
-		// 供文章级样式定位：交互样式表加载后不随换页移除，靠 html 上的文章 id 天然避免残留到其他页面
-		document.documentElement.dataset.文章id = 当前文章信息.id;
-		if (草稿选项?.更新页面标题) {
-			const 文章标题 =
-				获取纯文本(正文根元素?.querySelector("h1")) || 当前文章信息.title || "无标题";
-			document.title = `${文章标题} | 博客 | ${默认标题}`;
-		}
-		// 正文已挂载：执行文章声明的交互脚本（脚本与样式的下载在 _main 中已提前发起）
-		await 执行交互脚本(当前文章信息, 右, 动态加载自增计数器拷贝);
-		// 脚本加载可能较慢：期间若已换页，后续步骤不得再往新页面上写
-		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-		//#endregion
-
-		//#region 文章编辑历史
-		// 正式文章链接到公开仓库的提交历史；私仓草稿预览通过 草稿选项.编辑历史 指向草稿 Issue
-		const 编辑历史元素 = ce("span"),
-			编辑历史链接 = ce("a");
-		编辑历史链接.href =
-			草稿选项?.编辑历史?.地址 ||
-			`https://github.com/${github仓库}/commits/main/blog/${encodeURIComponent(
-				当前文章信息.id
-			)}/index.md`;
-		编辑历史链接.textContent = 草稿选项?.编辑历史?.文本 || "查看文章编辑历史";
-		编辑历史元素.className = "元数据";
-		编辑历史元素.append(编辑历史链接);
-		正文根元素?.append(编辑历史元素);
-		//#endregion
-
-		//#region 目录
-		let 目录 = ce("section"),
-			根列表 = ce("ul"),
-			// 列表栈: 列表栈[i] 为第 i+1 级的 ul, 栈顶为当前条目的插入位置
-			列表栈 = [根列表],
-			上一级别 = 1;
-		const 标题元素们 = 右.querySelectorAll("h1, h2, h3, h4, h5, h6"),
-			最小级别 = Math.min(...[...标题元素们].map(元素 => +元素.tagName[1]), 6);
-		for (const 元素 of 标题元素们) {
-			if (元素.id && !元素.className.includes("可固定") && !元素.querySelector("a")) {
-				元素.addEventListener("click", () => {
-					location.hash = 元素.id;
-				});
-				元素.classList.add("可固定");
-			}
-			// 以最小的标题级别为第 1 级, 换算当前标题的相对层级
-			const 级别 = +元素.tagName[1] - 最小级别 + 1;
-			if (级别 > 上一级别)
-				// 下潜: 为每一级创建子列表, 挂到上一层最后一个条目下
-				for (let i = 上一级别; i < 级别; i++) {
-					const 父列表 = 列表栈[列表栈.length - 1],
-						子列表 = ce("ul");
-					(父列表.lastElementChild || 父列表).append(子列表);
-					列表栈.push(子列表);
-				}
-			else if (级别 < 上一级别)
-				// 回退: 裁掉栈中更深层的列表
-				列表栈.length = 级别 + 1;
-			let li = ce("li"),
-				a = ce("a");
-			a.innerText = 获取纯文本(元素);
-			a.href = "#" + 元素.id;
-			li.append(a);
-			列表栈[列表栈.length - 1].append(li);
-			上一级别 = 级别;
-		}
-		目录.insertAdjacentHTML(
-			"afterbegin",
-			'<h2><svg class="小尺寸" data-icon="目录"></svg><span>目录</span></h2>'
-		);
-		目录.classList.add("目录");
-		目录.append(根列表);
-		qs("main > .左", true)?.append(目录);
-		渲染图标();
-		//#endregion
-
-		// console.log(_通用计数器, 当前文章信息);
-		// console.timeEnd(`渲染文章 id:${_通用计数器}`);
-
-		//#region 高亮
-		高亮代码(右);
-		//#endregion
-
-		//#region 收尾
-		显示或隐藏进度条(false);
-
-		// 阅读完成：文末哨兵进入视口即视为读完，每篇文章每次渲染只上报一次。
-		// 哨兵挂在正文容器上（评论区随后才追加，不会排在哨兵之前）
-		const 哨兵 = ce("div");
-		哨兵.style.height = "1px";
-		右.append(哨兵);
-		const 观察器 = new IntersectionObserver(条目 => {
-			if (!条目.some(项 => 项.isIntersecting)) return;
-			观察器.disconnect();
-			// 换页后正文已被替换，过期代次不再上报
-			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-			埋点("article-read-complete", { articleId: 当前文章信息.id });
-		});
-		观察器.observe(哨兵);
-
-		// if (location.hash)
-		// 滚动到hash位置
-		// 不能通过赋值 location.hash（置空再恢复）触发滚动：赋值 hash 属于 fragment 导航，
-		// 会 push 新历史条目，既污染后退栈，也会清空前进栈（导致后退后前进按钮变灰）
-		// try {
-		// 	let 目标 = qs(`[id="${decodeURI(location.hash.substring(1))}"]`);
-		// 	目标?.nextElementSibling?.classList.add("标记");
-		// 	目标?.scrollIntoView({
-		// 		behavior: "smooth",
-		// 	});
-		// } catch (e) {}
-		// else if (已触发动态加载) {
-		// 右.scrollIntoView({
-		// 	behavior: "smooth",
-		// });
-		// }
-		//#endregion
-
-		//#region 推荐文章
-		// 列表数据已在内存时同步插入，否则等请求完成后再按 #评论区 定位
-		渲染推荐文章(当前文章信息, 动态加载自增计数器拷贝);
-		//#endregion
-
-		//#region 评论区
-		if (当前文章信息.issue) 渲染评论区(当前文章信息, 动态加载自增计数器拷贝);
-		//#endregion
-	} catch (e) {
-		// 草稿预览由预览模块自行展示错误并允许重试
-		if (草稿选项) throw e;
-		console.error(e);
-		阻止搜索引擎收录();
-		显示或隐藏进度条(false);
-		const 正在加载文章提示 = gd("正在加载文章提示");
-		if (正在加载文章提示)
-			正在加载文章提示.innerHTML =
-				"加载失败, 加载时可能遇到了错误, 或此文章不存在。<a href=''>点击重试</a>";
-	}
-}
-
-//#region 文章交互脚本
-/**
- * 提前发起文章交互资源的加载：样式立即插入 link，脚本立即 import，
- * 正文挂载后再由 执行交互脚本 调用模块导出的 main。
- * 加载失败只记录日志，不影响文章正文的展示
- * @param {文章信息} 文章信息 当前文章信息
- */
-function 预加载交互资源(文章信息) {
-	for (const 样式 of 文章信息.styles || [])
-		添加样式(样式).catch(错误 => console.error("文章样式加载失败:", 样式, 错误));
-	for (const 脚本 of 文章信息.scripts || []) 获取交互脚本模块(脚本);
-}
-
-/**
- * 取得文章交互脚本模块：同一路径只 import 一次，重复调用复用同一个 Promise。
- * 加载失败时清除缓存并 resolve 出 undefined，下次进入本文时可重试
- * @param {string} 脚本 脚本的站点绝对路径
- * @returns {Promise<any>}
- */
-function 获取交互脚本模块(脚本) {
-	let 加载 = 交互脚本模块.get(脚本);
-	if (加载) return 加载;
-	加载 = import(脚本).catch(错误 => {
-		console.error("文章脚本加载失败:", 脚本, 错误);
-		交互脚本模块.delete(脚本);
-	});
-	交互脚本模块.set(脚本, 加载);
-	return 加载;
-}
-
-/**
- * 执行当前文章声明的交互脚本：正文挂载后调用各模块导出的 main。
- * 清理函数由脚本自行返回，留待换页时由 清理交互 执行；
- * 期间插入的 link/script 不清理，样式与模块由 添加样式 / 动态 import 的缓存复用
- * @param {文章信息} 文章信息
- * @param {HTMLElement} 容器 正文容器
- * @param {number} 动态加载自增计数器拷贝 发起渲染时的代次
- * @returns {Promise<void>}
- */
-async function 执行交互脚本(文章信息, 容器, 动态加载自增计数器拷贝) {
-	for (const 脚本 of 文章信息.scripts || []) {
-		const 模块 = await 获取交互脚本模块(脚本);
-		// 加载期间已换页：本次结果不再属于当前页面
-		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-		if (typeof 模块?.main !== "function") continue;
-		try {
-			const 清理 = await 模块.main({ 容器, 文章信息 });
-			// main 可能是异步的：等它 resolve 期间若已换页，只能就地收尾，不能再登记到清理列表
-			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) {
-				if (typeof 清理 === "function") 清理();
-				return;
-			}
-			if (typeof 清理 === "function") 交互清理函数列表.push(清理);
-		} catch (错误) {
-			console.error("文章脚本执行失败:", 脚本, 错误);
-			容器.dataset.交互失败 = "";
-		}
-	}
-}
-
-/**
- * 逆序执行当前页面交互脚本留下的清理函数。
- * 只回收脚本自己的状态（监听器、定时器等），不处理 link/script 标签
- */
-function 清理交互() {
-	while (交互清理函数列表.length) {
-		const 清理 = 交互清理函数列表.pop();
-		try {
-			清理?.();
-		} catch (错误) {
-			console.error("文章脚本清理失败:", 错误);
-		}
-	}
-}
 //#endregion
 
-/**
- * 为当前文章挑选推荐文章：排除当前文章、隐藏文章与已归档文章，
- * 按共同标签数降序、更新时间降序排列，不足 推荐文章数 时由最近更新的文章补齐
- * @param {文章信息} 当前文章信息
- * @param {文章信息[]} 文章列表
- * @returns {{ 文章: 文章信息, 共同标签: string[] }[]}
- */
-function 获取推荐文章列表(当前文章信息, 文章列表) {
-	const 当前标签 = new Set((当前文章信息.tags || []).filter(标签 => 标签 !== "已归档"));
-	return 文章列表
-		.filter(
-			文章 =>
-				文章.id !== 当前文章信息.id && !文章.hidden && !(文章.tags || []).includes("已归档")
-		)
-		.map(文章 => ({
-			文章,
-			共同标签: (文章.tags || []).filter(标签 => 标签 !== "已归档" && 当前标签.has(标签)),
-		}))
-		.sort(
-			(甲, 乙) =>
-				乙.共同标签.length - 甲.共同标签.length ||
-				new Date(乙.文章.updated).getTime() - new Date(甲.文章.updated).getTime() ||
-				甲.文章.id.localeCompare(乙.文章.id)
-		)
-		.slice(0, 推荐文章数);
-}
-
-/**
- * 渲染「推荐文章」区块：按共同标签与更新时间挑出其他文章，插入在评论区之前。
- * 请求失败或没有可推荐文章时静默跳过，不留空区块
- * @param {文章信息} 当前文章信息
- * @param {number} 动态加载自增计数器拷贝
- * @returns {Promise<void>}
- */
-async function 渲染推荐文章(当前文章信息, 动态加载自增计数器拷贝) {
-	const 右 = qs("main > .右", true);
-	if (!右) return;
-	let 文章列表 = 所有文章信息.length ? 所有文章信息 : 文章列表缓存;
-	try {
-		if (!文章列表) {
-			文章列表 = await 请求文章列表();
-			// 请求期间已换页，结果不再属于当前页面
-			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-			文章列表缓存 = 文章列表;
-		}
-	} catch (e) {
-		console.error(e);
-		return;
-	}
-	const 推荐列表 = 获取推荐文章列表(当前文章信息, 文章列表);
-	if (!推荐列表.length) return;
-
-	const 容器 = ce("div"),
-		sect = ce("section");
-	容器.className = "横向卡片容器";
-	for (const [索引, { 文章, 共同标签 }] of 推荐列表.entries()) {
-		const a = ce("a"),
-			标题 = ce("b"),
-			描述 = ce("p"),
-			附加 = ce("span");
-		a.className = "推荐文章项";
-		a.href = `/blog/${文章.id}/`;
-		// 记录推荐点击：来源文章、目标文章、展示位次与共同标签，便于评估推荐效果
-		a.addEventListener("click", () => {
-			埋点("related-article-click", {
-				articleId: 当前文章信息.id,
-				targetId: 文章.id,
-				position: 索引 + 1,
-				sharedTags: 共同标签.join(" "),
-			});
-		});
-		标题.className = "推荐文章-标题";
-		标题.textContent = 文章.title || "无标题";
-		描述.className = "推荐文章-描述";
-		描述.textContent = 文章.desc_text || "";
-		附加.className = "元数据 推荐文章-附加信息";
-		附加.textContent = 共同标签.length ? `共同标签：${共同标签.join(" ")}` : "最近发布";
-		a.append(标题, 描述, 附加);
-		// 卡片较矮时文本会被省略号截断，悬停显示完整内容
-		for (const 子元素 of [标题, 描述, 附加]) 子元素.title = 子元素.innerText;
-		容器.append(a);
-	}
-	sect.id = "推荐文章";
-	sect.insertAdjacentHTML(
-		"afterbegin",
-		'<h2><svg class="小尺寸" data-icon="推荐"></svg><span>推荐文章</span></h2>'
-	);
-	sect.append(容器);
-
-	gd("推荐文章")?.remove();
-	// 数据异步返回时评论区可能已经渲染，插到它前面才能保证顺序
-	const 评论区 = gd("评论区");
-	if (评论区) 评论区.before(sect);
-	else 右.append(sect);
-	渲染图标();
-}
-
-/** 评论区的提前触发距离：评论区距视口这么近才请求并渲染评论 */
-const 评论提前触发距离 = "600px";
-/** 评论区每页展示的评论条数 */
-const 每页评论数 = 10;
-/** 当前文章页的评论区观察器；换页重建评论区时需重新创建 */
-let /** @type {IntersectionObserver | null} */ 评论区观察器 = null;
-
-/**
- * 从 GitHub API 的 Link 响应头中取出最后一页的页码
- * @param {string | null} link - Link 响应头，如 `<...page=2>; rel="next", <...page=3>; rel="last"`
- * @returns {number} 末页页码；没有分页（只有一页）时为 0
- */
-function 解析末页页码(link) {
-	for (const 片段 of (link || "").split(",")) {
-		const 匹配 = 片段.match(/<[^>]*[?&]page=(\d+)[^>]*>\s*;\s*rel="last"/);
-		if (匹配) return Number(匹配[1]);
-	}
-	return 0;
-}
-
-/**
- * 评论区上下文：每篇文章一份，换页重建评论区时整体丢弃
- * @typedef {object} 评论区上下文
- * @property {number} issue - 已校验的 issue 编号
- * @property {string} 接口 - issues/<编号>/comments 接口地址
- * @property {number} 动态加载自增计数器拷贝 - 发起评论加载时的代次，用于判断页面是否已切换
- * @property {number} 当前页 - 展示页码，1 表示最新一页
- * @property {number} 总页数 - 展示页数，评论区为空时也按 1 页处理
- * @property {number} 总条数 - 0 表示尚未确定
- * @property {Map<number, any[]>} 接口页缓存 - 接口页码 → 该页原始评论（升序）
- * @property {number} 请求代次 - 递增后丢弃乱序返回的旧页请求
- * @property {any} 净化模块 - 动态加载的 purify-comments.js
- * @property {HTMLElement} 列表元素 - 评论列表容器，切页时整体替换其内容
- * @property {HTMLElement} 概况元素 - 「共 N 条评论」与全部评论链接
- * @property {{ 元素: HTMLElement, 更新: (当前页: number, 总页数: number) => void } | null} 分页条
- */
-
-/**
- * 请求指定展示页码的评论。
- * GitHub 的 issue 评论接口固定按 ID 升序返回、不支持 sort/direction，
- * 因此展示页码不能直接换算成接口页码：先由总条数逆推出该页评论在接口里的全局下标区间，
- * 再取覆盖该区间的接口页（最多两页）切片并倒序，使第 1 页正好是最新的 每页评论数 条。
- * 已请求过的接口页会缓存，来回翻页不重复下载
- * @param {评论区上下文} 上下文
- * @param {number} 页码 - 展示页码，1 表示最新一页
- * @returns {Promise<{ 评论列表: any[], 总页数: number }>}
- */
-async function 请求评论页(上下文, 页码) {
-	/**
-	 * @param {number} 接口页码
-	 * @returns {Promise<Response>}
-	 */
-	const 请求页 = async 接口页码 => {
-		const res = await fetch(`${上下文.接口}?per_page=${每页评论数}&page=${接口页码}`);
-		// GitHub API 在限流、异常等情况下返回非 2xx，统一抛错交由调用方渲染提示
-		if (!res.ok) throw new Error("评论请求失败, 状态码: " + res.status);
-		return res;
-	};
-	/**
-	 * @param {Response} res
-	 * @returns {Promise<any[]>}
-	 */
-	const 解析评论数组 = res =>
-		new Promise(resolve => {
-			延迟执行("关键任务完成", () => resolve(res.json()), 3);
-		}).then(j => (Array.isArray(j) ? j : []));
-
-	// 首次请求顺带确定总条数：Link 头的 rel="last" 即接口末页，配合末页条数即可算出精确总数
-	if (!上下文.总条数) {
-		const 首页响应 = await 请求页(1),
-			首页评论 = await 解析评论数组(首页响应),
-			末页页码 = 解析末页页码(首页响应.headers.get("Link")) || 1;
-		上下文.接口页缓存.set(1, 首页评论);
-		if (末页页码 === 1) 上下文.总条数 = 首页评论.length;
-		else {
-			const 末页评论 = await 解析评论数组(await 请求页(末页页码));
-			上下文.接口页缓存.set(末页页码, 末页评论);
-			上下文.总条数 = (末页页码 - 1) * 每页评论数 + 末页评论.length;
-		}
-		// 评论区为空时也保留 1 页，避免出现「共 0 页」
-		上下文.总页数 = Math.max(1, Math.ceil(上下文.总条数 / 每页评论数));
-	}
-
-	// 展示页码 1 对应接口里最新的 每页评论数 条，因此逆推出全局下标区间 [起点, 终点)
-	const 终点 = Math.max(0, 上下文.总条数 - (页码 - 1) * 每页评论数),
-		起点 = Math.max(0, 终点 - 每页评论数),
-		首个接口页码 = Math.floor(起点 / 每页评论数) + 1,
-		末个接口页码 = Math.floor((终点 - 1) / 每页评论数) + 1;
-	/** @type {any[]} */
-	const 原始评论 = [];
-	for (let 接口页码 = 首个接口页码; 接口页码 <= 末个接口页码; 接口页码++) {
-		let 该页评论 = 上下文.接口页缓存.get(接口页码);
-		if (!该页评论) {
-			该页评论 = await 解析评论数组(await 请求页(接口页码));
-			上下文.接口页缓存.set(接口页码, 该页评论);
-		}
-		原始评论.push(...该页评论);
-	}
-	// 原始评论的首条对应第 首个接口页码 页的首条，据此把全局下标换算成数组下标
-	const 首条全局下标 = (首个接口页码 - 1) * 每页评论数,
-		// 页内倒序：越靠后的评论越新，排在越前面
-		评论列表 = 原始评论.slice(起点 - 首条全局下标, 终点 - 首条全局下标).reverse();
-	return { 评论列表, 总页数: 上下文.总页数 };
-}
-
-/**
- * 创建评论区的文字占位
- * @param {string} 文本
- * @returns {HTMLElement}
- */
-function 创建评论占位(文本) {
-	const 占位 = ce("p");
-	占位.className = "评论占位";
-	占位.textContent = 文本;
-	return 占位;
-}
-
-/**
- * 更新评论概况：共 N 条评论与指向 GitHub 全部评论的链接
- * @param {评论区上下文} 上下文
- */
-function 更新评论概况(上下文) {
-	const 全部评论链接 = ce("a");
-	全部评论链接.href = `https://github.com/${github仓库}/issues/${上下文.issue}`;
-	全部评论链接.textContent = "前往 GitHub 查看全部评论";
-	上下文.概况元素.replaceChildren(`共 ${上下文.总条数} 条评论，`, 全部评论链接);
-}
-
-/**
- * 渲染评论区框架：标题、发表评论链接、评论列表容器、评论概况与「加载中」占位。
- * 评论正文等评论区滚动接近视口时，才由 加载并渲染评论 请求并写入
- * @param {文章信息} 当前文章信息
- * @param {number} 动态加载自增计数器拷贝
- */
-function 渲染评论区(当前文章信息, 动态加载自增计数器拷贝) {
-	const 右元素 = qs("main > .右", true),
-		issue = Number(当前文章信息.issue);
-	// issue 必须是有效的正整数，避免把非预期内容拼进链接
-	if (!右元素 || !Number.isInteger(issue) || issue <= 0) return;
-	const sect = ce("section"),
-		列表元素 = ce("div"),
-		概况元素 = ce("p");
-	/** @type {评论区上下文} */
-	const 上下文 = {
-		issue,
-		接口: `https://api.github.com/repos/${github仓库}/issues/${issue}/comments`,
-		动态加载自增计数器拷贝,
-		当前页: 1,
-		总页数: 0,
-		总条数: 0,
-		接口页缓存: new Map(),
-		请求代次: 0,
-		净化模块: null,
-		列表元素,
-		概况元素,
-		分页条: null,
-	};
-	sect.id = "评论区";
-	sect.innerHTML = `
-<h2>
-	<svg data-icon="评论" class="小尺寸"></svg>
-	<span>评论</span>
-</h2>
-<section>
-	<a
-		id="评论链接"
-		href="https://github.com/${github仓库}/issues/${issue}#issue-comment-box"
-	>在 GitHub 上发表评论</a>
-</section>`;
-	列表元素.id = "评论列表";
-	列表元素.className = "评论列表";
-	列表元素.append(创建评论占位("加载中"));
-	概况元素.className = "元数据 评论概况";
-	sect.append(列表元素, 概况元素);
-	右元素.append(sect);
-	渲染图标();
-
-	// 换页会重建评论区，先解除对上一篇文章评论区的观察
-	评论区观察器?.disconnect();
-	评论区观察器 = new IntersectionObserver(
-		/** @param {IntersectionObserverEntry[]} 条目列表 */
-		条目列表 => {
-			if (!条目列表.some(条目 => 条目.isIntersecting)) return;
-			评论区观察器?.disconnect();
-			评论区观察器 = null;
-			if (!sect.isConnected) return;
-			加载并渲染评论(上下文);
-		},
-		{ rootMargin: `${评论提前触发距离} 0px` }
-	);
-	评论区观察器.observe(sect);
-}
-
-/**
- * 加载评论依赖并渲染第一页评论：仅在评论区滚动接近视口时由观察器调用
- * @param {评论区上下文} 上下文
- */
-async function 加载并渲染评论(上下文) {
-	try {
-		// 净化模块与 DOMPurify 并行加载，两者均在请求 GitHub API 之前完成
-		const [净化模块] = await Promise.all([
-			import("./purify-comments.js"),
-			添加脚本("/js/lib/purify.min.js"),
-		]);
-		if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-		上下文.净化模块 = 净化模块;
-		await 渲染评论页(上下文, 1);
-	} catch (e) {
-		处理评论加载失败(e, 上下文);
-	}
-}
-
-/**
- * 请求并渲染某一页评论，同时更新评论概况与分页条
- * @param {评论区上下文} 上下文
- * @param {number} 页码 - 展示页码，1 表示最新一页
- * @param {boolean} [需要滚动=false] - 切页后把评论列表顶部滚回视口
- */
-async function 渲染评论页(上下文, 页码, 需要滚动 = false) {
-	const 代次 = ++上下文.请求代次,
-		列表元素 = 上下文.列表元素;
-	列表元素.replaceChildren(创建评论占位("加载中"));
-	try {
-		const { 评论列表, 总页数 } = await 请求评论页(上下文, 页码);
-		// 期间又切了页或换掉了正文，丢弃本次结果
-		if (代次 !== 上下文.请求代次) return;
-		if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-
-		const 新列表 = document.createDocumentFragment();
-		for (const 评论 of 评论列表) {
-			新列表.append(await 创建评论元素(评论, 上下文.净化模块));
-			// 逐条渲染期间用户又切了页，停止继续渲染旧页
-			if (代次 !== 上下文.请求代次) return;
-		}
-		if (!列表元素.isConnected) return;
-		// 还没有评论时给出引导，避免评论区只剩一片空白
-		列表元素.replaceChildren(
-			评论列表.length ? 新列表 : 创建评论占位("还没有评论，去 GitHub 发表第一条评论吧")
-		);
-		上下文.当前页 = 页码;
-		更新评论概况(上下文);
-
-		// 分页条固定在评论区末尾；只有一页时不需要翻页
-		if (总页数 > 1) {
-			if (!上下文.分页条) {
-				上下文.分页条 = 创建分页条({
-					当前页: 页码,
-					总页数,
-					跳转: 目标页 => 渲染评论页(上下文, 目标页, true),
-					标题列表: ["转到最新一页", "较新的评论", "较旧的评论", "转到最早一页"],
-					边界提示: ["已经是最新的评论", "已经是最早的评论"],
-				});
-				上下文.分页条.元素.classList.add("评论分页");
-				上下文.概况元素.after(上下文.分页条.元素);
-				// 分页条的图标占位是评论区渲染完成后才插入的，此前对评论区调用的 渲染图标 扫不到它，
-				// 必须单独补一次，否则分页按钮里只剩空的 svg 占位
-				渲染图标({
-					要渲染图标的元素: 上下文.分页条.元素.getElementsByTagName("svg"),
-				});
-			}
-			上下文.分页条.更新(页码, 总页数);
-		}
-
-		// 高亮
-		await 高亮代码(列表元素);
-		if (需要滚动) 滚动到可见区域("#评论区");
-	} catch (e) {
-		处理评论加载失败(e, 上下文);
-	}
-}
-
-/**
- * 创建单条评论元素
- * @param {any} 评论 - GitHub 评论接口返回的单项
- * @param {any} 净化模块 - purify-comments.js 模块
- * @returns {Promise<HTMLElement>}
- */
-async function 创建评论元素(评论, 净化模块) {
-	// 评论数据来自 GitHub API，属不可信输入：文本一律 textContent，链接一律属性赋值，不拼接 HTML
-	// 用户被删除时 user 可能为 null，按已注销用户兜底
-	const 用户 = 评论.user,
-		用户主页 = 解析GitHub链接(用户?.html_url || ""),
-		头像地址 = 解析GitHub链接(用户?.avatar_url || ""),
-		评论元素 = ce("article"),
-		用户信息 = ce("a"),
-		头像 = ce("img"),
-		用户名 = ce("span"),
-		用户名文本 = ce("span"),
-		正文 = ce("div"),
-		元数据 = ce("span"),
-		创建时间 = ce("time"),
-		更新时间 = ce("time");
-	评论元素.className = "评论";
-
-	用户信息.className = "用户信息";
-	if (用户主页) {
-		用户信息.href = 用户主页;
-		用户信息.setAttribute("rel", "author");
-	}
-	头像.className = "头像 小尺寸";
-	头像.alt = (用户?.login || "已注销用户") + "的头像";
-	if (头像地址) 头像.src = 头像地址;
-	用户名.className = "用户名";
-	用户名文本.textContent = 用户?.login || "已注销用户";
-	用户名.append(用户名文本);
-	用户信息.append(头像, 用户名);
-
-	正文.className = "评论正文";
-	// @ts-ignore DOMPurify 由动态脚本注入
-	const 片段 = 净化模块.净化评论HTML(DOMPurify, 评论.body);
-	// 评论里的公式与文章同一套渲染：片段尚未插入文档，渲染完再挂载，避免先显示 TeX 源码
-	await 渲染数学(片段);
-	正文.append(片段);
-
-	元数据.className = "元数据";
-	创建时间.dateTime = 评论.created_at;
-	创建时间.textContent = new Date(评论.created_at).toLocaleString();
-	更新时间.dateTime = 评论.updated_at;
-	更新时间.textContent = new Date(评论.updated_at).toLocaleString();
-	元数据.append("发表于: ", 创建时间, " 更新于: ", 更新时间);
-	评论元素.append(用户信息, 正文, 元数据);
-
-	// 表情反应
-	const 表情映射 = {
-		"+1": "👍",
-		"-1": "👎",
-		laugh: "😀",
-		hooray: "🎉",
-		confused: "😕",
-		heart: "❤️",
-		rocket: "🚀",
-		eyes: "👀",
-	};
-	let 反应文本 = "";
-	for (const [名称, 表情] of Object.entries(表情映射)) {
-		const 数量 = 评论.reactions?.[名称];
-		if (数量) 反应文本 += 表情 + ": " + 数量 + " ";
-	}
-	if (反应文本) {
-		const 反应 = ce("span");
-		反应.className = "元数据";
-		反应.textContent = 反应文本;
-		评论元素.append(反应);
-	}
-
-	return 评论元素;
-}
-
-/**
- * 评论加载失败时的兜底：在评论列表区渲染提示信息，并给出指向 GitHub Issue 的链接
- * @param {unknown} e - 失败原因，仅用于控制台输出
- * @param {评论区上下文} 上下文
- */
-function 处理评论加载失败(e, 上下文) {
-	console.error(e);
-	// 加载期间已切换页面则放弃渲染，避免污染新页面
-	if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-	if (!上下文.列表元素.isConnected) return;
-	const 失败提示 = ce("p"),
-		评论链接 = ce("a");
-	评论链接.href = `https://github.com/${github仓库}/issues/${上下文.issue}`;
-	评论链接.textContent = "前往 GitHub 查看评论";
-	失败提示.append("评论加载失败，可能是网络异常或 GitHub 接口访问受限，", 评论链接, "。");
-	上下文.列表元素.replaceChildren(失败提示);
-}
-
-/**
- * 文章列表加载或渲染失败时的兜底：阻止搜索引擎收录、隐藏进度条并提示重试
- * @param {unknown} e
- */
-function 处理文章列表加载失败(e) {
-	console.error(e);
-	阻止搜索引擎收录();
-	显示或隐藏进度条(false);
-	gd("正在加载文章提示")?.remove();
-	gd("列表加载失败")?.classList.add("显示");
-}
-/**
- * 请求文章列表数据：拉取 /json/blog.json，并把 json 解析推迟到 DOMContentLoaded 高优任务之后
- * @returns {Promise<Array<文章信息>>} 文章列表
- */
-async function 请求文章列表() {
-	const res = await fetch("/json/blog.json");
-	if (!res.ok) throw new Error("状态码异常");
-	return /** @type {Array<文章信息>} */ (
-		await new Promise(resolve => {
-			延迟执行("DOMContentLoaded", () => resolve(res.json()), 0);
-		})
-	);
-}
-/**
- * 后台静默拉取最新文章列表：成功则更新内存缓存；若出现了缓存中没有的新文章，弹横幅提示刷新
- * @param {number} 动态加载自增计数器拷贝
- */
-async function 静默更新文章列表(动态加载自增计数器拷贝) {
-	try {
-		const res = await fetch("/json/blog.json");
-		if (!res.ok) throw new Error("状态码异常");
-		const 最新文章列表 = /** @type {Array<文章信息>} */ (await res.json());
-		// 拉取期间已切换页面，结果不再属于当前页面，直接丢弃
-		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
-		// 先读后写，避免并发调用时误判出新文章
-		const 缓存文章id = new Set((文章列表缓存 || []).map(文章 => 文章.id));
-		文章列表缓存 = 最新文章列表;
-		// hidden 文章不对外展示，不计入新博文
-		if (最新文章列表.some(文章 => !文章.hidden && !缓存文章id.has(文章.id)))
-			添加横幅('刚刚有新博文发布，<a href="/blog.html">点击这里</a>刷新');
-	} catch (e) {
-		console.error(e);
-	}
-}
-/**
- * 生成博客列表某一页的地址：保留标签筛选，第 1 页省略 page 参数
- * @param {number} 页码
- * @param {string | null} 限定标签
- * @returns {string}
- */
-function 生成分页地址(页码, 限定标签) {
-	const 地址 = new URL("/blog.html", location.href);
-	if (限定标签) 地址.searchParams.set("tag", 限定标签);
-	if (页码 > 1) 地址.searchParams.set("page", String(页码));
-	return 地址.href;
-}
-/**
- * 解析地址栏里的页码：非数字、小于 1 时按第 1 页处理，超出末页时收敛到末页
- * @param {string | null} 值 - ?page= 的原始值
- * @param {number} 总页数
- * @returns {number}
- */
-function 解析页码(值, 总页数) {
-	const 页码 = Number(值);
-	if (!Number.isInteger(页码) || 页码 < 1) return 1;
-	return Math.min(页码, 总页数);
-}
-/**
- * 跳到指定页：优先走动态加载，main.js 未注册时整页跳转
- * @param {number} 页码
- * @param {string | null} 限定标签
- */
-function 跳转到分页(页码, 限定标签) {
-	const 地址 = 生成分页地址(页码, 限定标签),
-		动态加载 = _global["main.js"]?.()?.动态加载;
-	if (动态加载) 动态加载({ href: 地址 });
-	else location.href = 地址;
-}
+//#region 公共组件
 /**
  * 创建分页条：首页、上一页、页码（可点击输入）、下一页、末页。
  * 页码按钮旁另有一个默认隐藏的输入区，点击页码后显示并聚焦输入框。
@@ -1219,6 +383,801 @@ function 创建分页条({
 	);
 	return { 元素: 容器, 更新 };
 }
+
+// ===文章页渲染
+/**
+ * 渲染当前文章页：注册封面、补全路径、按需获取源文本并更新 SEO，出错时展示失败提示
+ * @param {文章信息} 文章信息
+ * @returns {Promise<void>}
+ */
+async function 渲染当前文章页(文章信息) {
+	const 代次 = 动态加载自增计数器;
+	try {
+		// 直接访问文章页时，构建产物已声明好封面层；此处只为 SPA 换页补注册，优先级见 global.js 的 顶部大图优先级
+		if (入口函数首次调用)
+			更新顶部大图({
+				url: 文章信息.cover || 获取默认封面(文章信息.id),
+				优先级: 文章信息.cover ? 顶部大图优先级.文章封面 : 顶部大图优先级.文章随机封面,
+			});
+		await new Promise(
+			/** @type {() => void} */ resolve => {
+				延迟执行("DOMContentLoaded", resolve, 0);
+			}
+		);
+		if (!location.pathname.endsWith("/")) location.href = `/blog/${文章信息.id}/`;
+		const 右 = qs("main > .右", true);
+		if (!右) return;
+
+		const 源文本 = await 获取当前文章源文本(文章信息);
+		if (代次 !== 动态加载自增计数器) return;
+		const 正文根元素 = await 渲染文章(源文本, 文章信息);
+		if (代次 !== 动态加载自增计数器) return;
+		if (typeof 源文本 === "string" && 正文根元素) 更新文章SEO(文章信息, 正文根元素);
+	} catch (e) {
+		console.error(e);
+		阻止搜索引擎收录();
+		显示或隐藏进度条(false);
+		const 正在加载文章提示 = gd("正在加载文章提示");
+		if (正在加载文章提示)
+			正在加载文章提示.innerHTML =
+				"加载失败, 加载时可能遇到了错误, 或此文章不存在。<a href=''>点击重试</a>";
+	}
+}
+/**
+ * 获取当前文章页的 Markdown 源文本：免构建预览优先，其次外链文章；都不可用时返回 null（沿用构建产物正文）
+ * @param {文章信息} 文章信息
+ * @returns {Promise<string | null>}
+ */
+async function 获取当前文章源文本(文章信息) {
+	// 强制预览仅在本地开发域名下生效，避免线上直接读取未构建的源文件；
+	// 有远程地址的外链文章不受开关影响，始终按 url 加载
+	const 免构建预览 = 免构建预览文章 && 本地开发域名.includes(location.hostname) && !文章信息.url;
+	if (免构建预览) {
+		const res = await fetch(`/blog/${encodeURIComponent(文章信息.id)}/index.md`).catch(
+			() => null
+		);
+		if (res?.ok) return 预览警告 + (await res.text());
+	}
+	if (文章信息.url) return await (await fetch(文章信息.url)).text();
+	return null;
+}
+/**
+ * 更新文章页的 SEO 元数据：描述取正文第一段，标题取正文 h1
+ * @param {文章信息} 文章信息
+ * @param {Element} 正文根元素
+ */
+function 更新文章SEO(文章信息, 正文根元素) {
+	const 描述 = 获取纯文本(正文根元素.querySelector("p")) || "此文章无法提供描述";
+	qs("meta[name='description']")?.setAttribute("content", 描述);
+	qs('meta[property="og:description"]')?.setAttribute("content", 描述);
+	qs('meta[property="og:title"]')?.setAttribute(
+		"content",
+		(获取纯文本(正文根元素.querySelector("h1")) || "无标题") + " | " + document.title
+	);
+	qs('meta[property="og:url"]')?.setAttribute(
+		"content",
+		`https://${og域名}/blog/${文章信息.id}/`
+	);
+	qs('meta[property="og:image"]')?.setAttribute(
+		"content",
+		new URL(文章信息.cover || 获取默认封面(文章信息.id), location.href).href
+	);
+}
+/**
+ * 渲染文章：源文本为 null 时沿用构建产物已渲染的正文，否则由源文本构建并挂载正文，
+ * 随后执行正文标记、交互脚本、编辑历史、目录、高亮、阅读完成、推荐与评论区等后处理
+ * @param {string | null} 源文本 - Markdown 源文本；null 表示正文已渲染好
+ * @param {文章信息} 文章信息
+ * @returns {Promise<Element | null>} 正文根元素；换页中止时为 null
+ */
+async function 渲染文章(源文本, 文章信息) {
+	const 代次 = 动态加载自增计数器,
+		右 = qs("main > .右", true);
+	if (!右) return null;
+	let 正文根元素 = qs("main > .右 > article");
+	if (typeof 源文本 === "string") {
+		const 新正文元素 = 构建正文元素(源文本, 文章信息);
+		if (!(await 挂载正文元素(新正文元素, 代次))) return null;
+		正文根元素 = 新正文元素;
+	}
+	if (!(await 渲染文章后处理(右, 正文根元素, 文章信息, 代次))) return null;
+	return 正文根元素;
+}
+/**
+ * 由 Markdown 源文本构建正文元素：解析 Markdown、追加许可与元数据、设置图片尺寸与懒加载
+ * @param {string} 源文本
+ * @param {文章信息} 文章信息
+ * @returns {HTMLElement}
+ */
+function 构建正文元素(源文本, 文章信息) {
+	let arti = ce("section"),
+		html = 源文本 && marked.parse(源文本),
+		span = ce("span");
+	arti.innerHTML =
+		html +
+		(html.includes('<nocopyright value="true"></nocopyright>')
+			? ""
+			: '<hr />如无特别说明，本作品采用<a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/">CC BY-NC-SA 4.0</a>进行许可。<br />');
+
+	const 标签html = (() => {
+		let html = "";
+		for (const 标签 of 文章信息.tags || [])
+			html += `<a href="/blog.html?tag=${标签}">${标签}</a> `;
+		return html.trim();
+	})();
+	const 发表时间 = new Date(文章信息.date),
+		更新时间 = new Date(文章信息.updated);
+	span.innerHTML = `发表于: <time datetime="${发表时间.toISOString()}">${发表时间.toLocaleString()}</time>, 更新于: <time datetime="${更新时间.toISOString()}">${更新时间.toLocaleString()}</time>${标签html ? `</br>标签: ${标签html}` : ""}`;
+	span.classList.add("元数据");
+	arti.append(span);
+	// 设置大小和懒加载
+	for (const img of arti.getElementsByTagName("img")) {
+		const m = img.alt.match(图片尺寸正则);
+		if (!m) continue;
+		img.alt = img.alt.replace(m[0], "");
+		img.loading = "lazy";
+		[img.width, img.height] = m[0]
+			.replaceAll("s:", "")
+			.split("x")
+			.map(s => +s);
+	}
+	return arti;
+}
+/**
+ * 把正文元素渲染公式后挂载到正文容器：优先替换指定占位，否则按已有 article、加载提示、右栏首个占位元素查找
+ * @param {HTMLElement} 正文元素
+ * @param {number} 代次
+ * @param {Element | null} [指定占位] - 调用方指定的替换目标（草稿预览传入其占位元素）
+ * @returns {Promise<boolean>} 是否成功挂载（期间换页则为 false）
+ */
+async function 挂载正文元素(正文元素, 代次, 指定占位) {
+	// 在游离节点里先把公式渲染好再插入文档，用户看不到未渲染的 TeX，也不会产生布局偏移。
+	// 构建期已渲染的公式带 data-已渲染，这里不会重复处理
+	await 渲染数学(正文元素);
+	if (代次 !== 动态加载自增计数器) return false;
+	const 右 = qs("main > .右", true);
+	if (!右) return false;
+	// 优先整体替换构建产物正文；尚未构建的文章只有加载提示；草稿预览则是右栏里的占位元素
+	const 占位 =
+		指定占位 || qs("main > .右 > article") || gd("正在加载文章提示") || 右.firstElementChild;
+	if (占位) 占位.replaceWith(正文元素);
+	else 右.append(正文元素);
+	return true;
+}
+/**
+ * 正文挂载后的后处理：标记正文、执行交互脚本、追加编辑历史、生成目录、高亮、收尾与推荐/评论区
+ * @param {HTMLElement} 右 - 正文容器
+ * @param {Element | null} 正文根元素
+ * @param {文章信息} 文章信息
+ * @param {number} 代次
+ * @param {渲染文章选项} [选项]
+ * @returns {Promise<boolean>} 是否完整执行（期间换页中止时为 false）
+ */
+async function 渲染文章后处理(右, 正文根元素, 文章信息, 代次, 选项 = {}) {
+	if (正文根元素) 正文根元素.classList.add("博客正文");
+	// 供 main.js 的「复制代码」埋点读取文章 id；挂在正文容器上，外链文章/免构建预览替换 article 后仍可读取
+	右.dataset.articleId = 文章信息.id;
+	// 供文章级样式定位：交互样式表加载后不随换页移除，靠 html 上的文章 id 天然避免残留到其他页面
+	document.documentElement.dataset.文章id = 文章信息.id;
+	if (选项.更新页面标题) {
+		const 文章标题 = 获取纯文本(正文根元素?.querySelector("h1")) || 文章信息.title || "无标题";
+		document.title = `${文章标题} | 博客 | ${默认标题}`;
+	}
+	// 正文已挂载：执行文章声明的交互脚本（脚本与样式的下载在 _main 中已提前发起）
+	await 执行交互脚本(文章信息, 右, 代次);
+	// 脚本加载可能较慢：期间若已换页，后续步骤不得再往新页面上写
+	if (代次 !== 动态加载自增计数器) return false;
+
+	//#region 文章编辑历史
+	// 正式文章链接到公开仓库的提交历史；私仓草稿预览通过 选项.编辑历史 指向草稿 Issue
+	const 编辑历史元素 = ce("span"),
+		编辑历史链接 = ce("a");
+	编辑历史链接.href =
+		选项.编辑历史?.地址 ||
+		`https://github.com/${github仓库}/commits/main/blog/${encodeURIComponent(
+			文章信息.id
+		)}/index.md`;
+	编辑历史链接.textContent = 选项.编辑历史?.文本 || "查看文章编辑历史";
+	编辑历史元素.className = "元数据";
+	编辑历史元素.append(编辑历史链接);
+	正文根元素?.append(编辑历史元素);
+	//#endregion
+
+	//#region 目录
+	渲染目录(右);
+	//#endregion
+
+	//#region 高亮
+	高亮代码(右);
+	//#endregion
+
+	//#region 收尾
+	显示或隐藏进度条(false);
+
+	// 阅读完成：文末哨兵进入视口即视为读完，每篇文章每次渲染只上报一次。
+	// 哨兵挂在正文容器上（评论区随后才追加，不会排在哨兵之前）
+	const 哨兵 = ce("div");
+	哨兵.style.height = "1px";
+	右.append(哨兵);
+	const 观察器 = new IntersectionObserver(条目 => {
+		if (!条目.some(项 => 项.isIntersecting)) return;
+		观察器.disconnect();
+		// 换页后正文已被替换，过期代次不再上报
+		if (代次 !== 动态加载自增计数器) return;
+		埋点("article-read-complete", { articleId: 文章信息.id });
+	});
+	观察器.observe(哨兵);
+	//#endregion
+
+	//#region 推荐文章
+	// 列表数据已在内存时同步插入，否则等请求完成后再按 #评论区 定位
+	渲染推荐文章(文章信息, 代次);
+	//#endregion
+
+	//#region 评论区
+	if (文章信息.issue) 渲染评论区(文章信息, 代次);
+	//#endregion
+	return true;
+}
+/**
+ * 生成文章目录并插入左栏，同时给正文标题添加点击跳转
+ * @param {HTMLElement} 右 - 正文容器
+ */
+function 渲染目录(右) {
+	let 目录 = ce("section"),
+		根列表 = ce("ul"),
+		// 列表栈: 列表栈[i] 为第 i+1 级的 ul, 栈顶为当前条目的插入位置
+		列表栈 = [根列表],
+		上一级别 = 1;
+	const 标题元素们 = 右.querySelectorAll("h1, h2, h3, h4, h5, h6"),
+		最小级别 = Math.min(...[...标题元素们].map(元素 => +元素.tagName[1]), 6);
+	for (const 元素 of 标题元素们) {
+		if (元素.id && !元素.className.includes("可固定") && !元素.querySelector("a")) {
+			元素.addEventListener("click", () => {
+				location.hash = 元素.id;
+			});
+			元素.classList.add("可固定");
+		}
+		// 以最小的标题级别为第 1 级, 换算当前标题的相对层级
+		const 级别 = +元素.tagName[1] - 最小级别 + 1;
+		if (级别 > 上一级别)
+			// 下潜: 为每一级创建子列表, 挂到上一层最后一个条目下
+			for (let i = 上一级别; i < 级别; i++) {
+				const 父列表 = 列表栈[列表栈.length - 1],
+					子列表 = ce("ul");
+				(父列表.lastElementChild || 父列表).append(子列表);
+				列表栈.push(子列表);
+			}
+		else if (级别 < 上一级别)
+			// 回退: 裁掉栈中更深层的列表
+			列表栈.length = 级别 + 1;
+		let li = ce("li"),
+			a = ce("a");
+		a.innerText = 获取纯文本(元素);
+		a.href = "#" + 元素.id;
+		li.append(a);
+		列表栈[列表栈.length - 1].append(li);
+		上一级别 = 级别;
+	}
+	目录.insertAdjacentHTML(
+		"afterbegin",
+		'<h2><svg class="小尺寸" data-icon="目录"></svg><span>目录</span></h2>'
+	);
+	目录.classList.add("目录");
+	目录.append(根列表);
+	qs("main > .左", true)?.append(目录);
+	渲染图标();
+}
+//#endregion
+
+//#region 文章交互脚本
+/**
+ * 提前发起文章交互资源的加载：样式立即插入 link，脚本立即 import，
+ * 正文挂载后再由 执行交互脚本 调用模块导出的 main。
+ * 加载失败只记录日志，不影响文章正文的展示
+ * @param {文章信息} 文章信息 当前文章信息
+ */
+function 预加载交互资源(文章信息) {
+	for (const 样式 of 文章信息.styles || [])
+		添加样式(样式).catch(错误 => console.error("文章样式加载失败:", 样式, 错误));
+	for (const 脚本 of 文章信息.scripts || []) 获取交互脚本模块(脚本);
+}
+/**
+ * 取得文章交互脚本模块：同一路径只 import 一次，重复调用复用同一个 Promise。
+ * 加载失败时清除缓存并 resolve 出 undefined，下次进入本文时可重试
+ * @param {string} 脚本 脚本的站点绝对路径
+ * @returns {Promise<any>}
+ */
+function 获取交互脚本模块(脚本) {
+	let 加载 = 交互脚本模块.get(脚本);
+	if (加载) return 加载;
+	加载 = import(脚本).catch(错误 => {
+		console.error("文章脚本加载失败:", 脚本, 错误);
+		交互脚本模块.delete(脚本);
+	});
+	交互脚本模块.set(脚本, 加载);
+	return 加载;
+}
+/**
+ * 执行当前文章声明的交互脚本：正文挂载后调用各模块导出的 main。
+ * 清理函数由脚本自行返回，留待换页时由 清理交互 执行；
+ * 期间插入的 link/script 不清理，样式与模块由 添加样式 / 动态 import 的缓存复用
+ * @param {文章信息} 文章信息
+ * @param {HTMLElement} 容器 正文容器
+ * @param {number} 动态加载自增计数器拷贝 发起渲染时的代次
+ * @returns {Promise<void>}
+ */
+async function 执行交互脚本(文章信息, 容器, 动态加载自增计数器拷贝) {
+	for (const 脚本 of 文章信息.scripts || []) {
+		const 模块 = await 获取交互脚本模块(脚本);
+		// 加载期间已换页：本次结果不再属于当前页面
+		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+		if (typeof 模块?.main !== "function") continue;
+		try {
+			const 清理 = await 模块.main({ 容器, 文章信息 });
+			// main 可能是异步的：等它 resolve 期间若已换页，只能就地收尾，不能再登记到清理列表
+			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) {
+				if (typeof 清理 === "function") 清理();
+				return;
+			}
+			if (typeof 清理 === "function") 交互清理函数列表.push(清理);
+		} catch (错误) {
+			console.error("文章脚本执行失败:", 脚本, 错误);
+			容器.dataset.交互失败 = "";
+		}
+	}
+}
+/**
+ * 逆序执行当前页面交互脚本留下的清理函数。
+ * 只回收脚本自己的状态（监听器、定时器等），不处理 link/script 标签
+ */
+function 清理交互() {
+	while (交互清理函数列表.length) {
+		const 清理 = 交互清理函数列表.pop();
+		try {
+			清理?.();
+		} catch (错误) {
+			console.error("文章脚本清理失败:", 错误);
+		}
+	}
+}
+//#endregion
+
+//#region 推荐文章
+/**
+ * 为当前文章挑选推荐文章：排除当前文章、隐藏文章与已归档文章，
+ * 按共同标签数降序、更新时间降序排列，不足 推荐文章数 时由最近更新的文章补齐
+ * @param {文章信息} 当前文章信息
+ * @param {文章信息[]} 文章列表
+ * @returns {{ 文章: 文章信息, 共同标签: string[] }[]}
+ */
+function 获取推荐文章列表(当前文章信息, 文章列表) {
+	const 当前标签 = new Set((当前文章信息.tags || []).filter(标签 => 标签 !== "已归档"));
+	return 文章列表
+		.filter(
+			文章 =>
+				文章.id !== 当前文章信息.id && !文章.hidden && !(文章.tags || []).includes("已归档")
+		)
+		.map(文章 => ({
+			文章,
+			共同标签: (文章.tags || []).filter(标签 => 标签 !== "已归档" && 当前标签.has(标签)),
+		}))
+		.sort(
+			(甲, 乙) =>
+				乙.共同标签.length - 甲.共同标签.length ||
+				new Date(乙.文章.updated).getTime() - new Date(甲.文章.updated).getTime() ||
+				甲.文章.id.localeCompare(乙.文章.id)
+		)
+		.slice(0, 推荐文章数);
+}
+/**
+ * 渲染「推荐文章」区块：按共同标签与更新时间挑出其他文章，插入在评论区之前。
+ * 请求失败或没有可推荐文章时静默跳过，不留空区块
+ * @param {文章信息} 当前文章信息
+ * @param {number} 动态加载自增计数器拷贝
+ * @returns {Promise<void>}
+ */
+async function 渲染推荐文章(当前文章信息, 动态加载自增计数器拷贝) {
+	const 右 = qs("main > .右", true);
+	if (!右) return;
+	let 文章列表 = 所有文章信息.length ? 所有文章信息 : 文章列表缓存;
+	try {
+		if (!文章列表) {
+			文章列表 = await 请求文章列表();
+			// 请求期间已换页，结果不再属于当前页面
+			if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+			文章列表缓存 = 文章列表;
+		}
+	} catch (e) {
+		console.error(e);
+		return;
+	}
+	const 推荐列表 = 获取推荐文章列表(当前文章信息, 文章列表);
+	if (!推荐列表.length) return;
+
+	const 容器 = ce("div"),
+		sect = ce("section");
+	容器.className = "横向卡片容器";
+	for (const [索引, { 文章, 共同标签 }] of 推荐列表.entries()) {
+		const a = ce("a"),
+			标题 = ce("b"),
+			描述 = ce("p"),
+			附加 = ce("span");
+		a.className = "推荐文章项";
+		a.href = `/blog/${文章.id}/`;
+		// 记录推荐点击：来源文章、目标文章、展示位次与共同标签，便于评估推荐效果
+		a.addEventListener("click", () => {
+			埋点("related-article-click", {
+				articleId: 当前文章信息.id,
+				targetId: 文章.id,
+				position: 索引 + 1,
+				sharedTags: 共同标签.join(" "),
+			});
+		});
+		标题.className = "推荐文章-标题";
+		标题.textContent = 文章.title || "无标题";
+		描述.className = "推荐文章-描述";
+		描述.textContent = 文章.desc_text || "";
+		附加.className = "元数据 推荐文章-附加信息";
+		附加.textContent = 共同标签.length ? `共同标签：${共同标签.join(" ")}` : "最近发布";
+		a.append(标题, 描述, 附加);
+		// 卡片较矮时文本会被省略号截断，悬停显示完整内容
+		for (const 子元素 of [标题, 描述, 附加]) 子元素.title = 子元素.innerText;
+		容器.append(a);
+	}
+	sect.id = "推荐文章";
+	sect.insertAdjacentHTML(
+		"afterbegin",
+		'<h2><svg class="小尺寸" data-icon="推荐"></svg><span>推荐文章</span></h2>'
+	);
+	sect.append(容器);
+
+	gd("推荐文章")?.remove();
+	// 数据异步返回时评论区可能已经渲染，插到它前面才能保证顺序
+	const 评论区 = gd("评论区");
+	if (评论区) 评论区.before(sect);
+	else 右.append(sect);
+	渲染图标();
+}
+//#endregion
+
+//#region 评论区
+/**
+ * 渲染评论区框架：标题、发表评论链接、评论列表容器、评论概况与「加载中」占位。
+ * 评论正文等评论区滚动接近视口时，才由 加载并渲染评论 请求并写入
+ * @param {文章信息} 当前文章信息
+ * @param {number} 动态加载自增计数器拷贝
+ */
+function 渲染评论区(当前文章信息, 动态加载自增计数器拷贝) {
+	const 右元素 = qs("main > .右", true),
+		issue = Number(当前文章信息.issue);
+	// issue 必须是有效的正整数，避免把非预期内容拼进链接
+	if (!右元素 || !Number.isInteger(issue) || issue <= 0) return;
+	const sect = ce("section"),
+		列表元素 = ce("div"),
+		概况元素 = ce("p");
+	/** @type {评论区上下文} */
+	const 上下文 = {
+		issue,
+		接口: `https://api.github.com/repos/${github仓库}/issues/${issue}/comments`,
+		动态加载自增计数器拷贝,
+		当前页: 1,
+		总页数: 0,
+		总条数: 0,
+		接口页缓存: new Map(),
+		请求代次: 0,
+		净化模块: null,
+		列表元素,
+		概况元素,
+		分页条: null,
+	};
+	sect.id = "评论区";
+	sect.innerHTML = `
+<h2>
+	<svg data-icon="评论" class="小尺寸"></svg>
+	<span>评论</span>
+</h2>
+<section>
+	<a
+		id="评论链接"
+		href="https://github.com/${github仓库}/issues/${issue}#issue-comment-box"
+	>在 GitHub 上发表评论</a>
+</section>`;
+	列表元素.id = "评论列表";
+	列表元素.className = "评论列表";
+	列表元素.append(创建评论占位("加载中"));
+	概况元素.className = "元数据 评论概况";
+	sect.append(列表元素, 概况元素);
+	右元素.append(sect);
+	渲染图标();
+
+	// 换页会重建评论区，先解除对上一篇文章评论区的观察
+	评论区观察器?.disconnect();
+	评论区观察器 = new IntersectionObserver(
+		/** @param {IntersectionObserverEntry[]} 条目列表 */
+		条目列表 => {
+			if (!条目列表.some(条目 => 条目.isIntersecting)) return;
+			评论区观察器?.disconnect();
+			评论区观察器 = null;
+			if (!sect.isConnected) return;
+			加载并渲染评论(上下文);
+		},
+		{ rootMargin: `${评论提前触发距离} 0px` }
+	);
+	评论区观察器.observe(sect);
+}
+/**
+ * 加载评论依赖并渲染第一页评论：仅在评论区滚动接近视口时由观察器调用
+ * @param {评论区上下文} 上下文
+ */
+async function 加载并渲染评论(上下文) {
+	try {
+		// 净化模块与 DOMPurify 并行加载，两者均在请求 GitHub API 之前完成
+		const [净化模块] = await Promise.all([
+			import("./purify-comments.js"),
+			添加脚本("/js/lib/purify.min.js"),
+		]);
+		if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+		上下文.净化模块 = 净化模块;
+		await 渲染评论页(上下文, 1);
+	} catch (e) {
+		处理评论加载失败(e, 上下文);
+	}
+}
+/**
+ * 请求并渲染某一页评论，同时更新评论概况与分页条
+ * @param {评论区上下文} 上下文
+ * @param {number} 页码 - 展示页码，1 表示最新一页
+ * @param {boolean} [需要滚动=false] - 切页后把评论列表顶部滚回视口
+ */
+async function 渲染评论页(上下文, 页码, 需要滚动 = false) {
+	const 代次 = ++上下文.请求代次,
+		列表元素 = 上下文.列表元素;
+	列表元素.replaceChildren(创建评论占位("加载中"));
+	try {
+		const { 评论列表, 总页数 } = await 请求评论页(上下文, 页码);
+		// 期间又切了页或换掉了正文，丢弃本次结果
+		if (代次 !== 上下文.请求代次) return;
+		if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+
+		const 新列表 = document.createDocumentFragment();
+		for (const 评论 of 评论列表) {
+			新列表.append(await 创建评论元素(评论, 上下文.净化模块));
+			// 逐条渲染期间用户又切了页，停止继续渲染旧页
+			if (代次 !== 上下文.请求代次) return;
+		}
+		if (!列表元素.isConnected) return;
+		// 还没有评论时给出引导，避免评论区只剩一片空白
+		列表元素.replaceChildren(
+			评论列表.length ? 新列表 : 创建评论占位("还没有评论，去 GitHub 发表第一条评论吧")
+		);
+		上下文.当前页 = 页码;
+		更新评论概况(上下文);
+
+		// 分页条固定在评论区末尾；只有一页时不需要翻页
+		if (总页数 > 1) {
+			if (!上下文.分页条) {
+				上下文.分页条 = 创建分页条({
+					当前页: 页码,
+					总页数,
+					跳转: 目标页 => 渲染评论页(上下文, 目标页, true),
+					标题列表: ["转到最新一页", "较新的评论", "较旧的评论", "转到最早一页"],
+					边界提示: ["已经是最新的评论", "已经是最早的评论"],
+				});
+				上下文.分页条.元素.classList.add("评论分页");
+				上下文.概况元素.after(上下文.分页条.元素);
+				// 分页条的图标占位是评论区渲染完成后才插入的，此前对评论区调用的 渲染图标 扫不到它，
+				// 必须单独补一次，否则分页按钮里只剩空的 svg 占位
+				渲染图标({
+					要渲染图标的元素: 上下文.分页条.元素.getElementsByTagName("svg"),
+				});
+			}
+			上下文.分页条.更新(页码, 总页数);
+		}
+
+		// 高亮
+		await 高亮代码(列表元素);
+		if (需要滚动) 滚动到可见区域("#评论区");
+	} catch (e) {
+		处理评论加载失败(e, 上下文);
+	}
+}
+/**
+ * 请求指定展示页码的评论。
+ * GitHub 的 issue 评论接口固定按 ID 升序返回、不支持 sort/direction，
+ * 因此展示页码不能直接换算成接口页码：先由总条数逆推出该页评论在接口里的全局下标区间，
+ * 再取覆盖该区间的接口页（最多两页）切片并倒序，使第 1 页正好是最新的 每页评论数 条。
+ * 已请求过的接口页会缓存，来回翻页不重复下载
+ * @param {评论区上下文} 上下文
+ * @param {number} 页码 - 展示页码，1 表示最新一页
+ * @returns {Promise<{ 评论列表: any[], 总页数: number }>}
+ */
+async function 请求评论页(上下文, 页码) {
+	/**
+	 * @param {number} 接口页码
+	 * @returns {Promise<Response>}
+	 */
+	const 请求页 = async 接口页码 => {
+		const res = await fetch(`${上下文.接口}?per_page=${每页评论数}&page=${接口页码}`);
+		// GitHub API 在限流、异常等情况下返回非 2xx，统一抛错交由调用方渲染提示
+		if (!res.ok) throw new Error("评论请求失败, 状态码: " + res.status);
+		return res;
+	};
+	/**
+	 * @param {Response} res
+	 * @returns {Promise<any[]>}
+	 */
+	const 解析评论数组 = res =>
+		new Promise(resolve => {
+			延迟执行("关键任务完成", () => resolve(res.json()), 3);
+		}).then(j => (Array.isArray(j) ? j : []));
+
+	// 首次请求顺带确定总条数：Link 头的 rel="last" 即接口末页，配合末页条数即可算出精确总数
+	if (!上下文.总条数) {
+		const 首页响应 = await 请求页(1),
+			首页评论 = await 解析评论数组(首页响应),
+			末页页码 = 解析评论末页页码(首页响应.headers.get("Link")) || 1;
+		上下文.接口页缓存.set(1, 首页评论);
+		if (末页页码 === 1) 上下文.总条数 = 首页评论.length;
+		else {
+			const 末页评论 = await 解析评论数组(await 请求页(末页页码));
+			上下文.接口页缓存.set(末页页码, 末页评论);
+			上下文.总条数 = (末页页码 - 1) * 每页评论数 + 末页评论.length;
+		}
+		// 评论区为空时也保留 1 页，避免出现「共 0 页」
+		上下文.总页数 = Math.max(1, Math.ceil(上下文.总条数 / 每页评论数));
+	}
+
+	// 展示页码 1 对应接口里最新的 每页评论数 条，因此逆推出全局下标区间 [起点, 终点)
+	const 终点 = Math.max(0, 上下文.总条数 - (页码 - 1) * 每页评论数),
+		起点 = Math.max(0, 终点 - 每页评论数),
+		首个接口页码 = Math.floor(起点 / 每页评论数) + 1,
+		末个接口页码 = Math.floor((终点 - 1) / 每页评论数) + 1;
+	/** @type {any[]} */
+	const 原始评论 = [];
+	for (let 接口页码 = 首个接口页码; 接口页码 <= 末个接口页码; 接口页码++) {
+		let 该页评论 = 上下文.接口页缓存.get(接口页码);
+		if (!该页评论) {
+			该页评论 = await 解析评论数组(await 请求页(接口页码));
+			上下文.接口页缓存.set(接口页码, 该页评论);
+		}
+		原始评论.push(...该页评论);
+	}
+	// 原始评论的首条对应第 首个接口页码 页的首条，据此把全局下标换算成数组下标
+	const 首条全局下标 = (首个接口页码 - 1) * 每页评论数,
+		// 页内倒序：越靠后的评论越新，排在越前面
+		评论列表 = 原始评论.slice(起点 - 首条全局下标, 终点 - 首条全局下标).reverse();
+	return { 评论列表, 总页数: 上下文.总页数 };
+}
+/**
+ * 从 GitHub API 的 Link 响应头中取出最后一页的页码
+ * @param {string | null} link - Link 响应头，如 `<...page=2>; rel="next", <...page=3>; rel="last"`
+ * @returns {number} 末页页码；没有分页（只有一页）时为 0
+ */
+function 解析评论末页页码(link) {
+	for (const 片段 of (link || "").split(",")) {
+		const 匹配 = 片段.match(末页页码正则);
+		if (匹配) return Number(匹配[1]);
+	}
+	return 0;
+}
+/**
+ * 创建评论区的文字占位
+ * @param {string} 文本
+ * @returns {HTMLElement}
+ */
+function 创建评论占位(文本) {
+	const 占位 = ce("p");
+	占位.className = "评论占位";
+	占位.textContent = 文本;
+	return 占位;
+}
+/**
+ * 更新评论概况：共 N 条评论与指向 GitHub 全部评论的链接
+ * @param {评论区上下文} 上下文
+ */
+function 更新评论概况(上下文) {
+	const 全部评论链接 = ce("a");
+	全部评论链接.href = `https://github.com/${github仓库}/issues/${上下文.issue}`;
+	全部评论链接.textContent = "前往 GitHub 查看全部评论";
+	上下文.概况元素.replaceChildren(`共 ${上下文.总条数} 条评论，`, 全部评论链接);
+}
+/**
+ * 创建单条评论元素
+ * @param {any} 评论 - GitHub 评论接口返回的单项
+ * @param {any} 净化模块 - purify-comments.js 模块
+ * @returns {Promise<HTMLElement>}
+ */
+async function 创建评论元素(评论, 净化模块) {
+	// 评论数据来自 GitHub API，属不可信输入：文本一律 textContent，链接一律属性赋值，不拼接 HTML
+	// 用户被删除时 user 可能为 null，按已注销用户兜底
+	const 用户 = 评论.user,
+		用户主页 = 解析GitHub链接(用户?.html_url || ""),
+		头像地址 = 解析GitHub链接(用户?.avatar_url || ""),
+		评论元素 = ce("article"),
+		用户信息 = ce("a"),
+		头像 = ce("img"),
+		用户名 = ce("span"),
+		用户名文本 = ce("span"),
+		正文 = ce("div"),
+		元数据 = ce("span"),
+		创建时间 = ce("time"),
+		更新时间 = ce("time");
+	评论元素.className = "评论";
+
+	用户信息.className = "用户信息";
+	if (用户主页) {
+		用户信息.href = 用户主页;
+		用户信息.setAttribute("rel", "author");
+	}
+	头像.className = "头像 小尺寸";
+	头像.alt = (用户?.login || "已注销用户") + "的头像";
+	if (头像地址) 头像.src = 头像地址;
+	用户名.className = "用户名";
+	用户名文本.textContent = 用户?.login || "已注销用户";
+	用户名.append(用户名文本);
+	用户信息.append(头像, 用户名);
+
+	正文.className = "评论正文";
+	// @ts-ignore DOMPurify 由动态脚本注入
+	const 片段 = 净化模块.净化评论HTML(DOMPurify, 评论.body);
+	// 评论里的公式与文章同一套渲染：片段尚未插入文档，渲染完再挂载，避免先显示 TeX 源码
+	await 渲染数学(片段);
+	正文.append(片段);
+
+	元数据.className = "元数据";
+	创建时间.dateTime = 评论.created_at;
+	创建时间.textContent = new Date(评论.created_at).toLocaleString();
+	更新时间.dateTime = 评论.updated_at;
+	更新时间.textContent = new Date(评论.updated_at).toLocaleString();
+	元数据.append("发表于: ", 创建时间, " 更新于: ", 更新时间);
+	评论元素.append(用户信息, 正文, 元数据);
+
+	// 表情反应
+	const 表情映射 = {
+		"+1": "👍",
+		"-1": "👎",
+		laugh: "😀",
+		hooray: "🎉",
+		confused: "😕",
+		heart: "❤️",
+		rocket: "🚀",
+		eyes: "👀",
+	};
+	let 反应文本 = "";
+	for (const [名称, 表情] of Object.entries(表情映射)) {
+		const 数量 = 评论.reactions?.[名称];
+		if (数量) 反应文本 += 表情 + ": " + 数量 + " ";
+	}
+	if (反应文本) {
+		const 反应 = ce("span");
+		反应.className = "元数据";
+		反应.textContent = 反应文本;
+		评论元素.append(反应);
+	}
+
+	return 评论元素;
+}
+/**
+ * 评论加载失败时的兜底：在评论列表区渲染提示信息，并给出指向 GitHub Issue 的链接
+ * @param {unknown} e - 失败原因，仅用于控制台输出
+ * @param {评论区上下文} 上下文
+ */
+function 处理评论加载失败(e, 上下文) {
+	console.error(e);
+	// 加载期间已切换页面则放弃渲染，避免污染新页面
+	if (上下文.动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+	if (!上下文.列表元素.isConnected) return;
+	const 失败提示 = ce("p"),
+		评论链接 = ce("a");
+	评论链接.href = `https://github.com/${github仓库}/issues/${上下文.issue}`;
+	评论链接.textContent = "前往 GitHub 查看评论";
+	失败提示.append("评论加载失败，可能是网络异常或 GitHub 接口访问受限，", 评论链接, "。");
+	上下文.列表元素.replaceChildren(失败提示);
+}
+//#endregion
+
+//#region 博客列表页
 /**
  * @param {URL} u
  */
@@ -1331,7 +1290,7 @@ async function 渲染文章列表(u) {
 
 				//#region 设置大小和懒加载、文字选中优化
 				for (const img of arti.getElementsByTagName("img")) {
-					const m = img.alt.match(/^s:[0-9]+(\.[0-9]+)?x[0-9]+(\.[0-9]+)?/gi);
+					const m = img.alt.match(图片尺寸正则);
 					if (!m) continue;
 					img.alt = img.alt.replace(m[0], "");
 					img.loading = "lazy";
@@ -1488,26 +1447,87 @@ async function 渲染文章列表(u) {
 		.catch(处理文章列表加载失败);
 }
 /**
- * @param {(value: void | PromiseLike<void>) => void} resolve
+ * 后台静默拉取最新文章列表：成功则更新内存缓存；若出现了缓存中没有的新文章，弹横幅提示刷新
+ * @param {number} 动态加载自增计数器拷贝
  */
-function 重定向到博文(resolve) {
-	//#region 旧版 ?id= 参数重定向到新路径
-	const u = new URL(location.href),
-		id = u.searchParams.get("id"),
-		动态加载 = _global["main.js"]?.()?.动态加载;
-
-	if (id) {
-		const 需要重定向到 = `/blog/${id}/`;
-		if (动态加载) {
-			resolve();
-			setTimeout(() => 动态加载({ href: 需要重定向到, replaceState: true }), 0);
-		} else location.href = 需要重定向到;
-		return true;
+async function 静默更新文章列表(动态加载自增计数器拷贝) {
+	try {
+		const res = await fetch("/json/blog.json");
+		if (!res.ok) throw new Error("状态码异常");
+		const 最新文章列表 = /** @type {Array<文章信息>} */ (await res.json());
+		// 拉取期间已切换页面，结果不再属于当前页面，直接丢弃
+		if (动态加载自增计数器拷贝 !== 动态加载自增计数器) return;
+		// 先读后写，避免并发调用时误判出新文章
+		const 缓存文章id = new Set((文章列表缓存 || []).map(文章 => 文章.id));
+		文章列表缓存 = 最新文章列表;
+		// hidden 文章不对外展示，不计入新博文
+		if (最新文章列表.some(文章 => !文章.hidden && !缓存文章id.has(文章.id)))
+			添加横幅('刚刚有新博文发布，<a href="/blog.html">点击这里</a>刷新');
+	} catch (e) {
+		console.error(e);
 	}
-	return false;
-	//#endregion
 }
+/**
+ * 请求文章列表数据：拉取 /json/blog.json，并把 json 解析推迟到 DOMContentLoaded 高优任务之后
+ * @returns {Promise<Array<文章信息>>} 文章列表
+ */
+async function 请求文章列表() {
+	const res = await fetch("/json/blog.json");
+	if (!res.ok) throw new Error("状态码异常");
+	return /** @type {Array<文章信息>} */ (
+		await new Promise(resolve => {
+			延迟执行("DOMContentLoaded", () => resolve(res.json()), 0);
+		})
+	);
+}
+/**
+ * 文章列表加载或渲染失败时的兜底：阻止搜索引擎收录、隐藏进度条并提示重试
+ * @param {unknown} e
+ */
+function 处理文章列表加载失败(e) {
+	console.error(e);
+	阻止搜索引擎收录();
+	显示或隐藏进度条(false);
+	gd("正在加载文章提示")?.remove();
+	gd("列表加载失败")?.classList.add("显示");
+}
+/**
+ * 生成博客列表某一页的地址：保留标签筛选，第 1 页省略 page 参数
+ * @param {number} 页码
+ * @param {string | null} 限定标签
+ * @returns {string}
+ */
+function 生成分页地址(页码, 限定标签) {
+	const 地址 = new URL("/blog.html", location.href);
+	if (限定标签) 地址.searchParams.set("tag", 限定标签);
+	if (页码 > 1) 地址.searchParams.set("page", String(页码));
+	return 地址.href;
+}
+/**
+ * 解析地址栏里的页码：非数字、小于 1 时按第 1 页处理，超出末页时收敛到末页
+ * @param {string | null} 值 - ?page= 的原始值
+ * @param {number} 总页数
+ * @returns {number}
+ */
+function 解析页码(值, 总页数) {
+	const 页码 = Number(值);
+	if (!Number.isInteger(页码) || 页码 < 1) return 1;
+	return Math.min(页码, 总页数);
+}
+/**
+ * 跳到指定页：优先走动态加载，main.js 未注册时整页跳转
+ * @param {number} 页码
+ * @param {string | null} 限定标签
+ */
+function 跳转到分页(页码, 限定标签) {
+	const 地址 = 生成分页地址(页码, 限定标签),
+		动态加载 = _global["main.js"]?.()?.动态加载;
+	if (动态加载) 动态加载({ href: 地址 });
+	else location.href = 地址;
+}
+//#endregion
 
+//#region 草稿预览
 /**
  * 渲染私仓草稿预览：/blog.html?issue=n 时由 _main 调用，延迟加载预览模块
  * @param {string} 原始编号 - 地址栏 issue 参数原始值
@@ -1516,7 +1536,7 @@ async function 渲染草稿预览(原始编号) {
 	const 右 = qs("main > .右", true);
 	if (!右) return;
 	const 动态加载自增计数器拷贝 = 动态加载自增计数器;
-	if (!/^[1-9]\d*$/.test(原始编号) || !Number.isSafeInteger(Number(原始编号))) {
+	if (!正整数正则.test(原始编号) || !Number.isSafeInteger(Number(原始编号))) {
 		const 错误区 = ce("section"),
 			标题 = ce("h2"),
 			说明 = ce("p"),
@@ -1542,14 +1562,17 @@ async function 渲染草稿预览(原始编号) {
 			动态加载自增计数器拷贝,
 			渲染正文: async (文章信息, 源文本, 拷贝, 选项) => {
 				if (拷贝 !== 动态加载自增计数器) return false;
-				await 渲染文章(文章信息, {
-					源文本,
-					占位: 选项.正文占位,
+				const 代次 = 动态加载自增计数器,
+					右元素 = qs("main > .右", true);
+				if (!右元素) return false;
+				const 正文元素 = 构建正文元素(源文本, 文章信息);
+				await 选项.处理正文元素?.(正文元素);
+				if (代次 !== 动态加载自增计数器) return false;
+				if (!(await 挂载正文元素(正文元素, 代次, 选项.正文占位))) return false;
+				return 渲染文章后处理(右元素, 正文元素, 文章信息, 代次, {
 					编辑历史: 选项.编辑历史,
-					处理正文元素: 选项.处理正文元素,
 					更新页面标题: 选项.更新页面标题,
 				});
-				return true;
 			},
 		});
 	} catch (e) {
@@ -1561,9 +1584,7 @@ async function 渲染草稿预览(原始编号) {
 			说明 = ce("p"),
 			返回链接 = ce("a");
 		标题.textContent = "草稿预览加载失败";
-		说明.append(
-			`预览模块加载或执行失败：${e instanceof Error ? e.message : String(e)}。`
-		);
+		说明.append(`预览模块加载或执行失败：${e instanceof Error ? e.message : String(e)}。`);
 		返回链接.href = "/blog.html";
 		返回链接.textContent = "返回博客列表";
 		说明.append(" ", 返回链接);
@@ -1571,8 +1592,29 @@ async function 渲染草稿预览(原始编号) {
 		右.replaceChildren(错误区);
 	}
 }
+//#endregion
 
-let 入口函数首次调用 = false;
+//#region 入口与事件
+/**
+ * @param {(value: void | PromiseLike<void>) => void} resolve
+ */
+function 重定向到博文(resolve) {
+	//#region 旧版 ?id= 参数重定向到新路径
+	const u = new URL(location.href),
+		id = u.searchParams.get("id"),
+		动态加载 = _global["main.js"]?.()?.动态加载;
+
+	if (id) {
+		const 需要重定向到 = `/blog/${id}/`;
+		if (动态加载) {
+			resolve();
+			setTimeout(() => 动态加载({ href: 需要重定向到, replaceState: true }), 0);
+		} else location.href = 需要重定向到;
+		return true;
+	}
+	return false;
+	//#endregion
+}
 /** @returns {Promise<void>} */
 export async function main(/** @type {String} */ 路径) {
 	return new Promise(async (resolve, reject) => {
@@ -1584,7 +1626,6 @@ export async function main(/** @type {String} */ 路径) {
 		_main().finally(resolve);
 	});
 }
-
 // 绕过 main.js，尽快渲染文章列表或文章页
 async function _main() {
 	确保公式样式();
@@ -1617,9 +1658,11 @@ async function _main() {
 		数学扩展.注册数学扩展(marked, { 渲染公式: 数学扩展.创建待渲染公式 });
 	}
 
-	if (当前文章信息) 渲染文章(当前文章信息);
+	if (当前文章信息) 渲染当前文章页(当前文章信息);
 	else if (获取清理后一级路径() === "/blog" && !旧版id)
 		草稿预览参数 !== null ? 渲染草稿预览(草稿预览参数) : 渲染文章列表(U);
+
+	// 重定向到博文 见 main()
 }
 _main();
 
@@ -1640,6 +1683,7 @@ addEventListener("URL发生变化", () => {
 		});
 	}
 });
+//#endregion
 
 _global["blog.js"] = () => ({
 	所有文章信息,
