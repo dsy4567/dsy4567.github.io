@@ -6,11 +6,14 @@
  * - 只能手动运行：pnpm run issue-to-blog -- <Issue 编号>（等价于 node tools/issue-to-blog.js <Issue 编号>）
  * - Issue 通过 gh CLI 获取：开发机使用本机 gh 登录，Actions 通过 GH_TOKEN 环境变量鉴权
  * - 本脚本不负责推送，推送由 Actions workflow 在构建成功后执行
+ * - 命中白名单的图片链接（GitHub 图床、amazonaws.com 等）会下载到 blog/<id>/img/ 并改写为站内路径，其余保留外链
  */
 
+const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync, spawnSync } = require("node:child_process");
+const axios = require("axios");
 const { 解析文章元数据 } = require("../js/lib/issue-meta.js");
 
 // ==================== 配置 ====================
@@ -26,6 +29,21 @@ const CONFIG = {
 	禁止标签: "已锁定",
 	/** 正文最大字符数，防止误贴超大内容 */
 	最大正文长度: 200000,
+	/** 单张转储图片大小上限（字节），默认 3MB */
+	图片大小上限: 3 * 1024 * 1024,
+	/** 图片下载超时（毫秒） */
+	图片下载超时: 30 * 1000,
+	/** 图片下载最大重定向次数 */
+	图片最大重定向次数: 5,
+	/**
+	 * 图片转储白名单：仅命中者下载为站内文件，未命中保留原外链。
+	 * 主机以 *. 开头时匹配其子域；路径前缀可选。
+	 */
+	图片白名单: [
+		{ 主机: "github.com", 路径前缀: "/user-attachments/" },
+		{ 主机: "*.githubusercontent.com" },
+		{ 主机: "*.amazonaws.com" },
+	],
 };
 
 const 项目根目录 = path.resolve(__dirname, "../");
@@ -70,6 +88,32 @@ function 获取Issue(编号) {
 	} catch (_错误) {
 		throw new Error(`gh api 返回的 Issue #${编号} 不是合法 JSON`);
 	}
+}
+
+// ==================== GitHub 令牌 ====================
+
+/** 缓存的令牌查询结果，undefined 表示尚未查询，null 表示不可用 */
+let 缓存的GitHub令牌 = /** @type {string | null | undefined} */ (undefined);
+
+/**
+ * 获取访问 GitHub 图床所需的令牌：优先环境变量，其次本机 gh 登录态
+ * @returns {string | null} 令牌，不可用时为 null
+ */
+function 获取GitHub令牌() {
+	if (缓存的GitHub令牌 !== undefined) return 缓存的GitHub令牌;
+	const 环境令牌 = process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+	if (环境令牌) return (缓存的GitHub令牌 = 环境令牌);
+	try {
+		// 只取标准输出：gh 会在标准错误输出令牌过期提醒，不需要展示
+		缓存的GitHub令牌 =
+			execFileSync("gh", ["auth", "token"], {
+				encoding: "utf-8",
+				stdio: ["ignore", "pipe", "ignore"],
+			}).trim() || null;
+	} catch {
+		缓存的GitHub令牌 = null;
+	}
+	return 缓存的GitHub令牌;
 }
 
 // ==================== 条件检查 ====================
@@ -173,9 +217,9 @@ function 读取文章元数据(路径) {
  * @param {any} issue - gh API 返回的 Issue
  * @param {文章元数据字段} 元数据 - 解析后的元数据
  * @param {string} 正文 - 去掉元数据块后的 Markdown 正文
- * @returns {{ 流程: "发布" | "更新", 文章id: string } | null} null 表示无更新而跳过
+ * @returns {Promise<{ 流程: "发布" | "更新", 文章id: string } | null>} null 表示无更新而跳过
  */
-function 转换文章(issue编号, issue, 元数据, 正文) {
+async function 转换文章(issue编号, issue, 元数据, 正文) {
 	const 文章id = 元数据.id;
 	const 文章目录 = path.join(博客目录, 文章id);
 	const mdPath = path.join(文章目录, "index.md");
@@ -198,6 +242,13 @@ function 转换文章(issue编号, issue, 元数据, 正文) {
 		}
 	}
 
+	const { 正文: 转储后正文, 封面: 转储后封面 } = await 转储图片(
+		文章id,
+		文章目录,
+		正文,
+		元数据.cover
+	);
+
 	/** @type {Record<string, any>} */
 	const 新元数据 = {};
 	if (!目录已存在) {
@@ -209,7 +260,7 @@ function 转换文章(issue编号, issue, 元数据, 正文) {
 		新元数据.issue = 元数据.comment_issue ?? null;
 		新元数据.tags = 元数据.tags ?? [];
 		if (元数据.hidden) 新元数据.hidden = true;
-		if (元数据.cover !== undefined) 新元数据.cover = 元数据.cover;
+		if (元数据.cover !== undefined) 新元数据.cover = 转储后封面;
 		if (元数据.url !== undefined) 新元数据.url = 元数据.url;
 		if (元数据.scripts !== undefined) 新元数据.scripts = 元数据.scripts;
 		if (元数据.styles !== undefined) 新元数据.styles = 元数据.styles;
@@ -219,7 +270,7 @@ function 转换文章(issue编号, issue, 元数据, 正文) {
 		// 更新只覆盖元数据块中明确给出的托管字段；$schema、date、updated 与本地交互资源保持不动
 		if (元数据.tags !== undefined) 新元数据.tags = 元数据.tags;
 		if (元数据.comment_issue !== undefined) 新元数据.issue = 元数据.comment_issue;
-		if (元数据.cover !== undefined) 新元数据.cover = 元数据.cover;
+		if (元数据.cover !== undefined) 新元数据.cover = 转储后封面;
 		if (元数据.hidden === true) 新元数据.hidden = true;
 		else if (元数据.hidden === false) delete 新元数据.hidden;
 		if (元数据.url !== undefined) 新元数据.url = 元数据.url;
@@ -228,7 +279,7 @@ function 转换文章(issue编号, issue, 元数据, 正文) {
 	}
 
 	const 流程 = 目录已存在 ? "更新" : "发布";
-	const md内容 = `${正文.trimEnd()}\n`;
+	const md内容 = `${转储后正文.trimEnd()}\n`;
 	const json内容 = 序列化文章元数据(新元数据);
 
 	fs.mkdirSync(文章目录, { recursive: true });
@@ -239,6 +290,392 @@ function 转换文章(issue编号, issue, 元数据, 正文) {
 
 	console.log(`${流程}文章源文件：blog/${文章id}/index.md、article.json`);
 	return { 流程, 文章id };
+}
+
+// ==================== 图片转储 ====================
+
+/** 常见图片类型对应的扩展名 */
+const 内容类型扩展名 = {
+	"image/jpeg": ".jpg",
+	"image/png": ".png",
+	"image/gif": ".gif",
+	"image/webp": ".webp",
+	"image/avif": ".avif",
+	"image/svg+xml": ".svg",
+	"image/bmp": ".bmp",
+	"image/x-icon": ".ico",
+	"image/vnd.microsoft.icon": ".ico",
+	"image/tiff": ".tiff",
+};
+/** 已带图片扩展名的文件名（无需再按 Content-Type 补扩展名） */
+const 图片扩展名正则 = /\.(?:jpe?g|jfif|png|gif|webp|avif|svg|bmp|ico|tiff?)$/i;
+/** Markdown 图片语法 ![alt](url "title")，分组：前缀 / 地址 / 后缀 */
+const Markdown图片正则 = /(!\[[^\]]*\]\(\s*)(<[^>]+>|[^\s)]+)((?:\s+(?:"[^"]*"|'[^']*'))?\s*\))/g;
+/** HTML 图片标签的 src 属性，分组：前缀 / 引号 / 地址 */
+const HTML图片正则 = /(<img\b[^>]*?\bsrc\s*=\s*)(["']?)([^"'\s>]+)/gi;
+
+/**
+ * 判断图片地址是否命中转储白名单
+ * @param {string} 地址 - 图片 URL
+ * @returns {boolean}
+ */
+function 命中白名单(地址) {
+	let url;
+	try {
+		url = new URL(地址);
+	} catch {
+		return false;
+	}
+	if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+	const 主机 = url.hostname.toLowerCase();
+	return CONFIG.图片白名单.some(规则 => {
+		if (规则.主机.startsWith("*.")) {
+			if (!主机.endsWith(规则.主机.slice(1).toLowerCase())) return false;
+		} else if (主机 !== 规则.主机.toLowerCase()) return false;
+		return 规则.路径前缀 ? url.pathname.startsWith(规则.路径前缀) : true;
+	});
+}
+
+/**
+ * 判断该图片地址是否需要携带 GitHub 令牌：私有仓库的 Issue 附件匿名访问会 404，
+ * 而跳转后的 S3 预签名地址本身带鉴权信息，不能再附加 Authorization
+ * @param {string} 地址 - 图片 URL
+ * @returns {boolean}
+ */
+function 需要图片鉴权(地址) {
+	let 主机;
+	try {
+		主机 = new URL(地址).hostname.toLowerCase();
+	} catch {
+		return false;
+	}
+	return 主机 === "github.com" || 主机.endsWith(".githubusercontent.com");
+}
+
+/**
+ * 按围栏代码块拆分文本：代码块行整段标记为代码，不参与图片链接处理
+ * @param {string} 文本 - Markdown 文本
+ * @returns {{ 文本: string, 是代码: boolean }[]}
+ */
+function 拆分围栏代码块(文本) {
+	/** @type {{ 文本: string, 是代码: boolean }[]} */
+	const 片段列表 = [];
+	let 普通文本 = "";
+	let 围栏 = "";
+	const 行列表 = 文本.split("\n");
+	for (let 索引 = 0; 索引 < 行列表.length; 索引++) {
+		const 行 = 行列表[索引];
+		const 换行 = 索引 < 行列表.length - 1 ? "\n" : "";
+		const 开头匹配 = /^[ \t]{0,3}(`{3,}|~{3,})/.exec(行);
+		if (!围栏) {
+			if (!开头匹配) {
+				普通文本 += 行 + 换行;
+				continue;
+			}
+			if (普通文本) {
+				片段列表.push({ 文本: 普通文本, 是代码: false });
+				普通文本 = "";
+			}
+			围栏 = 开头匹配[1];
+			片段列表.push({ 文本: 行 + 换行, 是代码: true });
+		} else {
+			片段列表.push({ 文本: 行 + 换行, 是代码: true });
+			const 结束匹配 = /^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/.exec(行);
+			if (结束匹配 && 结束匹配[1][0] === 围栏[0] && 结束匹配[1].length >= 围栏.length)
+				围栏 = "";
+		}
+	}
+	if (普通文本) 片段列表.push({ 文本: 普通文本, 是代码: false });
+	return 片段列表;
+}
+
+/**
+ * 按行内代码拆分文本：成对反引号包裹的内容标记为代码
+ * @param {string} 文本 - 非围栏代码块文本
+ * @returns {{ 文本: string, 是代码: boolean }[]}
+ */
+function 拆分行内代码(文本) {
+	/** @type {{ 文本: string, 是代码: boolean }[]} */
+	const 片段列表 = [];
+	let 起始 = 0;
+	let 索引 = 0;
+	while (索引 < 文本.length) {
+		if (文本[索引] !== "`") {
+			索引++;
+			continue;
+		}
+		let 反引号数 = 1;
+		while (文本[索引 + 反引号数] === "`") 反引号数++;
+		let 结束位置 = -1;
+		let 查找位置 = 索引 + 反引号数;
+		while (查找位置 < 文本.length) {
+			if (文本[查找位置] !== "`") {
+				查找位置++;
+				continue;
+			}
+			let 结束反引号数 = 1;
+			while (文本[查找位置 + 结束反引号数] === "`") 结束反引号数++;
+			if (结束反引号数 === 反引号数) {
+				结束位置 = 查找位置;
+				break;
+			}
+			查找位置 += 结束反引号数;
+		}
+		if (结束位置 === -1) {
+			// 未配对的反引号按普通文本处理
+			索引 += 反引号数;
+			continue;
+		}
+		if (索引 > 起始) 片段列表.push({ 文本: 文本.slice(起始, 索引), 是代码: false });
+		片段列表.push({ 文本: 文本.slice(索引, 结束位置 + 反引号数), 是代码: true });
+		索引 = 结束位置 + 反引号数;
+		起始 = 索引;
+	}
+	if (起始 < 文本.length) 片段列表.push({ 文本: 文本.slice(起始), 是代码: false });
+	return 片段列表;
+}
+
+/**
+ * 仅对非代码文本执行处理，围栏代码块与行内代码原样保留
+ * @param {string} 文本 - Markdown 文本
+ * @param {(片段: string) => string} 处理函数 - 非代码片段处理函数
+ * @returns {string}
+ */
+function 处理非代码文本(文本, 处理函数) {
+	let 结果 = "";
+	for (const 围栏片段 of 拆分围栏代码块(文本)) {
+		if (围栏片段.是代码) {
+			结果 += 围栏片段.文本;
+			continue;
+		}
+		for (const 行内片段 of 拆分行内代码(围栏片段.文本))
+			结果 += 行内片段.是代码 ? 行内片段.文本 : 处理函数(行内片段.文本);
+	}
+	return 结果;
+}
+
+/**
+ * 收集正文中出现的图片地址（忽略代码块与行内代码）
+ * @param {string} 正文 - Markdown 正文
+ * @returns {Set<string>}
+ */
+function 收集图片地址(正文) {
+	/** @type {Set<string>} */
+	const 地址集合 = new Set();
+	处理非代码文本(正文, 片段 => {
+		for (const 匹配 of 片段.matchAll(Markdown图片正则)) {
+			const 地址 = 匹配[2];
+			地址集合.add(地址.startsWith("<") && 地址.endsWith(">") ? 地址.slice(1, -1) : 地址);
+		}
+		for (const 匹配 of 片段.matchAll(HTML图片正则)) 地址集合.add(匹配[3]);
+		return 片段;
+	});
+	return 地址集合;
+}
+
+/**
+ * 按映射改写正文中的图片地址（忽略代码块与行内代码）
+ * @param {string} 正文 - Markdown 正文
+ * @param {Map<string, string>} 地址映射 - 原地址 → 新地址
+ * @returns {string}
+ */
+function 改写图片地址(正文, 地址映射) {
+	return 处理非代码文本(正文, 片段 => {
+		const 替换后 = 片段.replace(Markdown图片正则, (整体, 前缀, 地址, 后缀) => {
+			const 裸地址 = 地址.startsWith("<") && 地址.endsWith(">") ? 地址.slice(1, -1) : 地址;
+			const 新地址 = 地址映射.get(裸地址);
+			if (!新地址) return 整体;
+			if (裸地址 !== 地址) return `${前缀}<${新地址}>${后缀}`;
+			return `${前缀}${新地址}${后缀}`;
+		});
+		return 替换后.replace(
+			HTML图片正则,
+			(整体, 前缀, 引号, 地址) => `${前缀}${引号}${地址映射.get(地址) ?? 地址}`
+		);
+	});
+}
+
+/**
+ * 从图片地址生成基础文件名：保留 URL 末段可读名称并清洗非法字符，无可用名称时用地址哈希
+ * @param {string} 地址 - 图片 URL
+ * @returns {string}
+ */
+function 取图片基础名(地址) {
+	const url = new URL(地址);
+	let 名称 = url.pathname.split("/").pop() || "";
+	try {
+		名称 = decodeURIComponent(名称);
+	} catch {}
+	名称 = 名称.replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^\.+/, "").replace(/-+/g, "-");
+	if (名称.length > 80) {
+		const 扩展名 = path.extname(名称);
+		名称 = 名称.slice(0, 80 - 扩展名.length) + 扩展名;
+	}
+	return 名称 || crypto.createHash("sha256").update(地址).digest("hex").slice(0, 16);
+}
+
+/**
+ * 按 Content-Type 为缺少扩展名的文件名补全扩展名
+ * @param {string} 基础名 - 清洗后的基础文件名
+ * @param {string} 内容类型 - 响应的 Content-Type
+ * @returns {string}
+ */
+function 补全图片扩展名(基础名, 内容类型) {
+	if (图片扩展名正则.test(基础名)) return 基础名;
+	const 类型 = 内容类型.split(";")[0].trim().toLowerCase();
+	let 扩展名 = 内容类型扩展名[/** @type {keyof typeof 内容类型扩展名} */ (类型)];
+	if (!扩展名 && 类型.startsWith("image/")) {
+		const 子类型 = 类型.slice(6).replace(/[^a-z0-9]/g, "");
+		if (子类型) 扩展名 = `.${子类型}`;
+	}
+	return 基础名 + (扩展名 || "");
+}
+
+/**
+ * 在图片目录中查找该基础名对应的已转储非空文件（实现重复运行幂等）
+ * @param {string} 图片目录 - blog/<id>/img 目录
+ * @param {string} 基础名 - 基础文件名
+ * @returns {string | null}
+ */
+function 查找已转储文件(图片目录, 基础名) {
+	let 文件列表;
+	try {
+		文件列表 = fs.readdirSync(图片目录);
+	} catch {
+		return null;
+	}
+	/** @param {string} 名称 */
+	const 非空 = 名称 => {
+		try {
+			return fs.statSync(path.join(图片目录, 名称)).size > 0;
+		} catch {
+			return false;
+		}
+	};
+	if (图片扩展名正则.test(基础名))
+		return 文件列表.includes(基础名) && 非空(基础名) ? 基础名 : null;
+	const 前缀 = `${基础名}.`;
+	return (
+		文件列表.find(名称 => 名称.startsWith(前缀) && 图片扩展名正则.test(名称) && 非空(名称)) ?? null
+	);
+}
+
+/**
+ * 下载单张图片：手动处理重定向并校验每次跳转都在白名单内，限制大小与类型
+ * @param {string} 地址 - 图片 URL
+ * @returns {Promise<{ 数据: Buffer, 内容类型: string }>}
+ */
+async function 下载图片(地址) {
+	let 当前地址 = 地址;
+	for (let 跳转次数 = 0; ; 跳转次数++) {
+		/** @type {Record<string, string>} */
+		const 请求头 = { "User-Agent": "dsy4567.github.io-issue-to-blog" };
+		if (需要图片鉴权(当前地址)) {
+			const 令牌 = 获取GitHub令牌();
+			if (令牌) 请求头.Authorization = `Bearer ${令牌}`;
+		}
+		/** @type {import("axios").AxiosResponse<Buffer>} */
+		let 响应;
+		try {
+			响应 = await axios.get(当前地址, {
+				responseType: "arraybuffer",
+				timeout: CONFIG.图片下载超时,
+				maxRedirects: 0,
+				maxContentLength: CONFIG.图片大小上限,
+				validateStatus: 状态码 => 状态码 >= 200 && 状态码 < 400,
+				headers: 请求头,
+			});
+		} catch (错误) {
+			const 详情 = /** @type {any} */ (错误);
+			if (详情?.code === "ERR_FR_MAX_CONTENT_SIZE")
+				throw new Error(`超过大小上限（${CONFIG.图片大小上限} 字节）`);
+			if (详情?.response?.status) throw new Error(`HTTP ${详情.response.status}`);
+			throw new Error(错误 instanceof Error ? 错误.message : String(错误));
+		}
+		if (响应.status >= 300) {
+			if (跳转次数 >= CONFIG.图片最大重定向次数) throw new Error("重定向次数过多");
+			const 位置 = 响应.headers.location;
+			if (!位置) throw new Error(`重定向响应缺少 Location（HTTP ${响应.status}）`);
+			const 下一地址 = new URL(位置, 当前地址).href;
+			if (!命中白名单(下一地址)) throw new Error(`重定向目标不在白名单：${下一地址}`);
+			当前地址 = 下一地址;
+			continue;
+		}
+		const 数据 = Buffer.from(响应.data);
+		if (!数据.length) throw new Error("响应内容为空");
+		if (数据.length > CONFIG.图片大小上限)
+			throw new Error(`超过大小上限（${数据.length} > ${CONFIG.图片大小上限} 字节）`);
+		const 内容类型 = String(响应.headers["content-type"] || "");
+		if (!内容类型.toLowerCase().startsWith("image/"))
+			throw new Error(`响应不是图片（Content-Type：${内容类型 || "未知"}）`);
+		return { 数据, 内容类型 };
+	}
+}
+
+/**
+ * 转储正文与封面中命中白名单的图片到 blog/<id>/img/，并改写为站内路径；未命中保留原外链
+ * 任一下载失败则汇总全部失败项抛错，不写入任何文件
+ * @param {string} 文章id - 文章目录名
+ * @param {string} 文章目录 - blog/<id> 目录绝对路径
+ * @param {string} 正文 - 待转储的 Markdown 正文
+ * @param {string} [封面] - 元数据 cover 字段
+ * @returns {Promise<{ 正文: string, 封面: string | undefined }>}
+ */
+async function 转储图片(文章id, 文章目录, 正文, 封面) {
+	const 待转储地址 = new Set();
+	for (const 地址 of 收集图片地址(正文)) if (命中白名单(地址)) 待转储地址.add(地址);
+	if (typeof 封面 === "string" && 命中白名单(封面)) 待转储地址.add(封面);
+	if (!待转储地址.size) return { 正文, 封面 };
+
+	const 图片目录 = path.join(文章目录, "img");
+	/** @type {Map<string, string>} 原地址 → 站内路径 */
+	const 地址映射 = new Map();
+	/** @type {{ 路径: string, 数据: Buffer, 站点路径: string, 地址: string }[]} */
+	const 待写入 = [];
+	/** @type {string[]} */
+	const 错误列表 = [];
+	/** @type {Map<string, string>} 文件名 → 来源地址，用于处理同篇文章内的重名 */
+	const 文件名来源 = new Map();
+
+	for (const 地址 of 待转储地址) {
+		const 基础名 = 取图片基础名(地址);
+		const 已存在文件名 = 查找已转储文件(图片目录, 基础名);
+		if (已存在文件名) {
+			const 站点路径 = `/blog/${文章id}/img/${encodeURIComponent(已存在文件名)}`;
+			地址映射.set(地址, 站点路径);
+			console.log(`跳过已转储图片：${地址} → ${站点路径}`);
+			continue;
+		}
+		try {
+			const { 数据, 内容类型 } = await 下载图片(地址);
+			let 文件名 = 补全图片扩展名(基础名, 内容类型);
+			const 冲突来源 = 文件名来源.get(文件名);
+			if (冲突来源 && 冲突来源 !== 地址) {
+				const 哈希 = crypto.createHash("sha256").update(地址).digest("hex").slice(0, 8);
+				const 扩展名 = path.extname(文件名);
+				文件名 = `${path.basename(文件名, 扩展名)}-${哈希}${扩展名}`;
+			}
+			文件名来源.set(文件名, 地址);
+			const 站点路径 = `/blog/${文章id}/img/${encodeURIComponent(文件名)}`;
+			地址映射.set(地址, 站点路径);
+			待写入.push({ 路径: path.join(图片目录, 文件名), 数据, 站点路径, 地址 });
+		} catch (错误) {
+			错误列表.push(`${地址}：${错误 instanceof Error ? 错误.message : String(错误)}`);
+		}
+	}
+
+	if (错误列表.length) throw new Error(`图片转储失败：\n- ${错误列表.join("\n- ")}`);
+
+	if (待写入.length) fs.mkdirSync(图片目录, { recursive: true });
+	for (const { 路径, 数据, 站点路径, 地址 } of 待写入) {
+		fs.writeFileSync(路径, 数据);
+		console.log(`转储图片：${地址} → ${站点路径}`);
+	}
+
+	return {
+		正文: 改写图片地址(正文, 地址映射),
+		封面: typeof 封面 === "string" ? 地址映射.get(封面) ?? 封面 : 封面,
+	};
 }
 
 // ==================== 构建 ====================
@@ -259,7 +696,7 @@ function 构建博客() {
 
 // ==================== 入口 ====================
 
-function main() {
+async function main() {
 	const 参数 = process.argv.slice(2);
 	// pnpm run 会把分隔符 -- 原样传给脚本，这里统一剔除，兼容 pnpm 与 npm 的传参方式
 	if (参数[0] === "--") 参数.shift();
@@ -271,15 +708,13 @@ function main() {
 	const issue编号 = Number(参数[0]);
 	const issue = 获取Issue(issue编号);
 	const { 元数据, 正文 } = 检查Issue(issue);
-	const 转换结果 = 转换文章(issue编号, issue, 元数据, 正文);
+	const 转换结果 = await 转换文章(issue编号, issue, 元数据, 正文);
 	if (!转换结果) return;
 	构建博客();
 	console.log(`✅ ${转换结果.流程}并构建完成：blog/${转换结果.文章id}/`);
 }
 
-try {
-	main();
-} catch (错误) {
+main().catch(错误 => {
 	console.error(`❌ ${错误 instanceof Error ? 错误.message : String(错误)}`);
 	process.exitCode = 1;
-}
+});
