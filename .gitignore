@@ -6,3 +6,4 @@ todo.txt
 .well-known/appspecific/com.chrome.devtools.json
 *.secret
 .trae-html-share-packages/
+tools/issue-to-blog-local.sh
