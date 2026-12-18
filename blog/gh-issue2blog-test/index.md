@@ -9,7 +9,15 @@
 更新
 
 图片上传测试
-![1797130303158.jpg](https://github.com/user-attachments/assets/ee4c26dc-d2fe-4adc-9e0e-10b82d7d2e8f)
+![1797130303158.jpg](/blog/gh-issue2blog-test/img/ee4c26dc-d2fe-4adc-9e0e-10b82d7d2e8f.jpg)
 
 自定义标签
 <x-163music data-id=114514></x-163music>
+
+外链图片
+![这是描述](https://dsy4567.icu/img/avatar.webp)
+
+```md
+使用这段markdown插入图片
+![1797130303158.jpg](https://github.com/user-attachments/assets/ee4c26dc-d2fe-4adc-9e0e-10b82d7d2e8f)
+```

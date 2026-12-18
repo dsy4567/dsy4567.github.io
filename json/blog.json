@@ -1,6 +1,6 @@
 [
     {
-        "updated": "2026-12-17T17:57:10.180Z",
+        "updated": "2026-12-18T06:49:50.814Z",
         "date": "2026-12-17T17:00:56Z",
         "issue": null,
         "tags": [
@@ -10,7 +10,7 @@
         "title": "GitHub Issue 博客测试",
         "desc": "#  GitHub Issue 博客测试\n\n在这里写简介（可选，会用作博客列表与 RSS 摘要）\n\n",
         "desc_text": "在这里写简介（可选，会用作博客列表与 RSS 摘要）...",
-        "cover": "https://github.com/user-attachments/assets/ee4c26dc-d2fe-4adc-9e0e-10b82d7d2e8f"
+        "cover": "/blog/gh-issue2blog-test/img/ee4c26dc-d2fe-4adc-9e0e-10b82d7d2e8f.jpg"
     },
     {
         "updated": "2026-12-17T17:42:45.765Z",
