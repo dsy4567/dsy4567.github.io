@@ -44,5 +44,6 @@ async function f(/** @type {Request} */ req) {
 }
 export const config = {
 	runtime: "edge",
+	regions: ["hkg1"],
 };
 export default f;

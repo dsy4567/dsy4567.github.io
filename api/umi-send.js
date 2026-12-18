@@ -125,6 +125,7 @@ f.fetch = f;
 
 export const config = {
 	runtime: "edge",
+	regions: ["hkg1"],
 };
 
 export default f;
