@@ -343,12 +343,15 @@ function 命中白名单(地址) {
  * @returns {boolean}
  */
 function 需要图片鉴权(地址) {
-	let 主机;
+	let url;
 	try {
-		主机 = new URL(地址).hostname.toLowerCase();
+		url = new URL(地址);
 	} catch {
 		return false;
 	}
+	// 已带签名（JWT / S3 预签名）的地址自带鉴权，再附加 Authorization 会被拒绝
+	if (url.searchParams.has("jwt") || url.searchParams.has("X-Amz-Signature")) return false;
+	const 主机 = url.hostname.toLowerCase();
 	return 主机 === "github.com" || 主机.endsWith(".githubusercontent.com");
 }
 
@@ -561,11 +564,22 @@ function 查找已转储文件(图片目录, 基础名) {
 }
 
 /**
- * 下载单张图片：手动处理重定向并校验每次跳转都在白名单内，限制大小与类型
+ * 附件鉴权失败：401/404 时可能只是令牌类型不支持，交由上层改用 Markdown 接口
+ */
+class 附件鉴权错误 extends Error {
+	/** @param {string} 消息 */
+	constructor(消息) {
+		super(消息);
+		this.name = "附件鉴权错误";
+	}
+}
+
+/**
+ * 直接抓取图片：手动处理重定向并校验每次跳转都在白名单内，限制大小与类型
  * @param {string} 地址 - 图片 URL
  * @returns {Promise<{ 数据: Buffer, 内容类型: string }>}
  */
-async function 下载图片(地址) {
+async function 抓取图片(地址) {
 	let 当前地址 = 地址;
 	for (let 跳转次数 = 0; ; 跳转次数++) {
 		/** @type {Record<string, string>} */
@@ -589,7 +603,9 @@ async function 下载图片(地址) {
 			const 详情 = /** @type {any} */ (错误);
 			if (详情?.code === "ERR_FR_MAX_CONTENT_SIZE")
 				throw new Error(`超过大小上限（${CONFIG.图片大小上限} 字节）`);
-			if (详情?.response?.status) throw new Error(`HTTP ${详情.response.status}`);
+			const 状态码 = 详情?.response?.status;
+			if (状态码 === 401 || 状态码 === 404) throw new 附件鉴权错误(`HTTP ${状态码}`);
+			if (状态码) throw new Error(`HTTP ${状态码}`);
 			throw new Error(错误 instanceof Error ? 错误.message : String(错误));
 		}
 		if (响应.status >= 300) {
@@ -609,6 +625,63 @@ async function 下载图片(地址) {
 		if (!内容类型.toLowerCase().startsWith("image/"))
 			throw new Error(`响应不是图片（Content-Type：${内容类型 || "未知"}）`);
 		return { 数据, 内容类型 };
+	}
+}
+
+/**
+ * 借助 Markdown 接口把私有仓附件换成带签名的临时地址。
+ * 细粒度 PAT（github_pat_*）无法直接下载私有仓附件，会一律返回 404，
+ * 而 Render Markdown 接口可以按源仓库权限签发出可匿名访问的图片地址
+ * @param {string} 地址 - 原始附件地址
+ * @returns {Promise<string>} 签名后的图片地址
+ */
+async function 换取附件签名地址(地址) {
+	const 令牌 = 获取GitHub令牌();
+	if (!令牌) throw new Error("缺少 GitHub 令牌，无法换取附件签名地址");
+	/** @type {import("axios").AxiosResponse<string>} */
+	let 响应;
+	try {
+		响应 = await axios.post(
+			"https://api.github.com/markdown",
+			{ text: `![](${地址})`, context: CONFIG.源仓库, mode: "gfm" },
+			{
+				timeout: CONFIG.图片下载超时,
+				headers: {
+					Authorization: `Bearer ${令牌}`,
+					Accept: "application/vnd.github+json",
+					"User-Agent": "dsy4567.github.io-issue-to-blog",
+				},
+			}
+		);
+	} catch (错误) {
+		const 状态码 = /** @type {any} */ (错误)?.response?.status;
+		if (状态码)
+			throw new Error(
+				`Markdown 接口返回 HTTP ${状态码}，请确认令牌可读取 ${CONFIG.源仓库}（细粒度令牌需 Contents 只读权限）`
+			);
+		throw new Error(`调用 Markdown 接口失败：${错误 instanceof Error ? 错误.message : String(错误)}`);
+	}
+	const 匹配 = /<img\b[^>]*\bsrc="([^"]+)"/i.exec(String(响应.data));
+	if (!匹配) throw new Error("Markdown 接口未返回图片地址");
+	const 签名地址 = 匹配[1].replace(/&amp;/g, "&");
+	if (!命中白名单(签名地址)) throw new Error(`签名地址不在白名单：${签名地址}`);
+	return 签名地址;
+}
+
+/**
+ * 下载单张图片：直接下载失败且属于鉴权问题（私有仓附件 + 细粒度 PAT）时，
+ * 改用 Markdown 接口换取签名地址重试
+ * @param {string} 地址 - 图片 URL
+ * @returns {Promise<{ 数据: Buffer, 内容类型: string }>}
+ */
+async function 下载图片(地址) {
+	try {
+		return await 抓取图片(地址);
+	} catch (错误) {
+		// 只有 GitHub 附件才存在令牌类型问题，其余站点的 404 直接上报
+		if (!(错误 instanceof 附件鉴权错误) || !需要图片鉴权(地址)) throw 错误;
+		const 签名地址 = await 换取附件签名地址(地址);
+		return await 抓取图片(签名地址);
 	}
 }
 
