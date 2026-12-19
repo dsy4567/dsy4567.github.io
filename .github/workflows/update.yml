@@ -1,6 +1,6 @@
 name: 发布与构建
 
-# 仅手动触发：Issue 转博客、仅构建博客、全量构建（含网易云）
+# 仅手动触发：Issue 转博客、Issue 转博客预演（dry-run）、仅构建博客、全量构建（含网易云）
 # 需在仓库 Secrets 配置 BLOG_BOT_TOKEN：
 #   - 私有源仓库 dsy4567/blog-draft Issues: Read-only（用于 gh api 读取 Issue）
 # 推送使用 Actions 内置 GITHUB_TOKEN（需 workflow 的 contents: write 权限）
@@ -14,10 +14,11 @@ on:
         default: "issue转blog+构建+推送"
         options:
           - "issue转blog+构建+推送"
+          - "issue转blog（dry-run）"
           - "仅构建博客"
           - "全量构建（含网易云）"
       issue:
-        description: 私有源仓库 Issue 编号（仅 issue转blog+构建+推送 需要）
+        description: 私有源仓库 Issue 编号（仅 issue转blog+构建+推送、issue转blog（dry-run） 需要）
         required: false
 
 permissions:
@@ -60,6 +61,20 @@ jobs:
           esac
           pnpm run issue-to-blog -- "$ISSUE_NUMBER"
 
+      - name: Issue 转博客预演（dry-run）
+        if: inputs.operation == 'issue转blog（dry-run）'
+        env:
+          GH_TOKEN: ${{ secrets.BLOG_BOT_TOKEN }}
+          ISSUE_NUMBER: ${{ inputs.issue }}
+        run: |
+          case "$ISSUE_NUMBER" in
+            ''|*[!0-9]*)
+              echo "::error::issue 输入必须是正整数"
+              exit 1
+              ;;
+          esac
+          pnpm run issue-to-blog:dry-run -- "$ISSUE_NUMBER"
+
       - name: 仅构建博客
         if: inputs.operation == '仅构建博客'
         run: pnpm run blog
@@ -69,6 +84,7 @@ jobs:
         run: pnpm run build2
 
       - name: 提交并推送
+        if: inputs.operation != 'issue转blog（dry-run）'
         env:
           GH_TOKEN: ${{ github.token }}
           OPERATION: ${{ inputs.operation }}
