@@ -11,6 +11,7 @@ const fs = require("fs");
 const path = require("path");
 const jsonfile = require("jsonfile");
 const readline = require("node:readline");
+const { 是否保留文章 } = require("./reserved-articles.js");
 const { stdin, stdout } = require("node:process");
 
 /** 博客文章目录（相对项目根目录） */
@@ -98,6 +99,7 @@ async function 询问(提问, 提示文本, 选项 = {}) {
 function 校验目录名(目录名) {
 	if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(目录名))
 		return "目录名只能由字母、数字、-、_、. 组成，且必须以字母或数字开头";
+	if (是否保留文章(目录名)) return `${目录名} 是保留文章 id，请换一个目录名`;
 	if (fs.existsSync(path.join(博客目录, 目录名))) return `blog/${目录名} 已存在，请换一个目录名`;
 	return "";
 }

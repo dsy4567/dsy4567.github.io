@@ -13,6 +13,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
 const sharp = require("sharp");
+const { 读取保留文章ids } = require("./reserved-articles.js");
 
 const 默认项目根目录 = path.resolve(__dirname, "../");
 
@@ -563,13 +564,23 @@ function 写入备份(备份根目录, 文章id, 相对路径, 内容) {
 }
 
 /**
- * 优化全部博文图片
- * @param {{ 根目录?: string }} [选项] - 可注入项目根目录（便于测试）
+ * 优化博文图片
+ * @param {{ 根目录?: string, 文章id列表?: string[] }} [选项]
+ *   根目录可注入（便于测试）；文章id列表用于只处理指定文章（测试脚本处理保留 id 时使用），
+ *   未指定时按目录扫描并跳过 tools/reserved-article-ids.json 登记的保留文章
  * @returns {Promise<void>}
  */
-async function 优化博文图片({ 根目录 = 默认项目根目录 } = {}) {
+async function 优化博文图片({ 根目录 = 默认项目根目录, 文章id列表 } = {}) {
 	const 博客目录 = path.join(根目录, "blog");
 	const 备份根目录 = path.join(根目录, "_build_backup");
+	if (文章id列表) {
+		for (const 文章id of 文章id列表) {
+			const 文章目录 = path.join(博客目录, 文章id);
+			if (!fs.existsSync(path.join(文章目录, "index.md"))) continue;
+			await 处理文章(文章id, 文章目录, 备份根目录);
+		}
+		return;
+	}
 	/** @type {import("node:fs").Dirent[]} */
 	let 条目列表 = [];
 	try {
@@ -577,8 +588,9 @@ async function 优化博文图片({ 根目录 = 默认项目根目录 } = {}) {
 	} catch {
 		return;
 	}
+	const 保留文章ids = 读取保留文章ids(根目录);
 	for (const 条目 of 条目列表) {
-		if (!条目.isDirectory()) continue;
+		if (!条目.isDirectory() || 保留文章ids.has(条目.name)) continue;
 		const 文章目录 = path.join(博客目录, 条目.name);
 		if (!fs.existsSync(path.join(文章目录, "index.md"))) continue;
 		await 处理文章(条目.name, 文章目录, 备份根目录);

@@ -10,6 +10,7 @@
 		"build2": "node ./tools/build.js",
 		"blog": "node ./tools/build.js blog",
 		"img": "node ./tools/optimize-images.js",
+		"test": "node ./test/image-optimize.test.js",
 		"playlist": "node ./tools/build.js playlist",
 		"new-blog": "node ./tools/new-blog.js",
 		"issue-to-blog": "node ./tools/issue-to-blog.js",

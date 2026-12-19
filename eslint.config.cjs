@@ -28,7 +28,7 @@ module.exports = defineConfig([
 
 	// ========== Node.js 构建脚本（CommonJS）==========
 	{
-		files: ["tools/**/*.js", "*.config.js", "*.config.cjs"],
+		files: ["tools/**/*.js", "test/**/*.js", "*.config.js", "*.config.cjs"],
 		languageOptions: {
 			ecmaVersion: "latest",
 			sourceType: "commonjs",

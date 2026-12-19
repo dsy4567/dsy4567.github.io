@@ -10,6 +10,7 @@ const { marked } = require("marked");
 const katex = require("katex");
 const { 注册数学扩展, 渲染KaTeX公式 } = require("../js/lib/marked-math.js");
 const { 优化博文图片 } = require("./optimize-images.js");
+const { 是否保留文章 } = require("./reserved-articles.js");
 
 // 与浏览器端共用同一份公式语法规则；构建期直接产出静态公式 HTML，文章页无需再加载 KaTeX
 注册数学扩展(marked, {
@@ -448,6 +449,7 @@ function syncFileStates() {
 	// 1. 博客源文件：blog/<id>/index.md
 	const blogEntries = fs.readdirSync(CONFIG.blogDir);
 	for (const entry of blogEntries) {
+		if (是否保留文章(entry, projectRoot)) continue;
 		const mdPath = path.join(CONFIG.blogDir, entry, "index.md");
 		const metaPath = path.join(CONFIG.blogDir, entry, "article.json");
 		if (!fs.existsSync(mdPath) || !fs.existsSync(metaPath)) continue;
@@ -1191,6 +1193,7 @@ async function main() {
 		/** @type {构建结果[]} 解析完成、等待渲染的文章 */
 		const 待渲染文章 = [];
 		for (const entry of entries) {
+			if (是否保留文章(entry, projectRoot)) continue;
 			const article = builder.build(entry);
 			if (article) 待渲染文章.push(article);
 		}
@@ -1220,4 +1223,6 @@ async function main() {
 	console.log("Done!");
 }
 
-main().catch(console.error);
+if (require.main === module) main().catch(console.error);
+
+module.exports = { processArticleImages };

@@ -16,6 +16,7 @@ const path = require("node:path");
 const { execFileSync, spawnSync } = require("node:child_process");
 const axios = require("axios");
 const { 解析文章元数据 } = require("../js/lib/issue-meta.js");
+const { 是否保留文章 } = require("./reserved-articles.js");
 
 // ==================== 配置 ====================
 
@@ -169,6 +170,8 @@ function 检查Issue(issue) {
 			错误列表.push(错误 instanceof Error ? 错误.message : String(错误));
 		}
 
+	if (元数据?.id && 是否保留文章(元数据.id))
+		错误列表.push(`文章 id 为保留 id（${元数据.id}），请换一个`);
 	if (元数据 && 元数据.allowPublish !== true) 错误列表.push("元数据 allowPublish 不为 true");
 	if (错误列表.length)
 		throw new Error(`条件检查未通过：\n- ${错误列表.join("\n- ")}`);
