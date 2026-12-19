@@ -3,9 +3,10 @@
 
 /**
  * 博文图片优化的可复现测试：
- * - 使用 tools/reserved-article-ids.json 中的保留 id 在 blog/ 下生成测试文章与各种格式图片
- * - 仅对该文章运行图片优化，断言改写结果、备份、幂等性与渲染后的图片属性
- * - 无论成功失败，结束时都会删除测试文章及其备份
+ * - 使用 tools/reserved-article-ids.json 中的保留 id 在 blog/ 下生成测试文章与各种格式图片，并显式指定该文章 id 运行图片优化
+ * - 断言 Markdown 与封面改写、图片增删与保留、备份、渲染后的图片属性及幂等性
+ * - 在临时目录验证默认扫描会跳过保留文章 id
+ * - 测试开始与结束时都会删除测试文章及其备份（结束清理在 finally 中，无论成功失败都会执行）
  */
 
 const assert = require("node:assert/strict");
