@@ -676,6 +676,7 @@ main > .右 {
 	padding-bottom: 4px;
 	padding-left: 4px;
 	padding-right: 4px;
+	z-index: 2;
 }
 
 main > .左 {
@@ -709,6 +710,7 @@ main > #分界线 {
 	position: sticky;
 	top: 0;
 	width: var(--width);
+	z-index: 1;
 }
 main > #分界线 > .特小尺寸 {
 	max-width: var(--width);
