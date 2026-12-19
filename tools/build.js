@@ -9,6 +9,7 @@ const jsonfile = require("jsonfile");
 const { marked } = require("marked");
 const katex = require("katex");
 const { 注册数学扩展, 渲染KaTeX公式 } = require("../js/lib/marked-math.js");
+const { 优化博文图片 } = require("./optimize-images.js");
 
 // 与浏览器端共用同一份公式语法规则；构建期直接产出静态公式 HTML，文章页无需再加载 KaTeX
 注册数学扩展(marked, {
@@ -237,10 +238,12 @@ function processArticleImages(html) {
 		const alt = img.attr("alt") || "";
 		const sizeInfo = parseImageSize(alt);
 		if (sizeInfo) {
-			img.attr("alt", sizeInfo.cleanAlt);
 			img.attr("width", String(sizeInfo.width));
 			img.attr("height", String(sizeInfo.height));
 		}
+		// 去掉源文件里的尺寸前缀与跳过压缩标记（n:），渲染出的 alt 不暴露内部语法
+		const cleanAlt = (sizeInfo ? sizeInfo.cleanAlt : alt).replace(/^n:\s*/i, "");
+		if (cleanAlt !== alt) img.attr("alt", cleanAlt);
 		img.attr("loading", "lazy");
 	});
 	return /** @type {string} */ ($("body").html());
@@ -1081,10 +1084,12 @@ const 任务说明 = {
  * @returns {void}
  */
 function 打印用法() {
-	console.log("用法: node tools/build.js [任务...]");
+	console.log("用法: node tools/build.js [任务...] [--no-img]");
 	console.log(
 		"不带任务参数时执行全部任务；任务名可省略前导的 - 或 --，如 --playlist 与 playlist 等价。\n"
 	);
+	console.log("可选参数:");
+	console.log("  --no-img  构建博客前跳过博文图片优化（补 s:宽x高、转 webp）\n");
 	console.log("可用任务:");
 	for (const [任务名, 说明] of Object.entries(任务说明))
 		console.log(`  ${任务名.padEnd(10)}${说明}`);
@@ -1164,9 +1169,15 @@ function syncKatexAssets() {
  * @returns {Promise<void>}
  */
 async function main() {
-	const 任务集 = 解析任务参数(process.argv.slice(2));
+	const 原始参数 = process.argv.slice(2);
+	const 跳过图片优化 = 原始参数.includes("--no-img");
+	const 任务集 = 解析任务参数(原始参数.filter(参数 => 参数 !== "--no-img"));
 
 	if (任务集.has("blog")) {
+		if (!跳过图片优化) {
+			console.log("Optimizing blog images...");
+			await 优化博文图片();
+		}
 		console.log("Syncing file states...");
 		const fileStates = syncFileStates();
 

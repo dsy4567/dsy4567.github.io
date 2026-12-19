@@ -9,6 +9,7 @@
 		"build": "node ./tools/handle-npm-build.js",
 		"build2": "node ./tools/build.js",
 		"blog": "node ./tools/build.js blog",
+		"img": "node ./tools/optimize-images.js",
 		"playlist": "node ./tools/build.js playlist",
 		"new-blog": "node ./tools/new-blog.js",
 		"issue-to-blog": "node ./tools/issue-to-blog.js",
@@ -33,7 +34,8 @@
 		"cheerio": "1.0.0-rc.12",
 		"jsonfile": "^6.1.0",
 		"katex": "^0.19.1",
-		"marked": "^4.3.0"
+		"marked": "^4.3.0",
+		"sharp": "^0.35.6"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

@@ -484,6 +484,26 @@ async function 渲染文章(源文本, 文章信息) {
 	return 正文根元素;
 }
 /**
+ * 处理容器内图片：从 alt 的 s:宽x高 前缀设置 width/height 与懒加载，并剔除跳过压缩标记 n:
+ * @param {HTMLElement} 容器
+ * @returns {void}
+ */
+function 处理图片尺寸与懒加载(容器) {
+	for (const img of 容器.getElementsByTagName("img")) {
+		const m = img.alt.match(图片尺寸正则);
+		if (m) {
+			img.alt = img.alt.replace(m[0], "");
+			img.loading = "lazy";
+			[img.width, img.height] = m[0]
+				.replaceAll("s:", "")
+				.split("x")
+				.map(s => +s);
+		}
+		// 剔除源文件里的跳过压缩标记 n:，不在渲染结果中暴露
+		img.alt = img.alt.replace(/^\s*n:\s*/i, "");
+	}
+}
+/**
  * 由 Markdown 源文本构建正文元素：解析 Markdown、追加许可与元数据、设置图片尺寸与懒加载
  * @param {string} 源文本
  * @param {文章信息} 文章信息
@@ -510,17 +530,7 @@ function 构建正文元素(源文本, 文章信息) {
 	span.innerHTML = `发表于: <time datetime="${发表时间.toISOString()}">${发表时间.toLocaleString()}</time>, 更新于: <time datetime="${更新时间.toISOString()}">${更新时间.toLocaleString()}</time>${标签html ? `</br>标签: ${标签html}` : ""}`;
 	span.classList.add("元数据");
 	arti.append(span);
-	// 设置大小和懒加载
-	for (const img of arti.getElementsByTagName("img")) {
-		const m = img.alt.match(图片尺寸正则);
-		if (!m) continue;
-		img.alt = img.alt.replace(m[0], "");
-		img.loading = "lazy";
-		[img.width, img.height] = m[0]
-			.replaceAll("s:", "")
-			.split("x")
-			.map(s => +s);
-	}
+	处理图片尺寸与懒加载(arti);
 	return arti;
 }
 /**
@@ -1289,16 +1299,7 @@ async function 渲染文章列表(u) {
 				//#endregion
 
 				//#region 设置大小和懒加载、文字选中优化
-				for (const img of arti.getElementsByTagName("img")) {
-					const m = img.alt.match(图片尺寸正则);
-					if (!m) continue;
-					img.alt = img.alt.replace(m[0], "");
-					img.loading = "lazy";
-					[img.width, img.height] = m[0]
-						.replaceAll("s:", "")
-						.split("x")
-						.map(s => +s);
-				}
+				处理图片尺寸与懒加载(arti);
 
 				arti.addEventListener("mousedown", 事件 => {
 					鼠标已移动 = false;
