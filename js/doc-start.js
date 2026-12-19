@@ -253,6 +253,20 @@ function 读取设计() {
 
 //#region 主题应用
 /**
+ * 旧设计下需从根元素行内样式中移除的主题变量。
+ * 这些变量在新设计里由 JS 派生，旧设计的样式表 `:root.旧设计` 覆盖层有其自己的取值，
+ * 行内样式优先级更高会压过覆盖层，故必须移除；强调色相关变量仍保留行内值
+ */
+const 旧设计移除的行内变量名 = [
+	"--accent-text-color",
+	"--bg-color",
+	"--bg-color-translucent",
+	"--nav-bg",
+	"--overlay-soft",
+	"--overlay",
+	"--overlay-strong",
+];
+/**
  * 系统是否启用了强制配色（如 Windows 高对比度）。此时颜色由系统接管，
  * 主题固定等同「自动」，只跟随系统深浅色，且界面隐藏主题切换入口
  * @returns {boolean}
@@ -280,6 +294,19 @@ function 写入强调色变量(hex, 深 = 当前是否深色()) {
 	const 底色hex = 深 ? 底色hex_深 : 底色hex_浅;
 	// 主色用作链接/图标等前景文字
 	const 主色 = 调整亮度以满足对比度(hex, 底色hex, 4.5);
+	const 根 = document.documentElement.style;
+
+	// 旧设计：背景与叠层等由样式表覆盖层提供，移除对应行内值；强调色仍保留行内值，延续用户的强调色设置
+	if (读取设计() === "旧") {
+		for (const 变量名 of 旧设计移除的行内变量名) 根.removeProperty(变量名);
+		根.setProperty("--accent-color", 主色);
+		根.setProperty("--accent-color-transparent", 附加透明度(hex, 强调色透明度));
+		根.setProperty("--accent-color-opacity", `${强调色透明度}`);
+		根.setProperty("--link-color", 主色);
+		// 移动端地址栏跟随旧设计的固定底色
+		document.getElementById("主题色")?.setAttribute("content", 底色hex);
+		return;
+	}
 
 	/* 叠加透明度按深浅色分开：浅色主题的底色和强调色都亮，需要更大的透明度才有区分度，
 	   深色相反。三档叠在 --surface-1 上分别约 1.15 / 1.35 / 1.9 的对比度 */
@@ -287,7 +314,6 @@ function 写入强调色变量(hex, 深 = 当前是否深色()) {
 	const 导航背景透明度 = 0.1;
 	const 叠层透明度 = 深 ? [0.07, 0.28, 0.35] : [0.07, 0.22, 0.44];
 
-	const 根 = document.documentElement.style;
 	根.setProperty("--accent-color", 主色);
 	// 原色低透明度，用作高亮底色（保持原色不变，因为透明度会降低对比度要求）
 	根.setProperty("--accent-color-transparent", 附加透明度(hex, 强调色透明度));

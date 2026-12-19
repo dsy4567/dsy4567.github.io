@@ -419,6 +419,8 @@ function 应用设计(设计) {
 	localStorage.setItem("设计", 设计);
 	更新主题设置缓存("设计", 设计);
 	应用设计类(设计);
+	// 切换设计会改变根元素行内主题变量的去留，需立即刷新
+	刷新主题();
 }
 // 自动模式下跟随系统深浅色变化
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", 刷新主题);
