@@ -115,7 +115,7 @@ section#我 > br {
 		--accent-text-color: #000;
 		--link-color: #66ccff;
 		--box-shadow-color: #000;
-		--border-color: #000;
+		--border-color: var(--overlay-strong);
 		color-scheme: dark;
 	}
 }
@@ -137,7 +137,7 @@ section#我 > br {
 	--accent-text-color: #000;
 	--link-color: #66ccff;
 	--box-shadow-color: #000;
-	--border-color: #000;
+	--border-color: var(--overlay-strong);
 	color-scheme: dark;
 }
 :root.浅色 {
@@ -295,10 +295,30 @@ svg[data-icon] {
 	border-radius: 50%;
 }
 
+/* 贴纸化阴影组件公共声明：统一边框、边框色与默认阴影，强/柔阴影组件在各自规则中覆盖 box-shadow */
+section,
+article,
+nav#导航栏,
+body > #顶部大图,
+div.通知,
+.悬浮卡片,
+.标签 > div > a,
+.草稿预览引导 > form > input[type="password"],
+.草稿预览引导 button,
+#main > .分页,
+.分页 > .分页按钮,
+.搜索 > form > button,
+.分页 > .分页输入,
+.搜索 > form > input,
+#推荐文章 .推荐文章项,
+.评论列表 .评论 {
+	border: var(--border);
+	border-color: var(--box-shadow-color);
+	box-shadow: var(--box-shadow);
+}
 section,
 article {
 	background-color: var(--surface-1);
-	border: var(--border);
 	border-radius: var(--border-radius);
 	box-shadow: var(--box-shadow-strong);
 	margin: 0 12px 16px 8px;
@@ -556,10 +576,7 @@ img:is(.特小尺寸, .小尺寸, .中尺寸, .大尺寸) {
 /* ==================== 导航栏、进度条、顶部大图 ==================== */
 nav#导航栏 {
 	background-color: var(--nav-bg);
-	border: var(--border);
-	border-color: var(--border-color);
 	box-sizing: border-box;
-	box-shadow: var(--box-shadow);
 	border-radius: 50cqh;
 	color: var(--text-color);
 	display: flex;
@@ -608,7 +625,6 @@ body > #顶部大图 {
 
 body > #顶部大图 {
 	background-color: var(--bg-color);
-	border: var(--border);
 	border-radius: var(--border-radius);
 	box-shadow: var(--box-shadow-strong);
 	display: block;

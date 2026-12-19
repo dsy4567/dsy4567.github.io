@@ -400,10 +400,8 @@ div.通知 {
 	animation-iteration-count: 1;
 	animation-name: 显示;
 	/* animation-name: 隐藏; */
-	box-shadow: var(--box-shadow);
 	background-color: var(--accent-color);
 	color: var(--accent-text-color);
-	border: var(--border);
 	border-radius: 50cqh;
 	opacity: 0;
 	margin: 16px;
@@ -422,7 +420,6 @@ div.通知.不可见 {
 
 .悬浮卡片 {
 	background-color: var(--surface-1);
-	border: var(--border);
 	border-radius: var(--border-radius);
 	box-shadow: var(--box-shadow-strong);
 	margin: 8px;
@@ -600,9 +597,7 @@ section#我 > .头像:hover {
 .标签 > div > a {
 	color: var(--text-color);
 	background-color: var(--overlay-soft);
-	border: var(--border);
 	border-radius: 50cqh;
-	box-shadow: var(--box-shadow);
 	line-height: 2.5;
 	padding: 0 12px;
 	min-width: 4em;
@@ -1274,10 +1269,8 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 }
 .草稿预览引导 > form > input[type="password"] {
 	background-color: var(--overlay-soft);
-	border: var(--border);
 	border-radius: 50cqh;
 	box-sizing: border-box;
-	box-shadow: var(--box-shadow);
 	color: var(--text-color);
 	flex: 1;
 	font: inherit;
@@ -1287,10 +1280,8 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 }
 .草稿预览引导 button {
 	background-color: var(--overlay-soft);
-	border: var(--border);
 	border-radius: 50cqh;
 	box-sizing: border-box;
-	box-shadow: var(--box-shadow);
 	color: var(--text-color);
 	cursor: pointer;
 	font: inherit;
@@ -1328,7 +1319,6 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 }
 #main > .分页 {
 	background-color: var(--surface-1);
-	border: var(--border);
 	border-radius: 50cqh;
 	box-shadow: var(--box-shadow-strong);
 	margin: 0 8px;
@@ -1339,10 +1329,8 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 .分页 > .分页按钮,
 .搜索 > form > button {
 	background-color: var(--overlay-soft);
-	border: var(--border);
 	border-radius: 50%;
 	box-sizing: border-box;
-	box-shadow: var(--box-shadow);
 	color: var(--text-color);
 	cursor: pointer;
 	display: flex;
@@ -1388,10 +1376,8 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 .分页 > .分页输入,
 .搜索 > form > input {
 	background-color: var(--overlay-soft);
-	border: var(--border);
 	border-radius: 50cqh;
 	box-sizing: border-box;
-	box-shadow: var(--box-shadow);
 	color: var(--text-color);
 	font: inherit;
 	height: 36px;
@@ -1451,9 +1437,7 @@ code.hljs.已复制:hover::before {
 /* 文章页推荐：横排卡片复用 .横向卡片容器，整块排在评论区之前 */
 #推荐文章 .推荐文章项 {
 	background-color: var(--surface-1);
-	border: var(--border);
 	border-radius: var(--border-radius);
-	box-shadow: var(--box-shadow);
 	color: inherit;
 	display: flex;
 	flex: none;
@@ -1479,11 +1463,9 @@ code.hljs.已复制:hover::before {
 }
 
 #评论区 {
-	border: var(--border-width) var(--border-style) var(--overlay);
 	background-color: var(--bg-color);
 }
 .评论列表 .评论 {
-	box-shadow: var(--box-shadow);
 	margin: 0 0 12px -4px;
 }
 #评论区 .用户信息 {
@@ -1658,7 +1640,11 @@ x-163music:not(.已加载)::before {
 	*::before,
 	*::after {
 		box-shadow: none !important;
+		border-color: #fff !important;
 		forced-color-adjust: none;
+	}
+	main > #分界线 {
+		border-color: var(--bg-color) !important;
 	}
 	.淡化 {
 		color: inherit;
@@ -1670,7 +1656,6 @@ x-163music:not(.已加载)::before {
 	}
 	code {
 		background-color: transparent;
-		border-color: var(--border-color);
 	}
 	html {
 		scrollbar-color: unset !important;
@@ -1725,8 +1710,6 @@ x-163music:not(.已加载)::before {
 	.网易云音乐-播放列表-歌单项.正在播放 {
 		color: var(--accent-color) !important;
 		background-color: var(--active-color);
-		/* TODO: 测试一段时间无问题后，需要移除其他位置的同声明 */
-		forced-color-adjust: none;
 	}
 	.网易云音乐-最近在听-播放排行项::before,
 	.网易云音乐-最近在听-播放排行项-歌曲信息,
