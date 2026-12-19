@@ -320,6 +320,10 @@
 		{
 			"source": "/umi/api/send",
 			"destination": "/api/umi-send"
+		},
+		{
+			"source": "/ncm-api/:path*",
+			"destination": "https://ncm.vercel.dsy4567.icu/:path*"
 		}
 	],
 	"framework": null,

@@ -33,8 +33,8 @@ const 站点域名 = "dsy4567.icu",
 	 */
 	最近在听接口 = `https://${站点域名}/api/ncm-record`,
 	人机验证接口地址 = "https://qwq.dsy4567.icu/api/getemail",
-	/** 网易云接口主机域名（不含协议）：接口无需登录，歌词与副歌也由该主机提供，各脚本按需拼出完整地址 */
-	网易云接口域名 = "ncm.vercel.dsy4567.icu",
+	/** 网易云接口基址：由 vercel.json 的 /ncm-api/* rewrite 反代到自建网易云 API，歌词与副歌也由它提供 */
+	网易云接口基址 = `https://${站点域名}/ncm-api`,
 	/** reCAPTCHA 站点 key */
 	人机验证站点key = "6Ldo1dIkAAAAAM_2VtEneT3l7AE25HdWU45x03ng",
 	/** 注意同步修改 [/tools/build.js](../tools/build.js) */

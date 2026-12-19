@@ -600,7 +600,7 @@ async function 获取并渲染最近在听() {
 		const 第一名id = 排行歌曲[0].song.id;
 		歌词原始 = 数据?.歌词 ?? null;
 		副歌原始 = 启用副歌时间
-			? await fetch(`https://${网易云接口域名}/song/chorus?id=${第一名id}`)
+			? await fetch(`${网易云接口基址}/song/chorus?id=${第一名id}`)
 					.then(结果 => 结果.json())
 					.catch(() => null)
 			: null;

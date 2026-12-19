@@ -107,7 +107,7 @@ let 网易云音乐 = {
 		音量: 50 / 100,
 		// 随机播放偏好持久化，刷新后仍沿用上次的选择
 		随机播放: localStorage.getItem("随机播放") === "true",
-		域名: 网易云接口域名,
+		基址: 网易云接口基址,
 	},
 	/** @type {Record<string, HTMLButtonElement>} */ 按钮: {},
 	/** @type {歌单[]} */ 歌单: [],
@@ -195,7 +195,7 @@ let 网易云音乐 = {
 	) {
 		let 参数 = new URLSearchParams({ randomCNIP: "true" });
 		for (const [键, 值] of Object.entries(查询参数)) 参数.set(键, "" + 值);
-		return await (await fetch(`https://${网易云音乐.设置.域名}${路径}?${参数}`)).json();
+		return await (await fetch(`${网易云音乐.设置.基址}${路径}?${参数}`)).json();
 	},
 	/**
 	 * 免费歌曲返回音频地址，其余（vip 等）降级为播放对应 mv 清晰度最低的一档。
