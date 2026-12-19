@@ -4,6 +4,7 @@
 /**
  * 独立 CLI：从私有写作仓库读取 Issue，校验后发布或更新博客文章并构建。
  * - 只能手动运行：pnpm run issue-to-blog -- <Issue 编号>（等价于 node tools/issue-to-blog.js <Issue 编号>）
+ * - 支持 --dry-run（或 -n）：完整执行校验与图片下载，但不写入任何文件、不构建博客
  * - Issue 通过 gh CLI 获取：开发机使用本机 gh 登录，Actions 通过 GH_TOKEN 环境变量鉴权
  * - 本脚本不负责推送，推送由 Actions workflow 在构建成功后执行
  * - 命中白名单的图片链接（GitHub 图床、amazonaws.com 等）会下载到 blog/<id>/img/ 并改写为站内路径，其余保留外链
@@ -217,9 +218,10 @@ function 读取文章元数据(路径) {
  * @param {any} issue - gh API 返回的 Issue
  * @param {文章元数据字段} 元数据 - 解析后的元数据
  * @param {string} 正文 - 去掉元数据块后的 Markdown 正文
+ * @param {boolean} [预演] - 为 true 时只打印将执行的操作，不写入任何文件
  * @returns {Promise<{ 流程: "发布" | "更新", 文章id: string } | null>} null 表示无更新而跳过
  */
-async function 转换文章(issue编号, issue, 元数据, 正文) {
+async function 转换文章(issue编号, issue, 元数据, 正文, 预演 = false) {
 	const 文章id = 元数据.id;
 	const 文章目录 = path.join(博客目录, 文章id);
 	const mdPath = path.join(文章目录, "index.md");
@@ -246,7 +248,8 @@ async function 转换文章(issue编号, issue, 元数据, 正文) {
 		文章id,
 		文章目录,
 		正文,
-		元数据.cover
+		元数据.cover,
+		预演
 	);
 
 	/** @type {Record<string, any>} */
@@ -281,6 +284,11 @@ async function 转换文章(issue编号, issue, 元数据, 正文) {
 	const 流程 = 目录已存在 ? "更新" : "发布";
 	const md内容 = `${转储后正文.trimEnd()}\n`;
 	const json内容 = 序列化文章元数据(新元数据);
+
+	if (预演) {
+		console.log(`（预演）${流程}文章源文件：blog/${文章id}/index.md、article.json`);
+		return { 流程, 文章id };
+	}
 
 	fs.mkdirSync(文章目录, { recursive: true });
 	if (!fs.existsSync(mdPath) || fs.readFileSync(mdPath, "utf-8") !== md内容)
@@ -692,9 +700,10 @@ async function 下载图片(地址) {
  * @param {string} 文章目录 - blog/<id> 目录绝对路径
  * @param {string} 正文 - 待转储的 Markdown 正文
  * @param {string} [封面] - 元数据 cover 字段
+ * @param {boolean} [预演] - 为 true 时只打印将转储的图片，不写入文件
  * @returns {Promise<{ 正文: string, 封面: string | undefined }>}
  */
-async function 转储图片(文章id, 文章目录, 正文, 封面) {
+async function 转储图片(文章id, 文章目录, 正文, 封面, 预演 = false) {
 	const 待转储地址 = new Set();
 	for (const 地址 of 收集图片地址(正文)) if (命中白名单(地址)) 待转储地址.add(地址);
 	if (typeof 封面 === "string" && 命中白名单(封面)) 待转储地址.add(封面);
@@ -739,10 +748,15 @@ async function 转储图片(文章id, 文章目录, 正文, 封面) {
 
 	if (错误列表.length) throw new Error(`图片转储失败：\n- ${错误列表.join("\n- ")}`);
 
-	if (待写入.length) fs.mkdirSync(图片目录, { recursive: true });
-	for (const { 路径, 数据, 站点路径, 地址 } of 待写入) {
-		fs.writeFileSync(路径, 数据);
-		console.log(`转储图片：${地址} → ${站点路径}`);
+	if (预演) {
+		for (const { 站点路径, 地址 } of 待写入)
+			console.log(`（预演）转储图片：${地址} → ${站点路径}`);
+	} else {
+		if (待写入.length) fs.mkdirSync(图片目录, { recursive: true });
+		for (const { 路径, 数据, 站点路径, 地址 } of 待写入) {
+			fs.writeFileSync(路径, 数据);
+			console.log(`转储图片：${地址} → ${站点路径}`);
+		}
 	}
 
 	return {
@@ -770,19 +784,29 @@ function 构建博客() {
 // ==================== 入口 ====================
 
 async function main() {
-	const 参数 = process.argv.slice(2);
 	// pnpm run 会把分隔符 -- 原样传给脚本，这里统一剔除，兼容 pnpm 与 npm 的传参方式
-	if (参数[0] === "--") 参数.shift();
-	if (参数.length !== 1 || !/^[1-9]\d*$/.test(参数[0])) {
-		console.error("用法：pnpm run issue-to-blog -- <Issue 编号>");
+	let 预演 = false;
+	/** @type {string[]} */
+	const 位置参数 = [];
+	for (const 参数项 of process.argv.slice(2)) {
+		if (参数项 === "--") continue;
+		if (参数项 === "--dry-run" || 参数项 === "-n") 预演 = true;
+		else 位置参数.push(参数项);
+	}
+	if (位置参数.length !== 1 || !/^[1-9]\d*$/.test(位置参数[0])) {
+		console.error("用法：pnpm run issue-to-blog -- <Issue 编号> [--dry-run]");
 		process.exitCode = 1;
 		return;
 	}
-	const issue编号 = Number(参数[0]);
+	const issue编号 = Number(位置参数[0]);
 	const issue = 获取Issue(issue编号);
 	const { 元数据, 正文 } = 检查Issue(issue);
-	const 转换结果 = await 转换文章(issue编号, issue, 元数据, 正文);
+	const 转换结果 = await 转换文章(issue编号, issue, 元数据, 正文, 预演);
 	if (!转换结果) return;
+	if (预演) {
+		console.log(`✅ 预演完成（未写入文件、未构建）：blog/${转换结果.文章id}/`);
+		return;
+	}
 	构建博客();
 	console.log(`✅ ${转换结果.流程}并构建完成：blog/${转换结果.文章id}/`);
 }

@@ -12,6 +12,7 @@
 		"playlist": "node ./tools/build.js playlist",
 		"new-blog": "node ./tools/new-blog.js",
 		"issue-to-blog": "node ./tools/issue-to-blog.js",
+		"issue-to-blog:dry-run": "node ./tools/issue-to-blog.js --dry-run",
 		"issue-to-blog:local": "./tools/issue-to-blog-local.sh",
 		"server": "./tools/server.sh"
 	},
