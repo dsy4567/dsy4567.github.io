@@ -107,7 +107,7 @@ let 网易云音乐 = {
 		音量: 50 / 100,
 		// 随机播放偏好持久化，刷新后仍沿用上次的选择
 		随机播放: localStorage.getItem("随机播放") === "true",
-		域名: "ncm.vercel.dsy4567.icu",
+		域名: 网易云接口域名,
 	},
 	/** @type {Record<string, HTMLButtonElement>} */ 按钮: {},
 	/** @type {歌单[]} */ 歌单: [],

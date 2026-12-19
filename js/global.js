@@ -17,6 +17,33 @@ console.timeEnd = () => {};
 //#region 通用全局变量
 const 默认标题 = "dsy4567 的小站",
 	github用户名 = "dsy4567";
+/**
+ * 站点信息常量：二次开发（拿本站改自己的站）时需要替换的站点身份信息集中于此，供各页面脚本引用。
+ * 注意 HTML 静态内容、tools/build.js 与 api/ 无法读取本文件，修改站点域名、标题、仓库等信息时需同步修改那些位置
+ */
+const 站点域名 = "dsy4567.icu",
+	/** 兜底域名：GitHub Pages 上的部署域名 */
+	兜底域名 = "dsy4567.github.io",
+	github仓库 = "dsy4567/dsy4567.github.io",
+	默认博客描述 = "dsy4567 的博客 - 记录 dsy4567 的折腾经验、技术分享、编程笔记",
+	一言接口地址 = `https://${站点域名}/api/hitokoto`,
+	/**
+	 * 最近在听接口：返回的 weekData 含 score 字段，作为排行依据。
+	 * uid、type 与 CDN 缓存头都由 api/ncm-record.js 负责，地址不带任何查询参数，以免打散缓存键
+	 */
+	最近在听接口 = `https://${站点域名}/api/ncm-record`,
+	人机验证接口地址 = "https://qwq.dsy4567.icu/api/getemail",
+	/** 网易云接口主机域名（不含协议）：接口无需登录，歌词与副歌也由该主机提供，各脚本按需拼出完整地址 */
+	网易云接口域名 = "ncm.vercel.dsy4567.icu",
+	/** reCAPTCHA 站点 key */
+	人机验证站点key = "6Ldo1dIkAAAAAM_2VtEneT3l7AE25HdWU45x03ng",
+	/** 注意同步修改 [/tools/build.js](../tools/build.js) */
+	博客默认封面 = [
+		"https://qwq.dsy4567.icu/files-2/63936697_p0.webp",
+		"/img/bg.webp",
+		"https://qwq.dsy4567.icu/files-2/95681846.webp",
+		"https://qwq.dsy4567.icu/files-2/90904448_p0.webp",
+	];
 
 /** 方便 modules 暴露到全局变量 */
 let _global = {};

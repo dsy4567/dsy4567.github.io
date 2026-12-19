@@ -15,9 +15,6 @@ const /** @type {Record<string, string[]>} */ 加载清单 = {
 		"/blog": ["blog"],
 		"/friends": ["friends"],
 	},
-	gr_sitekey = "6Ldo1dIkAAAAAM_2VtEneT3l7AE25HdWU45x03ng",
-	一言接口地址 = "https://dsy4567.icu/api/hitokoto",
-	人机验证接口地址 = "https://qwq.dsy4567.icu/api/getemail",
 	脏话数组 = ["\u4f60\u5988", "\u5c3c\u739b", "\u4f60\u5927\u7237", "\u5bc4\u5427"];
 let 路径 = 获取清理后当前路径(),
 	正在动态加载 = false;
@@ -840,7 +837,7 @@ function 设置展开容器可访问名(展开容器) {
 						try {
 							// reCAPTCHA 就绪后立即渲染验证组件
 							挂件id = grecaptcha.render(验证容器, {
-								sitekey: gr_sitekey,
+								sitekey: 人机验证站点key,
 								theme: 当前是否深色() ? "dark" : "light",
 								callback: 验证完成,
 								"expired-callback": () => 显示验证错误("人机验证已过期"),
@@ -1262,7 +1259,7 @@ addEventListener("click", 事件 => {
 			// 已在 dsy4567.icu（含子域名）或黑名单域名上则无需处理；
 			// 例外：刚从旧域名跳来的请求需放行，否则下方情况 C 永远不会执行
 			if (
-				(location.hostname.endsWith("dsy4567.icu") && !来自旧域名) ||
+				(location.hostname.endsWith(站点域名) && !来自旧域名) ||
 				location.hostname.endsWith(".ts.net") || // Tailscale
 				本地开发域名.includes(location.hostname) ||
 				是否为纯ip(location.hostname)
@@ -1281,13 +1278,13 @@ addEventListener("click", 事件 => {
 				localStorage.setItem("no-redirect", "true");
 				// 弹横幅，并把横幅内链接指向新域名的同路径页面
 				let 横幅 = 添加横幅(
-						'本站已迁移至新域名 dsy4567.icu，您可以<a href="#">访问新域名</a>'
+						`本站已迁移至新域名 ${站点域名}，您可以<a href="#">访问新域名</a>`
 					),
 					a = 横幅.querySelector("a");
 				删除url参数();
 				if (a?.href && a?.hostname) {
 					a.href = U.href;
-					a.hostname = "dsy4567.icu";
+					a.hostname = 站点域名;
 				}
 			} else if (!来自旧域名) {
 				// 情况 B：默认自动跳转到新域名
@@ -1297,7 +1294,7 @@ addEventListener("click", 事件 => {
 					U.searchParams.set("from-hostname", location.hostname);
 				} else 删除url参数();
 
-				U.hostname = "dsy4567.icu";
+				U.hostname = 站点域名;
 				location.href = U.href;
 			}
 

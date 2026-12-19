@@ -2,10 +2,6 @@
 
 @charset "utf-8";
 
-:root {
-	--hostname: "dsy4567.icu";
-}
-
 /* ==================== 回退字体度量对齐 ==================== */
 @font-face {
 	font-family: "站酷拉丁";

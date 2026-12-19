@@ -12,16 +12,11 @@
 添加脚本("/js/lib/highlight.min.js");
 添加样式("/css/hl.min.css");
 添加样式(
-	"https://dsy4567.icu/google-fonts?family=Source+Code+Pro:wght@400&display=swap",
+	`https://${站点域名}/google-fonts?family=Source+Code+Pro:wght@400&display=swap`,
 	"anonymous"
 );
 
 //#region 常量和全局变量
-const og域名 = "dsy4567.github.io",
-	github仓库 = "dsy4567/dsy4567.github.io",
-	/** 本站域名，列表页左栏的搜索卡片用它拼出 site: 限定 */
-	站点域名 = "dsy4567.icu";
-
 /**
  * 强制预览文章：为 true 时，在本地开发域名下拉取本地文章的博客 Markdown 源文件
  * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章。
@@ -40,14 +35,6 @@ const 推荐文章数 = 6;
 const 评论提前触发距离 = "600px";
 /** 评论区每页展示的评论条数 */
 const 每页评论数 = 10;
-
-/** 注意同步修改 [/tools/build.js](../tools/build.js) */
-const 博客默认封面 = [
-	"https://qwq.dsy4567.icu/files-2/63936697_p0.webp",
-	"/img/bg.webp",
-	"https://qwq.dsy4567.icu/files-2/95681846.webp",
-	"https://qwq.dsy4567.icu/files-2/90904448_p0.webp",
-];
 
 /** GitHub 域名白名单：匹配 github.com 及其子域，配合协议校验放行 GitHub 链接 */
 const GitHub域名正则 = /(^|\.)(github\.com|githubusercontent\.com)$/;
@@ -456,7 +443,7 @@ function 更新文章SEO(文章信息, 正文根元素) {
 	);
 	qs('meta[property="og:url"]')?.setAttribute(
 		"content",
-		`https://${og域名}/blog/${文章信息.id}/`
+		`https://${兜底域名}/blog/${文章信息.id}/`
 	);
 	qs('meta[property="og:image"]')?.setAttribute(
 		"content",

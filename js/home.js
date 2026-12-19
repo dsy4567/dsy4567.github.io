@@ -9,15 +9,6 @@
 // @ts-check
 "use strict";
 
-/** 最近在听接口所在主机：接口无需登录，歌词与副歌也由该主机提供 */
-const 接口主机 = "https://ncm.vercel.dsy4567.icu";
-
-/**
- * 最近在听接口：返回的 weekData 含 score 字段，作为排行依据。
- * uid、type 与 CDN 缓存头都由 api/ncm-record.js 负责，地址不带任何查询参数，以免打散缓存键
- */
-const 最近在听接口 = "https://dsy4567.icu/api/ncm-record";
-
 let 最近在听已渲染 = false;
 
 /**
@@ -609,7 +600,7 @@ async function 获取并渲染最近在听() {
 		const 第一名id = 排行歌曲[0].song.id;
 		歌词原始 = 数据?.歌词 ?? null;
 		副歌原始 = 启用副歌时间
-			? await fetch(`${接口主机}/song/chorus?id=${第一名id}`)
+			? await fetch(`https://${网易云接口域名}/song/chorus?id=${第一名id}`)
 					.then(结果 => 结果.json())
 					.catch(() => null)
 			: null;
