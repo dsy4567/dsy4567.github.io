@@ -144,6 +144,7 @@ function 处理非代码文本(文本, 处理函数) {
  *   本地路径: string,
  *   相对路径: string,
  *   文件名: string,
+ *   原始文件名: string,
  *   扩展名: string,
  *   地址前缀: string,
  *   地址后缀: string
@@ -202,10 +203,32 @@ function 解析本地图片地址(地址, 文章id, 文章目录) {
 		本地路径,
 		相对路径: 规范化,
 		文件名,
+		原始文件名: 路径部分.slice(最后斜杠 + 1),
 		扩展名: path.extname(文件名).toLowerCase(),
 		地址前缀: 原点 + 路径前缀,
 		地址后缀: 后缀,
 	};
+}
+
+/**
+ * 按原地址的编码风格生成新地址：只替换文件名部分，保留原本的百分号编码形式
+ * @param {{
+ *   地址前缀: string,
+ *   地址后缀: string,
+ *   文件名: string,
+ *   原始文件名: string
+ * }} 解析 - 地址解析结果
+ * @param {string} 新文件名 - 转换/改名后的文件名（解码形式）
+ * @returns {string}
+ */
+function 生成新地址(解析, 新文件名) {
+	const 原基础名 = path.posix.basename(解析.文件名, path.posix.extname(解析.文件名));
+	const 点位置 = 解析.原始文件名.lastIndexOf(".");
+	const 原始基础名 = 点位置 === -1 ? 解析.原始文件名 : 解析.原始文件名.slice(0, 点位置);
+	const 新文件名部分 = 新文件名.startsWith(原基础名)
+		? 原始基础名 + 新文件名.slice(原基础名.length)
+		: encodeURIComponent(新文件名);
+	return 解析.地址前缀 + 新文件名部分 + 解析.地址后缀;
 }
 
 // ==================== 图片转换 ====================
@@ -457,8 +480,7 @@ async function 处理文章(文章id, 文章目录, 备份根目录) {
 				新alt = `s:${结果.宽}x${结果.高}${alt ? ` ${alt}` : ""}`;
 			let 新裸地址 = 裸地址;
 			if (结果.新文件名 !== 解析.文件名) {
-				新裸地址 =
-					解析.地址前缀 + encodeURIComponent(结果.新文件名) + 解析.地址后缀;
+				新裸地址 = 生成新地址(解析, 结果.新文件名);
 				改写计数.set(解析.本地路径, (改写计数.get(解析.本地路径) || 0) + 1);
 			}
 			if (新alt === alt && 新裸地址 === 裸地址) return 整体;
@@ -485,8 +507,7 @@ async function 处理文章(文章id, 文章目录, 备份根目录) {
 			if (!解析) return 整体;
 			const 结果 = 转换表.get(解析.本地路径);
 			if (!结果 || 结果.新文件名 === 解析.文件名) return 整体;
-			const 新封面 =
-				解析.地址前缀 + encodeURIComponent(结果.新文件名) + 解析.地址后缀;
+			const 新封面 = 生成新地址(解析, 结果.新文件名);
 			return `${前缀}${JSON.stringify(新封面)}`;
 		});
 	}
