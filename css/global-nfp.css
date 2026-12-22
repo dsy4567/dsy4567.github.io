@@ -549,6 +549,7 @@ body.宽屏 > main > #分界线 {
 	position: fixed;
 	left: 0px;
 	top: 0;
+	z-index: 3;
 }
 main > #分界线 > .特小尺寸 {
 	background-color: var(--surface-1);
