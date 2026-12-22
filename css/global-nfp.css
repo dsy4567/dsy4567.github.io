@@ -633,8 +633,9 @@ section#我 > .头像:hover {
 
 /* ==================== 侧边按钮-通用 ==================== */
 div#侧边按钮容器 {
-	--border: 1px solid var(--overlay);
-	--border-soft: 1px solid var(--overlay);
+	/* outer：面板与圆形按钮的外框，与阴影同色（浅色蓝、深色黑）；inner：面板内小按钮、播放列表项的内框，跟随 --border-color */
+	--border-outer: 1px solid var(--box-shadow-color);
+	--border-inner: 1px solid var(--border-color);
 	/* 面板高度固定 36px，内部相对字号（如 #播放列表 的 0.9em）以 16px 为基准，
 	   不随 body 的全局字号放大，否则面板内容会溢出 */
 	font-size: 16px;
@@ -653,7 +654,7 @@ div#侧边按钮容器 {
 .侧边按钮容器-拥有更多选项 {
 	box-shadow: var(--box-shadow);
 	background-color: var(--surface-2);
-	border: var(--border);
+	border: var(--border-outer);
 	border-radius: 50%;
 	display: flex;
 	opacity: 0.7;
@@ -773,8 +774,8 @@ div#侧边按钮容器 .更多选项 {
 	background-color: var(--surface-2);
 	color: var(--text-color);
 	border: 1px solid transparent;
-	border-top: var(--border);
-	border-left: var(--border);
+	border-top: var(--border-outer);
+	border-left: var(--border-outer);
 	border-right: 1px solid transparent;
 	display: flex;
 	flex-direction: row;
@@ -793,7 +794,7 @@ div#侧边按钮容器 .更多选项 {
 }
 div#侧边按钮容器 .更多选项 + .更多选项 {
 	border-bottom-left-radius: 19px;
-	border-top: var(--border);
+	border-top: var(--border-outer);
 }
 #侧边按钮容器 > .侧边按钮容器-拥有更多选项:hover > .更多选项,
 #侧边按钮容器 > .侧边按钮容器-拥有更多选项:focus-visible > .更多选项,
@@ -806,7 +807,7 @@ div#侧边按钮容器 .更多选项 + .更多选项 {
 .侧边按钮容器-更多选项-按钮 {
 	background-color: var(--surface-2);
 	box-sizing: border-box;
-	border: var(--border);
+	border: var(--border-inner);
 	border-radius: 50%;
 	display: flex;
 	align-items: center;
@@ -840,7 +841,7 @@ div#侧边按钮容器 .更多选项 + .更多选项 {
 	}
 	div#侧边按钮容器:has(> .侧边按钮容器-拥有更多选项:hover)
 		> .侧边按钮容器-无更多选项#关闭侧边按钮 {
-		border: var(--border);
+		border: var(--border-outer);
 		border-radius: 50%;
 		opacity: 1;
 		pointer-events: auto;
@@ -953,7 +954,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 .网易云音乐-播放列表-歌单项 {
 	--progress: 0%;
 	box-sizing: border-box;
-	border: var(--border-soft);
+	border: var(--border-inner);
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
 	-webkit-touch-callout: none;
@@ -1041,7 +1042,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 /* 背景模式按钮：填充色反映当前生效的背景（浅色→白、深色→黑、自动→渐变），边框提供轮廓 */
 #主题控件 > #背景模式 {
 	background-color: var(--bg-color);
-	border: var(--border);
+	border: var(--border-inner);
 }
 #主题控件 > #背景模式[title*="自动"] {
 	background-image: linear-gradient(to top left, #000 50%, #fff 50%);
@@ -1069,8 +1070,8 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 
 #网易云音乐 #播放列表,
 #切换主题 #所有主题 {
-	border-left: var(--border);
-	border-bottom: var(--border);
+	border-left: var(--border-outer);
+	border-bottom: var(--border-outer);
 	padding-left: max(8px, calc(var(--padding-left-overflow) + 32px));
 }
 /* 防误触：#网易云音乐 的播放列表面板会向下盖住 #切换主题，读屏焦点落到被遮住的
