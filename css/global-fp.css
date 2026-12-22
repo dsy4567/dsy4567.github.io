@@ -753,7 +753,7 @@ section#我 > #联系方式 {
 	flex-wrap: wrap;
 	justify-content: center;
 	margin: 0 -8px;
-	padding: 0px 12px;
+	padding: 0;
 }
 section#我 > #联系方式 > a {
 	display: flex;
