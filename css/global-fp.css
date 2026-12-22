@@ -382,8 +382,8 @@ main > .右 :where(h1, h2, h3, h4, h5, h6)::before {
 
 blockquote {
 	background-color: var(--surface-2);
-	border: 1px solid var(--accent-color-transparent);
-	border-left: 4px solid var(--accent-color-transparent);
+	border: var(--border);
+	border-left-width: calc(var(--border-width) * 3);
 	border-radius: var(--border-radius);
 	margin: 4px 0;
 	padding: 0 8px;
