@@ -469,7 +469,7 @@ nav#导航栏 {
 
 /* ==================== 导航栏和进度条 ==================== */
 .进度条外面 {
-	background-color: var(--overlay-soft);
+	background-color: var(--accent-color-transparent);
 	transition: var(--transition-slow) opacity;
 	opacity: 0;
 	pointer-events: none;
@@ -482,7 +482,7 @@ nav#导航栏 {
 	z-index: 1005;
 }
 .进度条外面.显示 {
-	opacity: 0.5;
+	opacity: 1;
 	pointer-events: auto;
 }
 .进度条 {
