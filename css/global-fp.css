@@ -504,6 +504,7 @@ input {
 .横向卡片容器 {
 	background-color: var(--bg-color);
 	border: var(--border);
+	border-color: var(--box-shadow-color);
 	border-radius: var(--border-radius);
 	display: flex;
 	align-items: stretch;
