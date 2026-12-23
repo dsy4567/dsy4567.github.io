@@ -662,7 +662,7 @@ body > #顶部大图 {
 /* ==================== main、左右栏 ==================== */
 main {
 	--main-maxw: 1800px;
-	--left-maxw: 464px;
+	--left-maxw: 512px;
 	display: flex;
 	align-items: flex-start;
 	justify-content: center;
