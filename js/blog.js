@@ -1259,6 +1259,7 @@ async function 渲染文章列表(u) {
 					return html;
 				})()}`;
 				span.classList.add("元数据");
+				arti.classList.add("博客列表项");
 
 				if (!预览.querySelector("img")) {
 					// 封面.decoding = "async";

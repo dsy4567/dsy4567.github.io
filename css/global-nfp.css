@@ -1635,8 +1635,7 @@ x-163music:not(.已加载)::before {
 		--accent-color: #ffff00 !important;
 		--accent-color-transparent: #0000ff !important;
 		--accent-text-color: #000 !important;
-		/* 增强可读性：强制配色下统一使用系统无衬线字体 */
-		--font-family: sans-serif !important;
+		--font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif !important;
 	}
 	*,
 	*::before,

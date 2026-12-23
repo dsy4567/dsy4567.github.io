@@ -90,6 +90,8 @@ section#我 > br {
 	--box-shadow-color: var(--overlay-strong);
 	--border-color: var(--overlay-strong);
 	--font-family: "站酷拉丁", "ZCOOL KuaiLe", "站酷回退", sans-serif;
+	--font-family-article:
+		"站酷拉丁", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 	color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -913,6 +915,14 @@ x-163music {
 	height: 64px;
 }
 
+/* ==================== 博客 ==================== */
+.博客正文,
+.博客列表项,
+#推荐文章,
+#评论区 {
+	font-family: var(--font-family-article);
+}
+
 /* ==================== LaTeX 公式 ==================== */
 /* 块级公式容器同时承担溢出滚动：长公式在窄屏可横向滚动，不会撑破正文宽度 */
 .数学.块级 {
@@ -952,7 +962,6 @@ x-163music {
 	--box-shadow-soft: var(--box-shadow-color) 0px 0px 12px 0px;
 	--box-shadow: var(--box-shadow-color) 0px 0px 12px 0px;
 	--box-shadow-strong: var(--box-shadow-color) 0px 4px 16px 8px;
-	/* 旧设计不使用站酷字体，改用 Web 安全字体栈 */
 	--font-family:
 		Arial, "Helvetica Neue", Helvetica, "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB",
 		"Noto Sans CJK SC", sans-serif;

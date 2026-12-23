@@ -1103,6 +1103,7 @@ const 小组件内容样式 = `
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		display: flex;
+		font-family: var(--font-family);
 		flex-direction: row;
 		align-items: stretch;
 		justify-content: space-between;
