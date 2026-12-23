@@ -442,7 +442,7 @@ div.通知.不可见 {
 
 .横幅 {
 	background-color: var(--surface-2);
-	box-shadow: var(--box-shadow-strong);
+	border-top: var(--border);
 	font-size: larger;
 	padding: 2px;
 	position: fixed;
