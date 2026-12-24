@@ -28,7 +28,7 @@ html[data-文章id="markdown-test"] main > .右 x-demo-playlist > button:disable
 html[data-文章id="markdown-test"] main > .右 .歌单批量加载-容器 {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 0;
 	height: 75vh;
 	margin-top: 12px;
 	padding: 8px 0;
