@@ -28,7 +28,7 @@
 <p>图片上传测试
 <img src="https://dsy4567.github.io/blog/gh-issue2blog-test/img/ee4c26dc-d2fe-4adc-9e0e-10b82d7d2e8f.webp" alt="1797130303158.jpg" width="1122" height="1402" loading="lazy"></p>
 <p>自定义标签
-<x-163music data-id="114514"><noscript>黎明 - 送你一瓣的雪花 <a href="https://music.163.com/#/song?id=114514">https://music.163.com/#/song?id=114514</a></noscript></x-163music></p>
+<x-163music data-id="114514">黎明 - 送你一瓣的雪花 <a href="https://music.163.com/#/song?id=114514">https://music.163.com/#/song?id=114514</a></x-163music></p>
 <p>外链图片
 <img src="https://dsy4567.icu/img/avatar.webp" alt="这是描述" loading="lazy"></p>
 <pre><code class="language-md">使用这段markdown插入图片
@@ -310,8 +310,8 @@ echo "你好，世界"
 <p>HTML 注释不会显示：<!-- 这行注释在渲染结果里看不到 --></p>
 <h2 id="网易云音乐小组件">网易云音乐小组件</h2>
 <p><code>&lt;x-163music data-id="音乐id"&gt;</code> 会在正文里嵌入一张歌曲卡片：数据就绪前显示闪烁骨架，加载完成后展示封面、歌名与歌手，点击卡片立即播放。</p>
-<p><x-163music data-id="2689720483"></x-163music></p>
-<p><x-163music data-id="1963053471"></x-163music></p>
+<p><x-163music data-id="2689720483">WOVOP / 洛天依 - 我是初音未来 <a href="https://music.163.com/#/song?id=2689720483">https://music.163.com/#/song?id=2689720483</a></x-163music></p>
+<p><x-163music data-id="1963053471">洛天依Official - 光与影的对白 <a href="https://music.163.com/#/song?id=1963053471">https://music.163.com/#/song?id=1963053471</a></x-163music></p>
 <p>无效的音乐id：</p>
 <p><x-163music data-id="1145141919810"></x-163music></p>
 <h3 id="批量加载歌单">批量加载歌单</h3>

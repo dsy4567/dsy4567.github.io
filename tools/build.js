@@ -628,6 +628,27 @@ async function 解析博文歌曲(待解析ids) {
 	return 歌曲表;
 }
 
+/**
+ * 给文章内的 <x-163music> 注入回退文字（「歌手 - 歌名 <a href="…">链接</a>」）：
+ * JS 不可用的浏览器不认识自定义元素，会把标签内文本当作普通内容显示出来作兜底；
+ * JS 可用时组件挂载 shadow DOM，光 DOM 文本没有对应插槽，天然不可见
+ * @param {构建结果} article - 构建结果（原地修改其 processedHtml）
+ * @param {Map<number, 歌单>} 歌曲表 - 歌曲 id → 歌单
+ * @returns {void}
+ */
+function 注入小组件回退文字(article, 歌曲表) {
+	if (!article.歌单ids.length) return;
+	const $ = cheerio.load(article.processedHtml);
+	$("x-163music").each((_索引, 元素) => {
+		const 歌曲 = 歌曲表.get(Number($(元素).attr("data-id")));
+		// 解析失败的歌曲（如 id 无效）没有可展示的信息，留空保持原状
+		if (!歌曲) return;
+		const 链接 = `https://music.163.com/#/song?id=${歌曲.id}`;
+		$(元素).html(`${escapeHtml(歌曲.完整歌名)} <a href="${链接}">${链接}</a>`);
+	});
+	article.processedHtml = /** @type {string} */ ($("body").html());
+}
+
 // ==================== 文章处理器 ====================
 
 /**
@@ -1200,6 +1221,9 @@ async function main() {
 
 		// 先集中解析所有文章内嵌小组件引用的歌曲（查缓存 / 请求接口），渲染时再注入对应文章
 		const 歌曲表 = await 解析博文歌曲(待渲染文章.flatMap(文章 => 文章.歌单ids));
+
+		// 歌曲详情就绪后为小组件注入回退文字，文章页与 blog.json 共用同一份 HTML
+		for (const 文章 of 待渲染文章) 注入小组件回退文字(文章, 歌曲表);
 
 		/** @type {文章元数据[]} 构建完成的文章列表 */
 		const articles = [];
