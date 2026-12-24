@@ -1395,6 +1395,9 @@ class 网易云音乐小组件 extends HTMLElement {
 	// 语法基线为 ES2021（eslint ecmaVersion 2021），类字段改在构造函数中声明并赋初值
 	constructor() {
 		super();
+		// 构建脚本在元素内注入的回退文字只服务于无 JS 环境，元素升级（即 JS 可用）后立即清空，
+		// 否则骨架加载期间会与 ::before 骨架并排露出歌名文本
+		this.replaceChildren();
 		/** connectedCallback 可能因元素被移动而多次触发，用此标记确保只处理一次 @type {boolean} */
 		this.已处理 = false;
 		/** 解析得到的歌曲，null 表示未知（不可播放） @type {歌单 | null} */
