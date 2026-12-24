@@ -12,7 +12,7 @@
 ![s:1122x1402 1797130303158.jpg](/blog/gh-issue2blog-test/img/ee4c26dc-d2fe-4adc-9e0e-10b82d7d2e8f.webp)
 
 自定义标签
-<x-163music data-id=114514></x-163music>
+<x-163music data-id=114514><noscript>黎明 - 送你一瓣的雪花 https://music.163.com/#/song?id=114514</noscript></x-163music>
 
 外链图片
 ![这是描述](https://dsy4567.icu/img/avatar.webp)
