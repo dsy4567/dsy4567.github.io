@@ -387,7 +387,7 @@ blockquote {
 	border: var(--border);
 	border-left-width: calc(var(--border-width) * 3);
 	border-radius: var(--border-radius);
-	margin: 4px 0;
+	margin: 1em 0;
 	padding: 0 8px;
 }
 code {
