@@ -1451,11 +1451,15 @@ code.hljs.已复制:hover::before {
 }
 #推荐文章 .推荐文章项:hover,
 #推荐文章 .推荐文章项:focus-visible {
-	border-color: var(--accent-color);
+	border-color: var(--active-color);
 }
 #推荐文章 .推荐文章-标题 {
 	color: var(--accent-color);
 	margin: 0;
+}
+.推荐文章项:hover .推荐文章-标题,
+.推荐文章项:focus-visible .推荐文章-标题 {
+	text-decoration: underline;
 }
 #推荐文章 .推荐文章-描述 {
 	margin: 0;
