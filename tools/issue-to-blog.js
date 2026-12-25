@@ -320,10 +320,12 @@ const 内容类型扩展名 = {
 };
 /** 已带图片扩展名的文件名（无需再按 Content-Type 补扩展名） */
 const 图片扩展名正则 = /\.(?:jpe?g|jfif|png|gif|webp|avif|svg|bmp|ico|tiff?)$/i;
-/** Markdown 图片语法 ![alt](url "title")，分组：前缀 / 地址 / 后缀 */
-const Markdown图片正则 = /(!\[[^\]]*\]\(\s*)(<[^>]+>|[^\s)]+)((?:\s+(?:"[^"]*"|'[^']*'))?\s*\))/g;
+/** Markdown 图片语法 ![alt](url "title")，分组：前缀 / alt / 地址 / 后缀 */
+const Markdown图片正则 = /(!\[([^\]]*)\]\(\s*)(<[^>]+>|[^\s)]+)((?:\s+(?:"[^"]*"|'[^']*'))?\s*\))/g;
 /** HTML 图片标签的 src 属性，分组：前缀 / 引号 / 地址 */
 const HTML图片正则 = /(<img\b[^>]*?\bsrc\s*=\s*)(["']?)([^"'\s>]+)/gi;
+/** HTML 图片标签整体，用于提取 alt 等属性 */
+const HTML图片标签正则 = /<img\b[^>]*>/gi;
 
 /**
  * 判断图片地址是否命中转储白名单
@@ -469,22 +471,46 @@ function 处理非代码文本(文本, 处理函数) {
 }
 
 /**
- * 收集正文中出现的图片地址（忽略代码块与行内代码）
- * @param {string} 正文 - Markdown 正文
- * @returns {Set<string>}
+ * 读取 HTML 标签中的属性值（忽略 data-alt 之类的近似属性名）
+ * @param {string} 标签 - 标签文本，如 <img src="..." alt="...">
+ * @param {string} 属性名 - 属性名，如 src / alt
+ * @returns {string} 属性值，缺失时为空字符串
  */
-function 收集图片地址(正文) {
-	/** @type {Set<string>} */
-	const 地址集合 = new Set();
+function 读取标签属性(标签, 属性名) {
+	const 匹配 = new RegExp(
+		`(?:^|\\s)${属性名}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^"'>\\s]+))`,
+		"i"
+	).exec(标签);
+	if (!匹配) return "";
+	return 匹配[1] ?? 匹配[2] ?? 匹配[3] ?? "";
+}
+
+/**
+ * 收集正文中出现的图片地址及其 alt 文本（忽略代码块与行内代码）
+ * 同一地址出现多次时取首个非空 alt
+ * @param {string} 正文 - Markdown 正文
+ * @returns {Map<string, string>} 图片地址 → alt 文本
+ */
+function 收集图片信息(正文) {
+	/** @type {Map<string, string>} */
+	const 图片信息 = new Map();
+	/**
+	 * @param {string} 地址 - 原始地址
+	 * @param {string} 描述 - alt 文本
+	 */
+	const 记录 = (地址, 描述) => {
+		const 裸地址 = 地址.startsWith("<") && 地址.endsWith(">") ? 地址.slice(1, -1) : 地址;
+		if (!裸地址) return;
+		if (图片信息.get(裸地址)) return;
+		if (描述 || !图片信息.has(裸地址)) 图片信息.set(裸地址, 描述);
+	};
 	处理非代码文本(正文, 片段 => {
-		for (const 匹配 of 片段.matchAll(Markdown图片正则)) {
-			const 地址 = 匹配[2];
-			地址集合.add(地址.startsWith("<") && 地址.endsWith(">") ? 地址.slice(1, -1) : 地址);
-		}
-		for (const 匹配 of 片段.matchAll(HTML图片正则)) 地址集合.add(匹配[3]);
+		for (const 匹配 of 片段.matchAll(Markdown图片正则)) 记录(匹配[3], 匹配[2]);
+		for (const 匹配 of 片段.matchAll(HTML图片标签正则))
+			记录(读取标签属性(匹配[0], "src"), 读取标签属性(匹配[0], "alt"));
 		return 片段;
 	});
-	return 地址集合;
+	return 图片信息;
 }
 
 /**
@@ -495,7 +521,7 @@ function 收集图片地址(正文) {
  */
 function 改写图片地址(正文, 地址映射) {
 	return 处理非代码文本(正文, 片段 => {
-		const 替换后 = 片段.replace(Markdown图片正则, (整体, 前缀, 地址, 后缀) => {
+		const 替换后 = 片段.replace(Markdown图片正则, (整体, 前缀, 描述, 地址, 后缀) => {
 			const 裸地址 = 地址.startsWith("<") && 地址.endsWith(">") ? 地址.slice(1, -1) : 地址;
 			const 新地址 = 地址映射.get(裸地址);
 			if (!新地址) return 整体;
@@ -510,22 +536,49 @@ function 改写图片地址(正文, 地址映射) {
 }
 
 /**
- * 从图片地址生成基础文件名：保留 URL 末段可读名称并清洗非法字符，无可用名称时用地址哈希
+ * 清洗图片文件名：仅保留字母、数字（含汉字）及 . _ -，超长时截断并保留扩展名
+ * @param {string} 名称 - 原始名称
+ * @returns {string} 清洗后的名称，可能为空字符串
+ */
+function 清理图片名称(名称) {
+	名称 = 名称
+		.replace(/[^\p{L}\p{N}._-]+/gu, "-")
+		.replace(/^[.-]+/, "")
+		.replace(/-+/g, "-")
+		.replace(/-+$/, "");
+	if (名称.length > 80) {
+		const 扩展名 = 图片扩展名正则.test(名称) ? path.extname(名称) : "";
+		const 主体 = 名称.slice(0, 80 - 扩展名.length).replace(/-+$/, "");
+		名称 = 主体 + 扩展名;
+	}
+	return 名称;
+}
+
+/**
+ * 取图片地址的短哈希，用于区分同篇文章内重名的图片
  * @param {string} 地址 - 图片 URL
  * @returns {string}
  */
-function 取图片基础名(地址) {
+function 取地址哈希(地址) {
+	return crypto.createHash("sha256").update(地址).digest("hex").slice(0, 8);
+}
+
+/**
+ * 生成基础文件名：优先 alt 文本，其次 URL 末段可读名称，两者都清洗为空时用「无描述」
+ * @param {string} 地址 - 图片 URL
+ * @param {string} [描述] - 图片 alt 文本
+ * @returns {string}
+ */
+function 取图片基础名(地址, 描述) {
+	const 描述名称 = 清理图片名称(描述 ?? "");
+	if (描述名称) return 描述名称;
 	const url = new URL(地址);
 	let 名称 = url.pathname.split("/").pop() || "";
 	try {
 		名称 = decodeURIComponent(名称);
 	} catch {}
-	名称 = 名称.replace(/[^\p{L}\p{N}._-]+/gu, "-").replace(/^\.+/, "").replace(/-+/g, "-");
-	if (名称.length > 80) {
-		const 扩展名 = path.extname(名称);
-		名称 = 名称.slice(0, 80 - 扩展名.length) + 扩展名;
-	}
-	return 名称 || crypto.createHash("sha256").update(地址).digest("hex").slice(0, 16);
+	名称 = 清理图片名称(名称);
+	return 名称 || "无描述";
 }
 
 /**
@@ -546,12 +599,23 @@ function 补全图片扩展名(基础名, 内容类型) {
 }
 
 /**
- * 在图片目录中查找该基础名对应的已转储非空文件（实现重复运行幂等）
+ * 转义正则元字符
+ * @param {string} 文本
+ * @returns {string}
+ */
+function 转义正则(文本) {
+	return 文本.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * 在图片目录中查找该地址已转储的非空文件（实现重复运行幂等）
+ * 优先命中「基础名 + 地址哈希」的重名文件，其次按基础名匹配
  * @param {string} 图片目录 - blog/<id>/img 目录
  * @param {string} 基础名 - 基础文件名
+ * @param {string} 地址 - 图片 URL
  * @returns {string | null}
  */
-function 查找已转储文件(图片目录, 基础名) {
+function 查找已转储文件(图片目录, 基础名, 地址) {
 	let 文件列表;
 	try {
 		文件列表 = fs.readdirSync(图片目录);
@@ -566,12 +630,15 @@ function 查找已转储文件(图片目录, 基础名) {
 			return false;
 		}
 	};
-	if (图片扩展名正则.test(基础名))
-		return 文件列表.includes(基础名) && 非空(基础名) ? 基础名 : null;
+	/** @param {string} 名称 */
+	const 有效 = 名称 => 图片扩展名正则.test(名称) && 非空(名称);
+	const 主体 = 图片扩展名正则.test(基础名) ? path.basename(基础名, path.extname(基础名)) : 基础名;
+	const 重名正则 = new RegExp(`^${转义正则(主体)}-${取地址哈希(地址)}\\.`, "i");
+	const 重名文件 = 文件列表.find(名称 => 重名正则.test(名称) && 有效(名称));
+	if (重名文件) return 重名文件;
+	if (图片扩展名正则.test(基础名)) return 有效(基础名) ? 基础名 : null;
 	const 前缀 = `${基础名}.`;
-	return (
-		文件列表.find(名称 => 名称.startsWith(前缀) && 图片扩展名正则.test(名称) && 非空(名称)) ?? null
-	);
+	return 文件列表.find(名称 => 名称.startsWith(前缀) && 有效(名称)) ?? null;
 }
 
 /**
@@ -698,6 +765,7 @@ async function 下载图片(地址) {
 
 /**
  * 转储正文与封面中命中白名单的图片到 blog/<id>/img/，并改写为站内路径；未命中保留原外链
+ * 文件名优先取 alt 文本（Markdown / HTML），其次 URL 末段，都为空的用「无描述」
  * 任一下载失败则汇总全部失败项抛错，不写入任何文件
  * @param {string} 文章id - 文章目录名
  * @param {string} 文章目录 - blog/<id> 目录绝对路径
@@ -707,10 +775,10 @@ async function 下载图片(地址) {
  * @returns {Promise<{ 正文: string, 封面: string | undefined }>}
  */
 async function 转储图片(文章id, 文章目录, 正文, 封面, 预演 = false) {
-	const 待转储地址 = new Set();
-	for (const 地址 of 收集图片地址(正文)) if (命中白名单(地址)) 待转储地址.add(地址);
-	if (typeof 封面 === "string" && 命中白名单(封面)) 待转储地址.add(封面);
-	if (!待转储地址.size) return { 正文, 封面 };
+	const 待转储图片 = new Map();
+	for (const [地址, 描述] of 收集图片信息(正文)) if (命中白名单(地址)) 待转储图片.set(地址, 描述);
+	if (typeof 封面 === "string" && 命中白名单(封面) && !待转储图片.has(封面)) 待转储图片.set(封面, "");
+	if (!待转储图片.size) return { 正文, 封面 };
 
 	const 图片目录 = path.join(文章目录, "img");
 	/** @type {Map<string, string>} 原地址 → 站内路径 */
@@ -722,12 +790,14 @@ async function 转储图片(文章id, 文章目录, 正文, 封面, 预演 = fal
 	/** @type {Map<string, string>} 文件名 → 来源地址，用于处理同篇文章内的重名 */
 	const 文件名来源 = new Map();
 
-	for (const 地址 of 待转储地址) {
-		const 基础名 = 取图片基础名(地址);
-		const 已存在文件名 = 查找已转储文件(图片目录, 基础名);
-		if (已存在文件名) {
+	for (const [地址, 描述] of 待转储图片) {
+		const 基础名 = 取图片基础名(地址, 描述);
+		const 已存在文件名 = 查找已转储文件(图片目录, 基础名, 地址);
+		const 占用者 = 已存在文件名 ? 文件名来源.get(已存在文件名) : undefined;
+		if (已存在文件名 && (!占用者 || 占用者 === 地址)) {
 			const 站点路径 = `/blog/${文章id}/img/${encodeURIComponent(已存在文件名)}`;
 			地址映射.set(地址, 站点路径);
+			文件名来源.set(已存在文件名, 地址);
 			console.log(`跳过已转储图片：${地址} → ${站点路径}`);
 			continue;
 		}
@@ -736,9 +806,8 @@ async function 转储图片(文章id, 文章目录, 正文, 封面, 预演 = fal
 			let 文件名 = 补全图片扩展名(基础名, 内容类型);
 			const 冲突来源 = 文件名来源.get(文件名);
 			if (冲突来源 && 冲突来源 !== 地址) {
-				const 哈希 = crypto.createHash("sha256").update(地址).digest("hex").slice(0, 8);
 				const 扩展名 = path.extname(文件名);
-				文件名 = `${path.basename(文件名, 扩展名)}-${哈希}${扩展名}`;
+				文件名 = `${path.basename(文件名, 扩展名)}-${取地址哈希(地址)}${扩展名}`;
 			}
 			文件名来源.set(文件名, 地址);
 			const 站点路径 = `/blog/${文章id}/img/${encodeURIComponent(文件名)}`;
