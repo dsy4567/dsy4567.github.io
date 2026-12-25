@@ -339,6 +339,8 @@ section video,
 article img,
 article video {
 	max-width: 100%;
+	max-height: 75vh;
+	width: auto;
 	height: auto;
 }
 
