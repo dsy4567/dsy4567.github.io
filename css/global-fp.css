@@ -265,7 +265,7 @@ h3,
 h4,
 h5,
 h6 {
-	font-weight: 400;
+	font-weight: bold;
 	margin-left: 8px;
 	padding: 0 4px;
 	position: relative;
@@ -373,6 +373,9 @@ main > .右 :where(h1, h2, h3, h4, h5, h6)::before {
 	height: 100%;
 	left: -8px;
 	transition: opacity var(--transition);
+}
+:is(h1, h2, h3, h4, h5, h6).含图标 {
+	font-weight: 400;
 }
 :is(h1, h2, h3, h4, h5, h6).含图标::before {
 	background: linear-gradient(to right, var(--accent-color), var(--accent-color-transparent));
