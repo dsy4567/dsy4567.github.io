@@ -448,16 +448,11 @@ td {
 tr > :last-child {
 	border-right: none;
 }
-tr:last-child > * {
+tbody > tr:last-child > * {
 	border-bottom: none;
 }
 th {
-	background-color: var(--active-color);
-}
-table,
-th,
-td {
-	border-color: var(--overlay-soft);
+	background-color: var(--surface-2);
 }
 
 input {
