@@ -389,11 +389,11 @@ main > .右 :where(h1, h2, h3, h4, h5, h6)::before {
 
 blockquote {
 	background-color: var(--surface-2);
-	border: var(--border);
+	border-left: var(--border);
 	border-left-width: calc(var(--border-width) * 3);
-	border-radius: var(--border-radius);
+	border-radius: 0 var(--border-radius) var(--border-radius) 0;
 	margin: 1em 0;
-	padding: 0 8px;
+	padding: 0.25em 1em;
 }
 code {
 	background-color: var(--overlay-soft);
