@@ -433,20 +433,36 @@ hr {
 	border-color: var(--overlay);
 }
 
+/* 横向滚动容器：由 js/global.js 的 包裹表格 给每个 table 包一层，
+   宽表只在此容器内横向滚动，不再把正文列撑出横向滚动条；限高后长表格在容器内纵向滚动，配合表头吸附 */
+.表格滚动 {
+	max-width: 100%;
+	max-height: 50vh;
+	width: max-content;
+	margin: 4px 0;
+	overflow: auto;
+}
+.表格滚动 > table {
+	margin: 0;
+}
 table {
 	border: var(--border);
+	border-top: none;
 	border-collapse: separate;
-	border-radius: var(--border-radius);
 	border-spacing: 0;
+	font-variant-numeric: tabular-nums;
 	margin: 4px 0;
 	max-width: 100%;
-	overflow: hidden;
 }
 th,
 td {
 	border-right: var(--border);
 	border-bottom: var(--border);
-	padding: 4px 8px;
+	min-width: 6em;
+	overflow-wrap: anywhere;
+	padding: 6px 10px;
+	vertical-align: top;
+	word-break: break-word;
 }
 tr > :last-child {
 	border-right: none;
@@ -456,6 +472,13 @@ tbody > tr:last-child > * {
 }
 th {
 	background-color: var(--surface-2);
+	border-top: var(--border);
+	position: sticky;
+	top: 0px;
+	z-index: 1;
+}
+tbody > tr:nth-child(even) > * {
+	background-color: var(--overlay-soft);
 }
 
 input {

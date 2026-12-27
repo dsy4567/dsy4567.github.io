@@ -389,6 +389,20 @@ function 显示或隐藏进度条(状态) {
 function 阻止搜索引擎收录() {
 	gd("robots", true)?.setAttribute("content", "noindex");
 }
+/**
+ * 把容器内的表格包进 .表格滚动 容器（幂等）：宽表只在容器内横向滚动，长表在容器内纵向滚动并吸附表头
+ * @param {ParentNode} 容器 - 搜索范围，如正文元素、评论正文
+ * @returns {void}
+ */
+function 包裹表格(容器) {
+	for (const 表格 of qsa("table", 容器)) {
+		if (表格.parentElement?.classList.contains("表格滚动")) continue;
+		const 滚动容器 = ce("div");
+		滚动容器.className = "表格滚动";
+		表格.replaceWith(滚动容器);
+		滚动容器.append(表格);
+	}
+}
 //#endregion
 
 //#region 主题相关
