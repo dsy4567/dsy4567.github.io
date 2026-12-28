@@ -237,7 +237,7 @@ function 创建分页条({
 			控件 = ce("button");
 			控件.type = "button";
 		}
-		控件.className = "分页按钮" + (镜像 ? " 镜像" : "");
+		控件.className = "按钮 按钮-圆形 分页按钮" + (镜像 ? " 镜像" : "");
 		控件.insertAdjacentHTML("afterbegin", `<svg data-icon="${图标名}"></svg>`);
 		return 控件;
 	};
@@ -292,7 +292,7 @@ function 创建分页条({
 		});
 
 	页码按钮.type = "button";
-	页码按钮.className = "分页按钮 分页页码";
+	页码按钮.className = "按钮 分页按钮 分页页码";
 	页码按钮.title = "点击以输入页码";
 
 	页码输入.className = "页码输入";
@@ -1371,6 +1371,7 @@ async function 渲染文章列表(u) {
 			搜索输入.placeholder = "输入关键字，搜索本站";
 			搜索输入.setAttribute("aria-label", "搜索关键字");
 			搜索按钮.type = "submit";
+			搜索按钮.className = "按钮";
 			搜索按钮.textContent = "搜索";
 			搜索表单.addEventListener("submit", 事件 => {
 				事件.preventDefault();

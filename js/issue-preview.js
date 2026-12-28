@@ -455,6 +455,7 @@ function 创建令牌表单({ 编号, 错误消息 = "" }) {
 	输入框.spellcheck = false;
 	输入框.required = true;
 	提交按钮.type = "submit";
+	提交按钮.className = "按钮";
 	提交按钮.textContent = "预览草稿";
 	错误元素.className = "草稿预览错误";
 	错误元素.setAttribute("role", "alert");
@@ -526,6 +527,7 @@ function 创建错误占位({ 标题文本, 消息, 允许重试, 允许重新�
 	if (允许重试) {
 		const 重试按钮 = ce("button");
 		重试按钮.type = "button";
+		重试按钮.className = "按钮";
 		重试按钮.textContent = "重试";
 		重试按钮.addEventListener("click", 重试);
 		操作.prepend(重试按钮, " ");
@@ -533,6 +535,7 @@ function 创建错误占位({ 标题文本, 消息, 允许重试, 允许重新�
 	if (允许重新输入令牌) {
 		const 令牌按钮 = ce("button");
 		令牌按钮.type = "button";
+		令牌按钮.className = "按钮";
 		令牌按钮.textContent = "重新输入令牌";
 		令牌按钮.addEventListener("click", 重新输入令牌);
 		操作.prepend(令牌按钮, " ");

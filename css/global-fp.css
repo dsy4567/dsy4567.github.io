@@ -302,10 +302,8 @@ div.通知,
 .悬浮卡片,
 .标签 > div > a,
 .草稿预览引导 > form > input[type="password"],
-.草稿预览引导 button,
+.按钮,
 #main > .分页,
-.分页 > .分页按钮,
-.搜索 > form > button,
 .分页 > .分页输入,
 .搜索 > form > input,
 #推荐文章 .推荐文章项,
@@ -313,6 +311,55 @@ div.通知,
 	border: var(--border);
 	border-color: var(--box-shadow-color);
 	box-shadow: var(--box-shadow);
+}
+
+/* ==================== 通用按钮 ==================== */
+/* 非侧边栏的统一动作按钮：贴纸胶囊（默认）或圆形（.按钮-圆形）。
+   侧边按钮（#侧边按钮容器 内）保持独立造型，不使用 .按钮 */
+.按钮 {
+	background-color: var(--overlay-soft);
+	border-radius: 999px;
+	box-sizing: border-box;
+	color: var(--text-color);
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font: inherit;
+	height: 36px;
+	padding: 0 16px;
+	text-decoration: none;
+	transition: var(--transition) background-color;
+	width: auto;
+	-webkit-tap-highlight-color: transparent;
+}
+.按钮:hover,
+.按钮:focus-visible {
+	background-color: var(--active-color);
+	/* 盖过 global-nfp.css 的 a:hover 下划线（0,1,1），避免 <a> 翻页按钮出下划线 */
+	text-decoration: none;
+}
+.按钮-圆形 {
+	border-radius: 50%;
+	padding: 0;
+	width: 36px;
+}
+.按钮-小 {
+	background-color: var(--bg-color-translucent);
+	box-shadow: var(--box-shadow-soft);
+	font-size: x-small;
+	height: auto;
+	padding: 2px 8px;
+}
+/* 禁用态写在 :hover 之后，保证禁用按钮悬停时不闪激活底色；:disabled 用于 button，.禁用 用于 a */
+.按钮:disabled,
+.按钮.禁用 {
+	background-color: var(--surface-2);
+	cursor: not-allowed;
+}
+.按钮:disabled > .stroke,
+.按钮.禁用 > .stroke {
+	stroke: var(--disabled-color);
 }
 section,
 article {

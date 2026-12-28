@@ -1280,22 +1280,7 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	min-width: 12em;
 	padding: 0 16px;
 }
-.草稿预览引导 button {
-	background-color: var(--overlay-soft);
-	border-radius: 50cqh;
-	box-sizing: border-box;
-	color: var(--text-color);
-	cursor: pointer;
-	font: inherit;
-	height: 36px;
-	padding: 0 16px;
-	transition: var(--transition) background-color;
-}
-.草稿预览引导 button:hover,
-.草稿预览引导 button:focus-visible {
-	background-color: var(--active-color);
-}
-.草稿预览引导 button:disabled {
+.草稿预览引导 .按钮:disabled {
 	cursor: progress;
 	opacity: 0.7;
 }
@@ -1326,47 +1311,6 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 	margin: 0 8px;
 	padding: 12px 0;
 	width: calc(100% - 12px);
-}
-
-.分页 > .分页按钮,
-.搜索 > form > button {
-	background-color: var(--overlay-soft);
-	border-radius: 50%;
-	box-sizing: border-box;
-	color: var(--text-color);
-	cursor: pointer;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	font: inherit;
-	height: 36px;
-	padding: 0;
-	text-decoration: none;
-	transition: var(--transition) background-color;
-	width: 36px;
-	-webkit-tap-highlight-color: transparent;
-}
-.分页 > .分页按钮:hover,
-.分页 > .分页按钮:focus-visible,
-.搜索 > form > button:hover,
-.搜索 > form > button:focus-visible {
-	background-color: var(--active-color);
-}
-/* 边界态：第 1 页的「转到第一页」「上一页」、末页的「下一页」「转到最后一页」 */
-.分页 > .分页按钮.禁用 {
-	background-color: var(--bg-color);
-	cursor: not-allowed;
-}
-.分页 > .分页按钮.禁用 > .stroke {
-	stroke: var(--disabled-color);
-}
-
-/* 页码按钮内容较长，改用胶囊圆角；搜索按钮同样使用胶囊造型 */
-.分页 > .分页页码,
-.搜索 > form > button {
-	border-radius: 50cqh;
-	padding: 0 16px;
-	width: auto;
 }
 
 /* 镜像：右侧图标直接复用左侧图标，水平翻转即可 */
@@ -1615,28 +1559,14 @@ code.hljs.已复制:hover::before {
 	#main > .分页 {
 		margin: 0 8px 8px 8px;
 	}
-	/* 左栏更多卡片胶囊：绝对定位贴住左栏右上角，随内容滚动，滚向后面的卡片时自然离开视野 */
+	/* 左栏更多卡片胶囊：外观走 .按钮 .按钮-小，这里只负责绝对定位与布局显示；
+	   绝对定位贴住左栏右上角，随内容滚动，滚向后面的卡片时自然离开视野 */
 	.左栏更多卡片 {
-		background-color: var(--bg-color-translucent);
-		border: var(--border);
-		border-radius: 999px;
-		box-shadow: var(--box-shadow-soft);
-		color: var(--text-color);
 		display: inline-flex;
-		align-items: center;
-		font: inherit;
-		font-size: x-small;
-		cursor: pointer;
-		padding: 2px 8px;
 		position: absolute;
 		top: 16px;
 		right: 8px;
 		z-index: 10;
-		-webkit-tap-highlight-color: transparent;
-	}
-	.左栏更多卡片:focus-visible,
-	.左栏更多卡片:hover {
-		background-color: var(--active-color);
 	}
 	/* 图标固定 16px：icon.json 的定义不带尺寸类，缺省约束会被撑成默认大小 */
 	.左栏更多卡片 svg {
@@ -1691,7 +1621,8 @@ x-163music:not(.已加载)::before {
 		--accent-color: #ffff00 !important;
 		--accent-color-transparent: #0000ff !important;
 		--accent-text-color: #000 !important;
-		--font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif !important;
+		--font-family:
+			system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif !important;
 	}
 	*,
 	*::before,

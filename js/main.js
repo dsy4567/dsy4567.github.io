@@ -734,7 +734,7 @@ function 设置展开容器可访问名(展开容器) {
 			if (左栏) {
 				const 胶囊 = ce("button");
 				胶囊.type = "button";
-				胶囊.classList.add("左栏更多卡片", "隐藏");
+				胶囊.classList.add("按钮", "按钮-小", "左栏更多卡片", "隐藏");
 				/** 取左栏内的卡片 @returns {HTMLElement[]} */
 				const 取左栏卡片 = () =>
 					/** @type {HTMLElement[]} */
@@ -831,8 +831,8 @@ function 设置展开容器可访问名(展开容器) {
 					const { 卡片: div, 关闭: 关闭卡片 } = 添加悬浮卡片(
 						`
             <div id="g-recaptcha"></div>
-            <button disabled id="recaptcha">提交</button>
-            <button id="close_recaptcha">关闭</button>
+            <button type="button" class="按钮" disabled id="recaptcha">提交</button>
+            <button type="button" class="按钮" id="close_recaptcha">关闭</button>
             <a href="${人机验证接口地址}">在新标签页验证</a><br/>
             <p id="recaptcha_tips">要查看 ${github用户名} 的电子邮箱地址/TG 用户名，请通过 reCAPTCHA 人机验证。<br />
             继续查看电子邮箱地址即代表您同意不向 ${github用户名}<br />
