@@ -352,6 +352,7 @@ article > h2:first-child {
 /* 不支持 :has/is() 的浏览器（如 Chrome 86）会整条规则失效，故需 @supports 兜底副本 */
 /* 但此类样式无替代方案，故不使用 @supports */
 :is(section, article) :is(h1, h2, h3, h4, h5, h6) {
+	border-bottom: 1px solid var(--overlay);
 	display: flex;
 	align-items: center;
 	justify-content: flex-start;
@@ -375,6 +376,7 @@ main > .右 :where(h1, h2, h3, h4, h5, h6)::before {
 	transition: opacity var(--transition);
 }
 :is(h1, h2, h3, h4, h5, h6).含图标 {
+	border-bottom: none;
 	font-weight: 400;
 }
 :is(h1, h2, h3, h4, h5, h6).含图标::before {
