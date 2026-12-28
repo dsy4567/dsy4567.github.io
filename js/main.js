@@ -726,6 +726,101 @@ function 设置展开容器可访问名(展开容器) {
 				// 	渲染图标({ 要渲染图标的元素: 向上滚动图标.getElementsByTagName("svg") });
 				// }
 			}
+
+			//#region 左栏更多卡片胶囊
+			// 移动端贴在左栏右上角的胶囊按钮：提示第 3 张及以后的卡片，点击统一滚到第 3 张；
+			// 卡片 = 左栏的直接子元素中的 section/article（如 文章页的目录、列表页的搜索与标签），
+			// 由各子模块异步追加，故用 MutationObserver 跟随卡片增删重建内容，与写入方、写入时机解耦
+			if (左栏) {
+				const 胶囊 = ce("button");
+				胶囊.type = "button";
+				胶囊.classList.add("左栏更多卡片", "隐藏");
+				/** 取左栏内的卡片 @returns {HTMLElement[]} */
+				const 取左栏卡片 = () =>
+					/** @type {HTMLElement[]} */
+					(Array.from(左栏.querySelectorAll(":scope > section, :scope > article")));
+				/** 取卡片的图标名：兼容图标渲染前（data-icon）与渲染后（use href）两态 @param {HTMLElement} 卡片 */
+				const 取卡片图标名 = 卡片 => {
+					const svg = /** @type {SVGSVGElement} */ (卡片.querySelector("h2 svg"));
+					if (!svg) return "";
+					if (svg.dataset.icon) return svg.dataset.icon;
+					const href = svg.querySelector("use")?.getAttribute("href") || "";
+					return href.startsWith("#图标-") ? href.slice(4) : "";
+				};
+				/** 取卡片的标题 @param {HTMLElement} 卡片 */
+				const 取卡片标题 = 卡片 => 卡片.querySelector("h2 span")?.textContent?.trim() || "";
+				胶囊.addEventListener("click", () => {
+					if (!移动端媒体查询.matches) return;
+					const 第三张卡片 = 取左栏卡片()[2];
+					if (!第三张卡片) return;
+					// 与 滚动左栏到第三项或顶部 相同的两矩形差值法，只在左栏容器内滚动
+					左栏滚动到(
+						左栏.scrollTop +
+							第三张卡片.getBoundingClientRect().top -
+							左栏.getBoundingClientRect().top +
+							2
+					);
+				});
+				左栏.prepend(胶囊);
+
+				/** 内容签名：各卡片的图标名与标题。卡片增删或图标渲染完成后签名才会变化，
+				 * 期间的重算在签名不变时直接跳过，避免无谓的 DOM 写入反过来触发观察器 */
+				let /** @type {string | null} */ 胶囊签名 = null;
+				/** 依据当前卡片列表重建胶囊内容与显隐 */
+				const 更新胶囊 = () => {
+					const 卡片列表 = 取左栏卡片();
+					const 签名 = 卡片列表
+						.map(卡片 => `${取卡片图标名(卡片)}\u0000${取卡片标题(卡片)}`)
+						.join("\u0001");
+					if (签名 === 胶囊签名) return;
+					胶囊签名 = 签名;
+					// 少于 3 张：隐藏
+					if (卡片列表.length < 3) {
+						胶囊.classList.add("隐藏");
+						胶囊.replaceChildren();
+						return;
+					}
+					const 标题 = 取卡片标题(卡片列表[2]);
+					胶囊.ariaLabel = `滚动到${标题 || "第三张卡片"}`;
+					胶囊.title = 胶囊.ariaLabel;
+					胶囊.replaceChildren(
+						...卡片列表.slice(2).map((卡片, 序号) => {
+							const 项 = ce("span");
+							项.className = "左栏更多卡片-项";
+							const 图标名 = 取卡片图标名(卡片);
+							if (图标名) {
+								const svg = /** @type {SVGSVGElement} */ (
+									document.createElementNS(SVG命名空间, "svg")
+								);
+								svg.dataset.icon = 图标名;
+								项.append(svg);
+							}
+							// 文字仅恰好 3 张时随首项展示；多于 3 张时各项仅图标，竖线由 CSS 相邻伪元素绘制
+							if (卡片列表.length === 3 && 序号 === 0 && 标题) {
+								const 文字 = ce("span");
+								文字.className = "左栏更多卡片-文字";
+								文字.textContent = 标题;
+								项.append(文字);
+							}
+							return 项;
+						})
+					);
+					胶囊.classList.remove("隐藏");
+					渲染图标({ 要渲染图标的元素: 胶囊.getElementsByTagName("svg") });
+				};
+				// 只观察子节点增删、不观察 attributes：卡片的追加/重建与 渲染图标 往卡内 svg 补 use
+				// 都会触发，而胶囊自身改类名不会；重算推迟到 rAF，天然完成防抖
+				let 胶囊待更新 = false;
+				new MutationObserver(() => {
+					if (胶囊待更新) return;
+					胶囊待更新 = true;
+					requestAnimationFrame(() => {
+						胶囊待更新 = false;
+						更新胶囊();
+					});
+				}).observe(左栏, { childList: true, subtree: true });
+				更新胶囊();
+			}
 			//#endregion
 
 			//#region reCAPTCHA 获取邮箱/tg

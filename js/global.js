@@ -306,7 +306,10 @@ function 左栏回顶() {
 function 滚动左栏到第三项或顶部() {
 	const 左栏 = qs("main > .左", true);
 	if (!左栏) return;
-	const 第三个元素 = 移动端媒体查询.matches ? 左栏.children[2] : null;
+	// 卡片 = 左栏的直接子元素中的 section/article：左栏首位可能插有胶囊按钮等非卡片元素，
+	// 按 children 下标会数错，故按卡片语义取第 3 张（与 main.js 的胶囊共用同一取法）
+	const 卡片列表 = 左栏.querySelectorAll(":scope > section, :scope > article");
+	const 第三个元素 = 移动端媒体查询.matches ? 卡片列表[2] : null;
 	// 用两个矩形的差值求元素相对滚动容器的位置，不依赖 offsetParent 的判定
 	左栏滚动到(
 		第三个元素

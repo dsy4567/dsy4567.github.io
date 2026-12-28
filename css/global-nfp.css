@@ -1488,6 +1488,16 @@ code.hljs.已复制:hover::before {
 
 /* ==================== 友链 ==================== */
 
+/* ==================== 左栏更多卡片胶囊 ==================== */
+/* 由 main.js 动态插入 .左 首位的胶囊按钮：提示第 3 张及以后的卡片，点击滚到第 3 张。
+   仅移动端显示：桌面端左栏常驻可视，无需提示 */
+.左栏更多卡片 {
+	display: none;
+}
+.左栏更多卡片.隐藏 {
+	display: none;
+}
+
 /* ==================== 移动端 ==================== */
 /* 该数值同时存在于 main.js */
 @media only screen and (max-width: 840px) {
@@ -1604,6 +1614,48 @@ code.hljs.已复制:hover::before {
 	}
 	#main > .分页 {
 		margin: 0 8px 8px 8px;
+	}
+	/* 左栏更多卡片胶囊：绝对定位贴住左栏右上角，随内容滚动，滚向后面的卡片时自然离开视野 */
+	.左栏更多卡片 {
+		background-color: var(--bg-color-translucent);
+		border: var(--border);
+		border-radius: 999px;
+		box-shadow: var(--box-shadow-soft);
+		color: var(--text-color);
+		display: inline-flex;
+		align-items: center;
+		font: inherit;
+		font-size: x-small;
+		cursor: pointer;
+		padding: 2px 8px;
+		position: absolute;
+		top: 16px;
+		right: 8px;
+		z-index: 10;
+		-webkit-tap-highlight-color: transparent;
+	}
+	.左栏更多卡片:focus-visible,
+	.左栏更多卡片:hover {
+		background-color: var(--active-color);
+	}
+	/* 图标固定 16px：icon.json 的定义不带尺寸类，缺省约束会被撑成默认大小 */
+	.左栏更多卡片 svg {
+		width: 16px;
+		height: 16px;
+	}
+	.左栏更多卡片-项 {
+		display: inline-flex;
+		align-items: center;
+	}
+	/* 竖线：纯装饰，由相邻项的伪元素绘制，不占 DOM */
+	.左栏更多卡片-项 + .左栏更多卡片-项::before {
+		background-color: currentcolor;
+		content: "";
+		margin-left: 8px;
+		margin-right: 8px;
+		opacity: 0.35;
+		width: 1px;
+		height: 1em;
 	}
 }
 
