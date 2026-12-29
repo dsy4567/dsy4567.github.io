@@ -486,7 +486,7 @@ hr {
    宽表只在此容器内横向滚动，不再把正文列撑出横向滚动条；限高后长表格在容器内纵向滚动，配合表头吸附 */
 .表格滚动 {
 	max-width: 100%;
-	max-height: 50vh;
+	max-height: 75vh;
 	width: max-content;
 	margin: 4px 0;
 	overflow: auto;
