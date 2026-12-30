@@ -1282,7 +1282,6 @@ body.顶部 .侧边按钮容器-无更多选项#回到顶部 {
 }
 .草稿预览引导 .按钮:disabled {
 	cursor: progress;
-	opacity: 0.7;
 }
 .草稿预览错误 {
 	color: var(--accent-color);

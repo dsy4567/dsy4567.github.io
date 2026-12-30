@@ -356,10 +356,7 @@ div.通知,
 .按钮.禁用 {
 	background-color: var(--surface-2);
 	cursor: not-allowed;
-}
-.按钮:disabled > .stroke,
-.按钮.禁用 > .stroke {
-	stroke: var(--disabled-color);
+	opacity: 0.7;
 }
 section,
 article {
