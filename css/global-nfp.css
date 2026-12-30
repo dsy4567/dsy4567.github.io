@@ -1598,6 +1598,8 @@ x-163music:not(.已加载)::before {
 	border-radius: 64px;
 	background-color: var(--overlay-strong);
 	animation: 高频闪烁 5s linear infinite;
+	pointer-events: none;
+	position: absolute;
 }
 
 /* ==================== @media/无障碍 ==================== */
