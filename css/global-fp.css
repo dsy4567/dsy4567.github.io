@@ -388,6 +388,15 @@ article video {
 	height: auto;
 }
 
+/* 正文插图固定按列宽占位，配合 HTML width/height 属性与 max-height 在加载前后算出同一高度，
+   避免懒加载图片从 0×0 撑开正文造成 CLS；object-fit 防止触顶 max-height 时竖图被拉伸变形 */
+.博客正文 img {
+	display: block;
+	width: 100%;
+	height: auto;
+	object-fit: contain;
+}
+
 section > h2:first-child,
 article > h2:first-child {
 	margin-top: 8px;

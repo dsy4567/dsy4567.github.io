@@ -251,6 +251,22 @@ function processArticleImages(html) {
 }
 
 /**
+ * 处理文章内表格：构建期包进 .表格滚动 容器（幂等），与运行时 js/global.js 的 包裹表格 保持一致，
+ * 避免首屏先渲染裸表格、JS 再包裹改变表格高度造成 CLS
+ * @param {string} html - 文章 HTML
+ * @returns {string} 处理后的 HTML
+ */
+function processArticleTables(html) {
+	const $ = cheerio.load(html);
+	$("table").each((_, el) => {
+		const table = $(el);
+		if (table.parent().hasClass("表格滚动")) return;
+		table.wrap('<div class="表格滚动"></div>');
+	});
+	return /** @type {string} */ ($("body").html());
+}
+
+/**
  * 补全文章 HTML 中的站内相对链接：把 href/src 以 / 开头的地址加上站点域名
  * 只处理真正的元素属性，代码块中形如 href="/..." 的示例文本不受影响
  * @param {string} html - 文章 HTML
@@ -706,7 +722,7 @@ class ArticleBuilder {
 		if (交互脚本.length) meta.scripts = 交互脚本;
 		if (交互样式.length) meta.styles = 交互样式;
 
-		const processedHtml = processArticleImages(parsedHtml);
+		const processedHtml = processArticleTables(processArticleImages(parsedHtml));
 
 		return /** @type {构建结果} */ ({
 			meta,
@@ -1249,4 +1265,4 @@ async function main() {
 
 if (require.main === module) main().catch(console.error);
 
-module.exports = { processArticleImages };
+module.exports = { processArticleImages, processArticleTables };

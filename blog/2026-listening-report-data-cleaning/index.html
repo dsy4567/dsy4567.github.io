@@ -250,7 +250,7 @@
 
 <h2 id="part-1-artist-字段">Part 1: artist 字段</h2>
 <h3 id="1-同一个洛天依，五种写法">1. 同一个洛天依，五种写法</h3>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>写法</th>
@@ -281,7 +281,7 @@
 <td><code>洛天依 乐正绫</code>（ID 29864079）</td>
 <td>(<a href="https://music.163.com/#/artist?id=29864079">https://music.163.com/#/artist?id=29864079</a>)</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h3 id="2-多人挤在同一个艺人字段">2. 多人挤在同一个艺人字段</h3>
 <ul>
 <li><a href="https://music.163.com/#/song?id=1379273495">双星轨迹(初音未来×洛天依中文版)</a>：艺人字段只有一个字符串 <code>初音ミク / 洛天依</code>。</li>
@@ -311,7 +311,7 @@
 <h3 id="6-同名不同-id-与歌手马甲：艺人-id-也会分身">6. 同名不同 ID 与歌手马甲：艺人 ID 也会分身</h3>
 <p>前面说的是「艺人栏字符串」脏。给正文 P 主表补艺人主页超链接时，我又踩到一个更隐蔽的问题：<strong>歌手名字一模一样，艺人 ID（主页）却不止一个</strong>。做聚合统计时，我本以为只有「多个不同歌手恰好同名」才会让 名字 → ID 变成一对多，结果同一个人、同一个声库也会被平台拆成好几个艺人 ID。</p>
 <p>盘点了一下本地元数据库 <code>meta.sqlite3</code> 的 <code>artists</code> 表：一共 <strong>4,115 个艺人 ID</strong>，对应 <strong>4,103 个不同的名字</strong>——其中有 <strong>12 个名字各对应 2 个艺人 ID</strong>。几个典型：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>名字</th>
@@ -350,7 +350,7 @@
 <td><a href="https://music.163.com/#/artist?id=12665003">12665003</a>（1 首）</td>
 <td>1 首的小号页面挂着 <a href="https://music.163.com/#/song?id=452824552">追光使者</a></td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>这对统计的实际影响是双向的：</p>
 <ul>
 <li><strong>按 ID 去重会把人拆散，按 ID 排行会把票劈开</strong>。同一歌手的作品散在两个艺人页下，算「今年听了多少个不同歌手」会多算人头；做歌手/P 主排行时，播放量也会被人为切成两份（上面雨狸那 4 首和 14 首就是这么被拆开的）。</li>
@@ -418,7 +418,7 @@
 [02:21.586]抖一抖 心事全都翻篇
 </code></pre>
 <h3 id="10-其他漏识别的键">10. 其他漏识别的键</h3>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>歌曲</th>
@@ -446,7 +446,7 @@
 <td><code>EG</code>、<code>Editor</code>、<code>Supervise</code>、<code>Voice</code></td>
 <td>全英文缩写职位</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <hr />如无特别说明，本作品采用<a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/">CC BY-NC-SA 4.0</a>进行许可。<br />
 <span class="元数据">发表于: <time datetime="2026-12-23T15:41:47.000Z">2026/12/23 23:41:47</time>, 更新于: <time datetime="2026-12-30T13:32:20.946Z">2026/12/30 21:32:20</time></br>标签: <a href="/blog.html?tag=数据分析">数据分析</a> <a href="/blog.html?tag=技术">技术</a></span>
 				</article>

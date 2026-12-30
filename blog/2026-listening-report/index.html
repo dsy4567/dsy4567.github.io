@@ -356,7 +356,7 @@
 <p>对口径定义感兴趣，那就接着看，否则了解一下三段数据后，直接跳到<a href="#%F0%9F%93%8A-%E6%B1%87%E6%80%BB%E6%95%B0%E6%8D%AE%E4%B8%80%E8%A7%88">下一节</a>即可。</p>
 <p>本文所用数据的挖掘过程，见 <a href="https://github.com/dsy4567/ai-yak-shaving/blob/main/2026%E5%90%AC%E6%AD%8C%E6%80%BB%E7%BB%93">dsy4567/ai-yak-shaving/2026听歌总结</a>。数据范围：2026-1-1～2026-12-20，共 354 个自然日（含非活跃天数），时区采用东八区。下面先定总口径。</p>
 <p>三个数据段质量不同，先细分：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>数据段</th>
@@ -383,9 +383,9 @@
 <td>官方逐条 + 官方月报/年报补时长</td>
 <td>官方逐条<strong>无精确实际收听时长</strong>，依赖官方聚合数据补充</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>以上数据段的数据源说明：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>数据源</th>
@@ -418,9 +418,9 @@
 <td>仅取 12 月播放时长（95.66 h），其余指标不采用官方年报数据</td>
 <td>2026-12-1～2026-12-20</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>关键术语及解释：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>术语</th>
@@ -439,7 +439,7 @@
 <td>有效 artist ID</td>
 <td>id 值不为 0，即有歌手主页的歌手；计入虚拟歌手、看起来异常但有主页的歌手（<a href="https://music.163.com/#/artist?id=29864079">示例</a>）等</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>已知数据误差及权衡：</p>
 <ul>
 <li>树莓派有 scrobble 功能，可以上报听歌记录到官方，但受到离线/风控等因素影响，高考前官方数据相比于树莓派，完整程度不足，不宜直接采用；</li>
@@ -448,7 +448,7 @@
 </ul>
 <h2 id="📊-汇总数据一览">📊 汇总数据一览</h2>
 <p>因为有 3 个月空窗期，且数据详细程度不统一，<strong>以下数值仅供参考</strong>。空档期数据已经尽量用官方月报的汇总值还原了，且会在拼接时尽量减少重叠带来的影响。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>指标</th>
@@ -501,7 +501,7 @@
 <td>1,211</td>
 <td>点过又取消的不可见</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <blockquote>
 <p>活跃日均 = 总量 ÷ 257 个活跃天；自然日均 = 总量 ÷ 354 个自然日。空档期播放次数为月报估算，故总次数与日均均为估算值。</p>
 </blockquote>
@@ -510,7 +510,7 @@
 </blockquote>
 <h3 id="与-2026-官方年报对照（多维度）">与 2026 官方年报对照（多维度）</h3>
 <p>官方年报窗口与本年报同为 2026-01-01～12-20，但统计的是官方服务端收到的 scrobble 记录。需要注意：官方客户端和第三方客户端均可上报数据，但<strong>离线或被风控时可能缺报</strong>。这里只作口径和数据对照，不直接合并。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>指标</th>
@@ -579,10 +579,10 @@
 <td>超过 99% 用户</td>
 <td>官方年报独有指标</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h2 id="🎵-单曲篇">🎵 单曲篇</h2>
 <h3 id="🏆-播放-top-20">🏆 播放 Top 20</h3>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th align="right">排名</th>
@@ -625,11 +625,11 @@
 <td align="right">52</td>
 <td>凤梨酥 / 贰零Levent / 洛天依 - <a href="https://music.163.com/song?id=2696388065">天地大旋转</a></td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <details>
   <summary>查看更多</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th align="right">排名</th>
@@ -702,7 +702,7 @@
 <td align="right">28</td>
 <td>洛天依Official / 乐正绫 / Soda纯白 / litterzy - <a href="https://music.163.com/song?id=458012938">阳山绝</a></td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details><br>
 
 <h4 id="关键发现">关键发现</h4>
@@ -720,7 +720,7 @@
 <details>
   <summary>展开原始表格</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>歌名</th>
@@ -777,7 +777,7 @@
 <td>0 条（老歌，连不到 30 秒的划过都没有）</td>
 <td>0 条（新歌）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 <hr>
@@ -789,7 +789,7 @@
 <p>虽然我现在还不是「博士」<x-spoiler>，但不知道以后会不会是</x-spoiler>。网上那句「<del>鹰</del>音角是一家被游戏耽误的音乐公司」在我这里应验了，下面会专门开个章节（<a href="#%E7%B2%A5%E6%9B%B2%E6%80%8E%E4%B9%88%E6%9D%A5%E7%9A%84">粥曲怎么来的</a>）聊聊，我这个圈外人怎么听上粥曲的。</p>
 <h3 id="与-2026-官方年报对照">与 2026 官方年报对照</h3>
 <h4 id="我的-2026-最爱歌单">我的 2026 最爱歌单</h4>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th align="right">官方年报排名</th>
@@ -880,7 +880,7 @@
 <td align="right">13</td>
 <td align="right">42</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>十首全部落在本年报的 Top 20 内，只是名次对不上：</p>
 <ul>
 <li>《<a href="https://music.163.com/song?id=3402764238">风之子</a>》官方 85 vs 本年报 186：当时用的官方客户端，不确定官方会剔除睡眠/挂机，还是统计口径不同。</li>
@@ -895,7 +895,7 @@
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -926,7 +926,7 @@
 <td>主题标签</td>
 <td>自由、抗命、奔跑、成长、不被定义</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <blockquote>
 <p>注：7～8 月为空档期，只有月报/周报聚合（7 月 103 次/3 天、8 月 74 次/7 天），且无法拆分挂机。</p>
 </blockquote>
@@ -1004,7 +1004,7 @@
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -1035,14 +1035,14 @@
 <td>主题标签</td>
 <td>创作困境、艺术体制、自我怀疑、逃离、求生</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <blockquote>
 <p>注：8 月只有月报聚合（42 次，无日期与收听天数），逐条数据自 9-29 起；带「≥」的值为已知下界。</p>
 </blockquote>
 </details>
 
 <p>根据树莓派日志，在去年（2025），这首歌仅在 2025-09-16～2025-11-11 完整播过 3 次，可以看出日推一个劲地给我推，但我却没什么眼光，没有加进「精选」歌单，任其沉在四千多首红心歌里。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>时间</th>
@@ -1129,7 +1129,7 @@
 <td>喜欢</td>
 <td>同上</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>转机出现在 7 月底。在那之前，树莓派里没有它今年的任何播放记录。直到我去演唱会前，在某歌单里终于再一次听到了这首歌。</p>
 <p>根据空档期月报数据，7-26～8-1 这一周，《<a href="https://music.163.com/song?id=2646266392">但我讨厌摇滚乐</a>》播放 3 次，这是今年第一次播放。</p>
 <p>到了 8-03，在成都春熙路逛街的我突发戒断反应，一口气循环 20～30 次，同一周里，还有上面那首《<a href="https://music.163.com/song?id=3402764238">风之子</a>》陪着。</p>
@@ -1138,7 +1138,7 @@
 <p>这一节只挑「精选」歌单里反复听过的歌，讲讲其中最有代表性的几首。</p>
 <p>注意：本表在筛选复听曲目时，会剔除挂机播放，因此其他地方的数据值（比如下面的 P 主表）会高于此表。</p>
 <p>术语解释：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>术语</th>
@@ -1169,9 +1169,9 @@
 <td>single_seg_share</td>
 <td>= 单听段数 ÷ 段总数</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>拿到数据后，排除小样本、一步一步筛选，<strong>自上而下、命中即停</strong>。判断标准：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th align="right">顺序</th>
@@ -1214,9 +1214,9 @@
 <td>复听段 = 1 且 跨度 &lt;30 天</td>
 <td>一次性上头</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>其中，长线陪伴再拆两档：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>档</th>
@@ -1234,9 +1234,9 @@
 <td><code>single_seg_share</code> ≥ 0.8</td>
 <td>同样铺满长期，但八成以上的段都是"每次只点一遍"</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h4 id="数据总览">数据总览</h4>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>组</th>
@@ -1311,13 +1311,13 @@
 <td align="right">0.0</td>
 <td align="right">0.0</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h4 id="1-苏生之羽长线陪伴·长线密集">1. 苏生之羽——长线陪伴·长线密集</h4>
 <p><x-163music data-id="1384560223">Soda纯白 / 洛天依Official - 苏生之羽 <a href="https://music.163.com/#/song?id=1384560223">https://music.163.com/#/song?id=1384560223</a></x-163music></p>
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -1380,7 +1380,7 @@
 <td>主题标签</td>
 <td>轮回、三生、故人、尘缘、执念</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 <p>也许是因为旧歌的熟悉感，加上偏低的唤醒度，它才得以伴我入眠，在 2026-1-9 00:55～05:28 高中宿舍内挂机单曲循环 66 次，一晚上贡献了大量播放。这首歌于 2025-05-20 被红心，距离那一晚挂机快 8 个月。</p>
@@ -1398,7 +1398,7 @@
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -1461,7 +1461,7 @@
 <td>主题标签</td>
 <td>高压日常、自嘲、机械重复、内耗、无所谓式放手</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 <p>2026-01-09 由日推推到，一天内听了 6 次，刚听的时候应该就加进了「精选」歌单，此后一直在听。可能是单纯听感上合口味，也可能是它用歌词替我说话，比如：</p>
@@ -1476,7 +1476,7 @@
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -1539,7 +1539,7 @@
 <td>主题标签</td>
 <td>夏夜、邂逅、灯月、约定、短暂与永恒</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 <p>……总之，虽然听了好多遍，但就是说不上来哪里好。</p>
@@ -1555,7 +1555,7 @@
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -1618,7 +1618,7 @@
 <td>主题标签</td>
 <td>重逢、歌声、约定、陪伴、光与影、双向奔赴</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 <p><strong>我的入坑曲</strong>，当时「当重逢你清澈眼睛」这一句词上一秒刚唱出来，下一秒我的内心就被这个外星人俘获了……</p>
@@ -1643,7 +1643,7 @@
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -1706,7 +1706,7 @@
 <td>主题标签</td>
 <td>向光、飞蛾/凤凰、破茧重生、离开旧地、骄傲</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 
@@ -1725,7 +1725,7 @@
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -1788,7 +1788,7 @@
 <td>主题标签</td>
 <td>妄想、精神崩坏、失去爱人、赎罪、莫比乌斯环</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 <p>9～10 月有过几次循环，不确定是审美偏好还是情绪低谷。同期收听的还有「妄想症」系列其他曲目。</p>
@@ -1806,7 +1806,7 @@
 <details>
   <summary>歌曲信息卡</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>key</th>
@@ -1869,7 +1869,7 @@
 <td>主题标签</td>
 <td>远方、出走、窗、边界、故乡、成长</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 <p>作为入选「闪耀的 Producer」专辑的曲目之一，一开口，空灵的听感让人一下子就上了头。</p>
@@ -1895,7 +1895,7 @@
 <li>对累计有效播放 artist 排序后取 TOP N，再人工筛选已知 P 主，最后收敛到 TOP 20。之所以这么做，是因为写年报时，还没有可靠且低成本辨别中V P主的方法，只能人工判断，且无法得出全量汇总数据。</li>
 <li>对已知 VTuber 兼虚拟歌手歌曲创作者做特别处理：仅计入其与虚拟歌手共现曲目，调整后 兰音Reine、泠鸢yousa 均退出 Top 20。</li>
 </ul>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -1970,11 +1970,11 @@
 <td>14.5</td>
 <td><a href="https://music.163.com/song?id=3316997112">滚！</a>（33）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <details>
   <summary>查看更多</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -2103,11 +2103,11 @@
 <td>7.0</td>
 <td><a href="https://music.163.com/song?id=1299289240">老街北</a>（17）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details><br>
 
 <hr>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -2182,11 +2182,11 @@
 <td>10</td>
 <td>2026-05（29）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <details>
 <summary>查看更多</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -2315,7 +2315,7 @@
 <td>9</td>
 <td>2026-11（18）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details><br>
 
 <h4 id="关键发现-1">关键发现</h4>
@@ -2351,7 +2351,7 @@
 <p>（WIP，网易云的元数据太脏了）</p>
 <h3 id="🏆-top-25-非虚拟歌手p-主-artist">🏆 TOP 25 非虚拟歌手/P 主 artist</h3>
 <p>筛选方法：对累计有效播放 artist 排序后取 TOP N，再人工排除已知虚拟歌手和 P 主，最后收敛到 TOP 25。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -2434,11 +2434,11 @@
 <td>真人唱见</td>
 <td><a href="https://music.163.com/song?id=1391419936">千里邀月</a>（10）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <details>
   <summary>查看更多</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -2631,7 +2631,7 @@
 <td>海外乐队</td>
 <td><a href="https://music.163.com/song?id=3342981041">铁花飞</a>（28）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details><br>
 
 <h4 id="关键发现-2">关键发现</h4>
@@ -2664,7 +2664,7 @@
 <p>今年「认识」了 <strong>988 张新面孔</strong>（没有歌手主页的不计），其中 <strong>605 位</strong>（含马甲，见下）有过至少 1 次有效播放，但只有约 <strong>57 位</strong>「深度沉淀+单曲爆款+多曲探索」的新面孔更有理由被认为是今年新喜欢的。</p>
 <p><strong>有必要披露一个坑</strong>：我做报告时忘了做元数据库冻结（仅方便查歌曲信息，和播放记录没有关系）。元数据库每天更新，同时研究进度每天推进一点点，进而引发了下面的问题，同时之前的旧研究可能还引用了旧元数据。<strong>下面总 artist 数目用 987/604</strong>。</p>
 <p>我写这一小节时，对比了本地元数据库快照，发现本地元数据库更新，导致《<a href="https://music.163.com/song?id=3340114785">Reply</a>》的 artists 变更——<strong>「<a href="https://music.163.com/#/artist?id=122595186">kz</a>」马甲变成了「<a href="https://music.163.com/#/artist?id=20374">livetune</a>」本体</strong>。所以上面的「605 位有效播放 artists」修正后少了一个，数字变成 604。因为少了马甲，数字反而更真实了。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -2763,11 +2763,11 @@
 <td>日推</td>
 <td>《明日方舟：终末地》厂牌</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <details>
   <summary>查看更多</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -2938,11 +2938,11 @@
 <td>其它</td>
 <td></td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details><br>
 
 <p>有效新 artists （共 604）的首触入口：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>来源</th>
@@ -2969,9 +2969,9 @@
 <td>其它 / 未标注</td>
 <td align="right">61</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>再按「听完之后怎么样」分五个类型：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>类型</th>
@@ -3023,7 +3023,7 @@
 <td align="right">—</td>
 <td>从没真正听完过</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h4 id="关键发现-3">关键发现</h4>
 <p>行为篇：</p>
 <ul>
@@ -3041,7 +3041,7 @@
 <p>新发现的歌手数目，见上面 <a href="#%E4%B8%8E-2026-%E5%AE%98%E6%96%B9%E5%B9%B4%E6%8A%A5%E5%AF%B9%E7%85%A7%EF%BC%88%E5%A4%9A%E7%BB%B4%E5%BA%A6%EF%BC%89">与 2026 官方年报对照（多维度）</a>。</p>
 <h4 id="我的-2026-最爱歌手">我的 2026 最爱歌手</h4>
 <p>发现：在下表「TOP 20 P 主」中，「Soda纯白」（#1）、「闹闹丶」（#2）、「DECO*27」（#3）与官方年报顺序一致。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th align="right">官方年报排名</th>
@@ -3143,7 +3143,7 @@
 <td align="right">9</td>
 <td align="right">307</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h4 id="年度作词人「deco27」">年度作词人——「DECO*27」</h4>
 <p>TA 作词的歌听了 259 次；最喜欢 TA 作词的《<a href="https://music.163.com/song?id=2669794387">そこに在る、光。</a>》，听了 32 次。</p>
 <p><x-163music data-id="2671610603">初音ミク / 鏡音リン / 巡音ルカ / MEIKO - そこに在る、光。 / バーチャル・シンガーver. <a href="https://music.163.com/#/song?id=2671610603">https://music.163.com/#/song?id=2671610603</a></x-163music></p>
@@ -3176,7 +3176,7 @@
 <x-163music data-id="3343287820">三Z-STUDIO / HOYO-MiX - ReDreaming Angel 复梦天使 <a href="https://music.163.com/#/song?id=3343287820">https://music.163.com/#/song?id=3343287820</a></x-163music></p>
 <h3 id="我的「探索」里，「考古」比「追新」多，而且不影响留不留得下">我的「探索」里，「考古」比「追新」多，而且不影响留不留得下</h3>
 <p>如果把那 1,730 首「探索」曲换第二把尺子（按发行年份）再切一刀，会发现一个更符合我体感的结果：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>类型</th>
@@ -3203,7 +3203,7 @@
 <td>778 次（17.5%）</td>
 <td>20.6%</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <blockquote>
 <p>坑：官方有些曲目发行年份标得乱七八糟，甚至冒出「4129 年」这种值。上表里「发行年份未知」的曲目，绝大多数是云盘、自传曲、或官方标注不清的曲目。</p>
 </blockquote>
@@ -3265,7 +3265,7 @@
 <p>翻唱排除简单粗暴，API 返回的数据里 <code>originCoverType == 2</code>，或曲名含 Cover / 翻唱 / カバー / 歌ってみた，即判定翻唱，<strong>但 pjsk 是个例外</strong>。</p>
 <p>因为平台几乎不标/乱标 pjsk 的翻唱，所以要专门设计独立的翻唱识别方案：「全库存在更早发行的同名单曲、且署名不含 pjsk 组合」即视为翻唱，但「游戏方委托作者为某个组合或活动，专门写的原创曲，首发就是 pjsk 版本」不计入翻唱。</p>
 <p>鹰角系有个坑：可能会有「明日方舟」歌单收录「明日方舟终末地」的歌，要先判明日方舟终末地，再从明日方舟结果扣除明日方舟终末地。另外两个游戏各有独立厂牌账号 塞壬唱片-MSR 和 铁痕电台-MSR，二者无交集，这一块规范得多。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>系</th>
@@ -3372,7 +3372,7 @@
 <td align="right"><strong>6.70%</strong></td>
 <td><a href="https://music.163.com/song?id=1890402858">Radiant</a>（45）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h4 id="粥曲怎么来的">粥曲怎么来的</h4>
 <p>到了这一步，树莓派日志已经没法满足我的胃口，得开始扒 osu! 的游玩情况了。先给个关键时间线：</p>
 <ul>
@@ -3383,7 +3383,7 @@
 <li><strong>2025-06-06 22:34</strong> PC 端 mania 首局《End Like This》Insane，8 月进入密集期，一个月打 24 局。</li>
 </ul>
 <p>继续深挖后发现，<strong>osu 不只是旁证，还是一条独立收听渠道</strong>：</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>曲目</th>
@@ -3442,7 +3442,7 @@
 <td align="right">8</td>
 <td>2026-01-05</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>更多发现：</p>
 <ul>
 <li>方舟谱面在线累计 <strong>19 首 / 26 图 / 215 播</strong>；本地有回放的 16 首 / 81 局，其余局只留在账号计数里。</li>
@@ -3452,7 +3452,7 @@
 <p>顺便一提，后续网易云日推还顺理成章地推了终末地，见<a href="#%F0%9F%8F%86-top-20-%E6%96%B0%E5%8F%91%E7%8E%B0-artist">🏆 TOP 20 新发现-artist</a>。</p>
 <h3 id="🏆--中-v-企划">🏆  中 V 企划</h3>
 <p>只计虚拟歌手 / 人声本家，不计翻唱，因工作量大、口径难定等原因，不计同人曲、长尾企划。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>企划</th>
@@ -3532,13 +3532,13 @@
 <td align="right"><strong>9.12%</strong></td>
 <td><a href="https://music.163.com/song?id=1384560223">苏生之羽</a>（93）</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p><em>*世末歌者系列计入 remix 且虚拟歌手演唱的版本；</em></p>
 <p><em>**αrtist5-塔与少女，因《<a href="https://music.163.com/song?id=1947419233">少女艾尔法</a>》在网易云无原唱，仅该单曲破例计入翻唱。</em></p>
 <h4 id="中华少女百妖少女系列长期爱听、深度考古的中-v-企划">中华少女&amp;百妖少女系列——长期爱听、深度考古的中 V 企划</h4>
 <p>这个系列<strong>不是一次性上头</strong>。第一次听且有记录，是在 2024 年 9 月 145 播，后面 2024-10～2025-01 分别 151~80 播不等，刚开始连续多月高位，而且今年的播放量也是相当能打。官方年报里，年度专辑第一个就是<a href="https://music.163.com/#/album?id=34779079">中华少女Project (Deluxe Edition)</a>。</p>
 <p>系列里几乎都是我的最爱。听歌行为上<strong>每一首都不是只听过一遍的过客</strong>。31 首全部 ≥4 播，没有只播过一次的歌。最高单曲只占 15.9%、Top5 占 44.4%，与靠单曲或整专辑扫描的企划不同。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>指标</th>
@@ -3573,8 +3573,8 @@
 <td>子系列</td>
 <td>百妖 2 首 / 119 播；其余 29 首 / 467 播</td>
 </tr>
-</tbody></table>
-<table>
+</tbody></table></div>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th align="right">TOP</th>
@@ -3607,7 +3607,7 @@
 <td><a href="https://music.163.com/#/song?id=458012938">阳山绝</a></td>
 <td align="right">28</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p><x-163music data-id="1384560223">Soda纯白 / 洛天依Official - 苏生之羽 <a href="https://music.163.com/#/song?id=1384560223">https://music.163.com/#/song?id=1384560223</a></x-163music>
 <x-163music data-id="2045247729">Soda纯白 / 洛天依Official / 卦者灵风 / Metablue赛博蓝 - 中华少女·终 <a href="https://music.163.com/#/song?id=2045247729">https://music.163.com/#/song?id=2045247729</a></x-163music>
 <x-163music data-id="420401134">洛天依Official / Soda纯白 - 中华铄金娘 <a href="https://music.163.com/#/song?id=420401134">https://music.163.com/#/song?id=420401134</a></x-163music>
@@ -3615,7 +3615,7 @@
 <x-163music data-id="458012938">洛天依Official / 乐正绫 / Soda纯白 / litterzy - 阳山绝 <a href="https://music.163.com/#/song?id=458012938">https://music.163.com/#/song?id=458012938</a></x-163music></p>
 <h4 id="时之歌-project、从众效应先听单曲，补全的事后面再说">时之歌 Project、从众效应——先听单曲，补全的事后面再说</h4>
 <p>在树莓派日志里翻旧账才看出来：2026 前，下面两个企划只听某个单曲，2026 后才突然想起，要<strong>听完整个专辑补旧账</strong>。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>企划</th>
@@ -3658,14 +3658,14 @@
 <td>2025-03-04</td>
 <td>2025-12-31</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p><strong>时之歌 Project</strong>：2026 前只有《<a href="https://music.163.com/song?id=429461581">喵呜不帕 VOCALOID Ver.</a>》1 播，全部记录 15 次里只有 1 次听完；2026 年 19 首里 18 首是新听，9 月 9 日一天 17 播。</p>
 <p><x-163music data-id="429461581">汤汤 / 洛天依 - 喵呜不帕 VOCALOID Ver. <a href="https://music.163.com/#/song?id=429461581">https://music.163.com/#/song?id=429461581</a></x-163music></p>
 <p><strong>从众效应</strong>：2026 前只有《<a href="https://music.163.com/song?id=531757237">笨鸟先飞</a>》25 播，集中在 2025 年里 6 月的 6 播、07 月的 13 播、9 月的 3 播、12 月的 3 播；2026 年扩到 15 首，14 首是新听，11 月 20 日一天 17 播。</p>
 <p><x-163music data-id="531757237">绛舞乱丸 / 洛天依Official / 乐正绫 - 笨鸟先飞 <a href="https://music.163.com/#/song?id=531757237">https://music.163.com/#/song?id=531757237</a></x-163music></p>
 <h3 id="与-2026-官方年报对照-2">与 2026 官方年报对照</h3>
 <h4 id="我的-2026-最爱专辑">我的 2026 最爱专辑</h4>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th align="right">官方年报排名</th>
@@ -3756,7 +3756,7 @@
 <td align="right">18</td>
 <td align="right">2.6 h</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p>专辑榜只有官方口径，而本年报是按 IP/企划统计，这里仅参考。</p>
 <h2 id="🪶-歌词关键词占比">🪶 歌词关键词占比</h2>
 <p>从树莓派、手机 app 缓存拿到歌词文件，借助 <code>jieba</code> 等工具，预实验后得出如下候选词表：</p>
@@ -3781,7 +3781,7 @@
 <details>
   <summary>展开表格</summary>
 
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>月份</th>
@@ -4044,7 +4044,7 @@
 <td>24.3</td>
 <td>2.4</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 </details>
 
 <p><img src="/blog/2026-listening-report/img/lyric-keywords-monthly.svg" alt="2026 歌词关键词月度占比：曲库底色全年稳定，考后五类在 9～10 月共振走高" width="1080" height="790" loading="lazy"></p>
@@ -4068,7 +4068,7 @@
 <h3 id="与-2026-官方年报对照-3">与 2026 官方年报对照</h3>
 <h4 id="今年年度关键词「存在」">今年年度关键词——「存在」</h4>
 <p>根据官方年报，这个词语共出现 568 次。</p>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>排名</th>
@@ -4107,14 +4107,14 @@
 <td>洛天依Official</td>
 <td>无法观测 推算我<strong>存在</strong>的理由</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <p><x-163music data-id="416384708">乐正绫 / 星尘 / 心华 / Soda纯白 / 洛天依Official - 白·棠·彩 <a href="https://music.163.com/#/song?id=416384708">https://music.163.com/#/song?id=416384708</a></x-163music>
 <x-163music data-id="492055011">1-Zero / JuiceP / 洛天依Official / 乐正绫 / 言和 - Moments&nbsp;(瞬间) <a href="https://music.163.com/#/song?id=492055011">https://music.163.com/#/song?id=492055011</a></x-163music>
 <x-163music data-id="1963053471">洛天依Official - 光与影的对白 <a href="https://music.163.com/#/song?id=1963053471">https://music.163.com/#/song?id=1963053471</a></x-163music>
 <x-163music data-id="22677583">初音ミク / ジミーサムP - from Y to Y <a href="https://music.163.com/#/song?id=22677583">https://music.163.com/#/song?id=22677583</a></x-163music>
 <x-163music data-id="2017540511">洛天依Official - Infinity-Dark matter <a href="https://music.163.com/#/song?id=2017540511">https://music.163.com/#/song?id=2017540511</a></x-163music></p>
 <h4 id="往年关键词">往年关键词</h4>
-<table>
+<div class="表格滚动"><table>
 <thead>
 <tr>
 <th>关键词</th>
@@ -4137,7 +4137,7 @@
 <td>1</td>
 <td>2026</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h2 id="写在最后">写在最后</h2>
 <p>这份年报的三段数据（树莓派、空档期、官方逐条），正好就是我 2026 的三段人生：从高中宿舍熄灯后、独自一人安静地欣赏音乐，到高考后生日会与成都演唱会之旅，最后是能利用充足课余时间，让 AI 帮我做项目的丰富的大学生活。</p>
 <p>这次研究里，最大的遗憾是演唱会时期的空窗期——我情感经历最丰富的时期，从期待、兴奋，再到戒断时的难受——偏偏是数据最薄的时候。《<a href="https://music.163.com/song?id=3402764238">风之子</a>》听了上百次，我却拼不回它完整的播放轨迹。</p>

@@ -672,6 +672,8 @@ function 构建正文元素(源文本, 文章信息) {
 	span.innerHTML = `发表于: <time datetime="${发表时间.toISOString()}">${发表时间.toLocaleString()}</time>, 更新于: <time datetime="${更新时间.toISOString()}">${更新时间.toLocaleString()}</time>${标签html ? `</br>标签: ${标签html}` : ""}`;
 	span.classList.add("元数据");
 	arti.append(span);
+	// 挂载前包好表格容器，与构建产物一致，挂载后 渲染文章后处理 里的 包裹表格 幂等跳过
+	包裹表格(arti);
 	处理图片尺寸与懒加载(arti);
 	return arti;
 }
