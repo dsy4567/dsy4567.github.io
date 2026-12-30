@@ -3,8 +3,9 @@
 
 /**
  * 博文图片优化：
- * - 为 Markdown 图片的 alt 自动补 `s:宽x高` 尺寸前缀（已有则保留）
- * - 把文章目录内的 jpg/jpeg/png 转为 webp 并改写引用，转换后删除原图
+ * - 为 Markdown 图片与 HTML <img> 的 alt 自动补 `s:宽x高` 尺寸前缀（已有则保留）
+ * - 把文章目录内的 jpg/jpeg/png 转为 webp 并改写引用（含 <img src>），转换后删除原图
+ * - HTML <img> 已写死 width/height 时只转换不补 s:，避免构建时被自然尺寸覆盖
  * - 目标 webp 已存在时先判内容是否等价，不等价则用内容哈希后缀避免覆盖
  * - 修改/删除源文件前，把原文件按相对路径备份到 _build_backup/blog/<id>/（直接覆盖）
  */
@@ -24,6 +25,8 @@ const webp质量 = 85;
 /** Markdown 图片语法 ![alt](url "title")，分组：开头 / alt / 中间 / 地址 / 结尾 */
 const Markdown图片正则 =
 	/(!\[)([^\]]*)(\]\(\s*)(<[^>]+>|[^\s)]+)((?:\s+(?:"[^"]*"|'[^']*'))?\s*\))/g;
+/** HTML 图片标签整体，用于提取 src / alt / width / height 属性 */
+const HTML图片标签正则 = /<img\b[^>]*>/gi;
 /** alt 尺寸前缀语法，与 tools/build.js 的 parseImageSize 保持一致 */
 const 尺寸前缀正则 = /^s:[0-9]+(?:\.[0-9]+)?x[0-9]+(?:\.[0-9]+)?/i;
 /** alt 跳过压缩标记：位于 alt 开头（可在 s:宽x高 前缀之后），如 `n: 描述` */
@@ -132,6 +135,51 @@ function 处理非代码文本(文本, 处理函数) {
 			结果 += 行内片段.是代码 ? 行内片段.文本 : 处理函数(行内片段.文本);
 	}
 	return 结果;
+}
+
+// ==================== HTML 标签属性 ====================
+
+/**
+ * 读取 HTML 标签中的属性值（要求属性名前有空白，忽略 data-alt 之类的近似属性名）
+ * @param {string} 标签 - 标签文本，如 <img src="..." alt="...">
+ * @param {string} 属性名 - 属性名，如 src / alt
+ * @returns {string} 属性值，缺失时为空字符串
+ */
+function 读取标签属性(标签, 属性名) {
+	const 匹配 = new RegExp(
+		`(?:^|\\s)${属性名}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^"'>\\s]+))`,
+		"i"
+	).exec(标签);
+	if (!匹配) return "";
+	return 匹配[1] ?? 匹配[2] ?? 匹配[3] ?? "";
+}
+
+/**
+ * 写入 HTML 标签属性：已存在则替换其值（保留原引号风格），不存在则插入到标签闭合前
+ * @param {string} 标签 - 标签文本
+ * @param {string} 属性名 - 属性名
+ * @param {string} 新值 - 新属性值
+ * @returns {string} 修改后的标签
+ */
+function 设置标签属性(标签, 属性名, 新值) {
+	const 属性正则 = new RegExp(
+		`(\\s${属性名}\\s*=\\s*)(?:"([^"]*)"|'([^']*)'|([^"'>\\s]+))`,
+		"i"
+	);
+	const 匹配 = 属性正则.exec(标签);
+	if (匹配) {
+		const 值起始 = 匹配.index + 匹配[1].length;
+		const 原引号 = 标签[值起始];
+		// 原本带引号则沿用；原本无引号时仅在新值含空白或引号时补双引号
+		let 分隔 = "";
+		if (原引号 === '"' || 原引号 === "'") 分隔 = 原引号;
+		else if (/[\s"']/.test(新值)) 分隔 = '"';
+		const 值长度 = 匹配[0].length - 匹配[1].length;
+		return 标签.slice(0, 值起始) + 分隔 + 新值 + 分隔 + 标签.slice(值起始 + 值长度);
+	}
+	const 闭合匹配 = /(\s*\/?>)$/.exec(标签);
+	if (!闭合匹配) return 标签;
+	return 标签.slice(0, 闭合匹配.index) + ` ${属性名}="${新值}"` + 闭合匹配[1];
 }
 
 // ==================== 地址解析 ====================
@@ -400,7 +448,7 @@ async function 处理文章(文章id, 文章目录, 备份根目录) {
 	const metaPath = path.join(文章目录, "article.json");
 	const 原md = fs.readFileSync(mdPath, "utf-8");
 
-	// 1. 收集文章目录内的本地图片引用（忽略代码块与行内代码）
+	// 1. 收集文章目录内的本地图片引用（Markdown 与 HTML <img>，忽略代码块与行内代码）
 	/** @type {Map<string, NonNullable<ReturnType<typeof 解析本地图片地址>>>} */
 	const 引用表 = new Map();
 	/** @type {Set<string>} 带 n: 标记、要求跳过 webp 转换的图片（按本地路径去重） */
@@ -415,6 +463,14 @@ async function 处理文章(文章id, 文章目录, 备份根目录) {
 			const 解析 = 解析本地图片地址(裸地址, 文章id, 文章目录);
 			if (!解析 || !fs.existsSync(解析.本地路径)) continue;
 			if (跳过压缩正则.test(匹配[2])) 禁用压缩集合.add(解析.本地路径);
+			if (!引用表.has(解析.本地路径)) 引用表.set(解析.本地路径, 解析);
+		}
+		for (const 匹配 of 片段.matchAll(HTML图片标签正则)) {
+			const 裸地址 = 读取标签属性(匹配[0], "src");
+			if (!裸地址) continue;
+			const 解析 = 解析本地图片地址(裸地址, 文章id, 文章目录);
+			if (!解析 || !fs.existsSync(解析.本地路径)) continue;
+			if (跳过压缩正则.test(读取标签属性(匹配[0], "alt"))) 禁用压缩集合.add(解析.本地路径);
 			if (!引用表.has(解析.本地路径)) 引用表.set(解析.本地路径, 解析);
 		}
 		return 片段;
@@ -466,9 +522,9 @@ async function 处理文章(文章id, 文章目录, 备份根目录) {
 			);
 		}
 
-	// 2. 改写 Markdown：补 s:宽x高、替换图片地址
-	const 新md = 处理非代码文本(原md, 片段 =>
-		片段.replace(Markdown图片正则, (整体, 开头, alt, 中间, 原始地址, 结尾) => {
+	// 2. 改写 Markdown 与 HTML <img>：补 s:宽x高、替换图片地址
+	const 新md = 处理非代码文本(原md, 片段 => {
+		const 替换后 = 片段.replace(Markdown图片正则, (整体, 开头, alt, 中间, 原始地址, 结尾) => {
 			const 地址有角括号 = 原始地址.startsWith("<") && 原始地址.endsWith(">");
 			const 裸地址 = 地址有角括号 ? 原始地址.slice(1, -1) : 原始地址;
 			const 解析 = 解析本地图片地址(裸地址, 文章id, 文章目录);
@@ -486,8 +542,32 @@ async function 处理文章(文章id, 文章目录, 备份根目录) {
 			}
 			if (新alt === alt && 新裸地址 === 裸地址) return 整体;
 			return `${开头}${新alt}${中间}${地址有角括号 ? `<${新裸地址}>` : 新裸地址}${结尾}`;
-		})
-	);
+		});
+		return 替换后.replace(HTML图片标签正则, 标签 => {
+			const 裸地址 = 读取标签属性(标签, "src");
+			if (!裸地址) return 标签;
+			const 解析 = 解析本地图片地址(裸地址, 文章id, 文章目录);
+			if (!解析) return 标签;
+			const 结果 = 转换表.get(解析.本地路径);
+			if (!结果) return 标签;
+
+			let 新标签 = 标签;
+			if (结果.新文件名 !== 解析.文件名) {
+				新标签 = 设置标签属性(新标签, "src", 生成新地址(解析, 结果.新文件名));
+				改写计数.set(解析.本地路径, (改写计数.get(解析.本地路径) || 0) + 1);
+			}
+			// 已写死 width/height 的标签尊重作者设定的显示尺寸：补 s: 会在构建时被自然尺寸覆盖
+			const 当前alt = 读取标签属性(新标签, "alt");
+			const 已有尺寸 = 读取标签属性(新标签, "width") || 读取标签属性(新标签, "height");
+			if (!已有尺寸 && !尺寸前缀正则.test(当前alt))
+				新标签 = 设置标签属性(
+					新标签,
+					"alt",
+					`s:${结果.宽}x${结果.高}${当前alt ? ` ${当前alt}` : ""}`
+				);
+			return 新标签;
+		});
+	});
 
 	// 3. 改写 article.json 的 cover（若指向被转换的图片）
 	/** @type {string | null} */

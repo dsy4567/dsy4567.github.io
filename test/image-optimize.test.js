@@ -4,7 +4,7 @@
 /**
  * 博文图片优化的可复现测试：
  * - 使用 tools/reserved-article-ids.json 中的保留 id 在 blog/ 下生成测试文章与各种格式图片，并显式指定该文章 id 运行图片优化
- * - 断言 Markdown 与封面改写、图片增删与保留、备份、渲染后的图片属性及幂等性
+ * - 断言 Markdown、HTML <img> 与封面改写、图片增删与保留、备份、渲染后的图片属性及幂等性
  * - 在临时目录验证默认扫描会跳过保留文章 id
  * - 测试开始与结束时都会删除测试文章及其备份（结束清理在 finally 中，无论成功失败都会执行）
  */
@@ -92,7 +92,7 @@ function 生成测试Markdown(文章id) {
 	return [
 		"# 图片优化测试文章",
 		"",
-		"验证博文图片自动补 `s:宽x高`、jpg/png 转 webp、冲突改名、`n:` 跳过压缩与备份。",
+		"验证博文图片自动补 `s:宽x高`、jpg/png 转 webp、冲突改名、`n:` 跳过压缩、HTML `<img>` 改写与备份。",
 		"",
 		"<!-- more -->",
 		"",
@@ -145,6 +145,20 @@ function 生成测试Markdown(文章id) {
 		`![s:999x999 重复二](${基础路径}/重复引用.png)`,
 		"",
 		`[![带 title 的图片](${基础路径}/红图.jpg "标题")](https://example.com)`,
+		"",
+		"## HTML img",
+		"",
+		`<img alt="HTML 图" src="${基础路径}/HTML图.png" />`,
+		"",
+		`<img width="487" height="624" alt="HTML 带尺寸图" src="${基础路径}/HTML带尺寸.png">`,
+		"",
+		`<img alt="n: HTML 跳过压缩" src="${基础路径}/HTML跳过.png" />`,
+		"",
+		"```html",
+		`<img alt="代码块里的 HTML 图" src="${基础路径}/HTML图.png" />`,
+		"```",
+		"",
+		`<img alt="外链 HTML 图" src="https://example.com/b.jpg" />`,
 		"",
 		"## 不应被处理",
 		"",
@@ -201,6 +215,9 @@ async function 创建测试文章(文章目录, 原md, 原meta) {
 	await 生成图片("相对.png", 160, 100, [20, 140, 220], "png");
 	await 生成图片("中文名称.png", 170, 110, [210, 100, 20], "png");
 	await 生成图片("扫描.tiff", 130, 80, [70, 70, 70], "tiff");
+	await 生成图片("HTML图.png", 180, 120, [40, 80, 200], "png");
+	await 生成图片("HTML带尺寸.png", 974, 1248, [180, 60, 60], "png");
+	await 生成图片("HTML跳过.png", 280, 160, [60, 120, 60], "png");
 	fs.writeFileSync(
 		path.join(图片目录, "矢量.svg"),
 		'<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60" fill="teal"/></svg>'
@@ -291,6 +308,13 @@ async function main() {
 			`![s:140x70 重复一](/blog/${文章id}/img/重复引用.webp)`,
 			`![s:999x999 重复二](/blog/${文章id}/img/重复引用.webp)`,
 			`[![s:240x160 带 title 的图片](/blog/${文章id}/img/红图.webp "标题")](https://example.com)`,
+			`<img alt="s:180x120 HTML 图" src="/blog/${文章id}/img/HTML图.webp" />`,
+			`<img width="487" height="624" alt="HTML 带尺寸图" src="/blog/${文章id}/img/HTML带尺寸.webp">`,
+			`<img alt="s:280x160 n: HTML 跳过压缩" src="/blog/${文章id}/img/HTML跳过.png" />`,
+			"```html",
+			`<img alt="代码块里的 HTML 图" src="/blog/${文章id}/img/HTML图.png" />`,
+			"```",
+			`<img alt="外链 HTML 图" src="https://example.com/b.jpg" />`,
 			"![外链](https://example.com/a.jpg)",
 			"![公共资源](/img/avatar.webp)",
 			`![不存在的图](/blog/${文章id}/img/不存在.png)`,
@@ -328,6 +352,8 @@ async function main() {
 			"重复引用.webp",
 			/** @type {string} */ (fooJpg[1]),
 			/** @type {string} */ (fooPng[1]),
+			"HTML图.webp",
+			"HTML带尺寸.webp",
 		])
 			assert.ok(fs.existsSync(path.join(图片目录, 新文件)), `应生成 ${新文件}`);
 		for (const 已删除 of [
@@ -339,6 +365,8 @@ async function main() {
 			"重复引用.png",
 			"foo.jpg",
 			"foo.png",
+			"HTML图.png",
+			"HTML带尺寸.png",
 		])
 			assert.ok(!fs.existsSync(path.join(图片目录, 已删除)), `转换后应删除原图 ${已删除}`);
 		for (const 保留文件 of [
@@ -351,6 +379,7 @@ async function main() {
 			"avif图.avif",
 			"扫描.tiff",
 			"foo.webp",
+			"HTML跳过.png",
 		])
 			assert.ok(fs.existsSync(path.join(图片目录, 保留文件)), `应保留 ${保留文件}`);
 		assert.ok(
@@ -380,6 +409,8 @@ async function main() {
 			"重复引用.png",
 			"foo.jpg",
 			"foo.png",
+			"HTML图.png",
+			"HTML带尺寸.png",
 		]);
 		for (const [图片名, 原始数据] of 原图片快照) {
 			const 备份路径 = path.join(备份文章目录, "img", 图片名);
@@ -412,6 +443,32 @@ async function main() {
 		assert.ok(
 			html.includes(`![代码块里的图](/blog/${文章id}/img/红图.jpg)`),
 			"代码块中的图片语法应保持原样"
+		);
+
+		// 5b. HTML <img> 渲染断言：转换、补宽高、保留作者写死的宽高、n: 清理
+		const HTML图标签 = (html.match(/<img\b[^>]*alt="HTML 图"[^>]*>/) || [])[0];
+		assert.ok(HTML图标签, "HTML 图应被渲染");
+		assert.ok(
+			HTML图标签.includes(
+				`src="/blog/${文章id}/img/HTML图.webp" width="180" height="120" loading="lazy"`
+			),
+			`HTML 图应转换为 webp 并写入宽高：${HTML图标签}`
+		);
+		const HTML带尺寸标签 = (html.match(/<img\b[^>]*alt="HTML 带尺寸图"[^>]*>/) || [])[0];
+		assert.ok(HTML带尺寸标签, "HTML 带尺寸图应被渲染");
+		assert.ok(
+			HTML带尺寸标签.includes('width="487" height="624"'),
+			`HTML 带尺寸图应保留作者写死的宽高：${HTML带尺寸标签}`
+		);
+		assert.ok(
+			HTML带尺寸标签.includes(`src="/blog/${文章id}/img/HTML带尺寸.webp"`),
+			`HTML 带尺寸图应转换为 webp：${HTML带尺寸标签}`
+		);
+		const HTML跳过标签 = (html.match(/<img\b[^>]*alt="HTML 跳过压缩"[^>]*>/) || [])[0];
+		assert.ok(HTML跳过标签, "n: 的 HTML 图应被渲染并清理 alt");
+		assert.ok(
+			HTML跳过标签.includes('width="280" height="160"'),
+			`n: 的 HTML 图仍应写入宽高：${HTML跳过标签}`
 		);
 
 		// 6. 幂等断言：再次运行为空操作，不重写文件也不覆盖备份
