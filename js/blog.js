@@ -622,16 +622,16 @@ async function 渲染文章(源文本, 文章信息) {
 	return 正文根元素;
 }
 /**
- * 处理容器内图片：从 alt 的 s:宽x高 前缀设置 width/height 与懒加载，并剔除跳过压缩标记 n:
+ * 处理容器内图片：统一开启懒加载，从 alt 的 s:宽x高 前缀设置 width/height，并剔除跳过压缩标记 n:
  * @param {HTMLElement} 容器
  * @returns {void}
  */
 function 处理图片尺寸与懒加载(容器) {
 	for (const img of 容器.getElementsByTagName("img")) {
+		img.loading = "lazy";
 		const m = img.alt.match(图片尺寸正则);
 		if (m) {
 			img.alt = img.alt.replace(m[0], "");
-			img.loading = "lazy";
 			[img.width, img.height] = m[0]
 				.replaceAll("s:", "")
 				.split("x")
@@ -649,7 +649,11 @@ function 处理图片尺寸与懒加载(容器) {
  */
 function 构建正文元素(源文本, 文章信息) {
 	let arti = ce("section"),
-		html = 源文本 && marked.parse(源文本),
+		// innerHTML 解析时就会按当时的属性触发图片加载，事后补 img.loading 已来不及；
+		// 必须在写入 innerHTML 前就把 loading="lazy" 放进 HTML 字符串（置于首位，重复属性解析时以首个为准）
+		html =
+			源文本 &&
+			marked.parse(源文本).replace(/<img(?=[\s>])/gi, '<img loading="lazy"'),
 		span = ce("span");
 	arti.innerHTML =
 		html +
@@ -1398,9 +1402,10 @@ async function 渲染文章列表(u) {
 					鼠标按下时存在选中 = false;
 				a.href = `/blog/${文章.id}/`;
 				a.innerText = "阅读更多";
-				预览.innerHTML = marked.parse(
-					(是已归档 && 限定标签 !== "已归档" ? "> ⚠️ 本文章已归档\n\n" : "") + 文章.desc
-				);
+				// 与正文同理：写入 innerHTML 前先注入 loading="lazy"，避免解析时提前触发请求
+				预览.innerHTML = marked
+					.parse((是已归档 && 限定标签 !== "已归档" ? "> ⚠️ 本文章已归档\n\n" : "") + 文章.desc)
+					.replace(/<img(?=[\s>])/gi, '<img loading="lazy"');
 				// 列表页不为公式加载 KaTeX，直接换成占位文案，避免预览里出现大段 TeX 源码
 				数学扩展.填充占位公式(预览);
 				const 发表时间 = new Date(文章.date),
