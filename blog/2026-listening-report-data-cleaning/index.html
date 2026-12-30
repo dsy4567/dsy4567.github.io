@@ -308,9 +308,7 @@
 <ul>
 <li><a href="https://music.163.com/#/song?id=1819423405">星月守护</a>（收录于 <a href="https://music.163.com/#/playlist?id=985687229">『南北组合唱』洛天依×乐正绫</a>）</li>
 </ul>
-<h3 id="6-同名不同-id-与歌手马甲：艺人-id-也会分身">6. 同名不同 ID 与歌手马甲：艺人 ID 也会分身</h3>
-<p>前面说的是「艺人栏字符串」脏。给正文 P 主表补艺人主页超链接时，我又踩到一个更隐蔽的问题：<strong>歌手名字一模一样，艺人 ID（主页）却不止一个</strong>。做聚合统计时，我本以为只有「多个不同歌手恰好同名」才会让 名字 → ID 变成一对多，结果同一个人、同一个声库也会被平台拆成好几个艺人 ID。</p>
-<p>盘点了一下本地元数据库 <code>meta.sqlite3</code> 的 <code>artists</code> 表：一共 <strong>4,115 个艺人 ID</strong>，对应 <strong>4,103 个不同的名字</strong>——其中有 <strong>12 个名字各对应 2 个艺人 ID</strong>。几个典型：</p>
+<h3 id="6-同名不同-id-与歌手马甲">6. 同名不同 ID 与歌手马甲</h3>
 <div class="表格滚动"><table>
 <thead>
 <tr>
@@ -351,17 +349,7 @@
 <td>1 首的小号页面挂着 <a href="https://music.163.com/#/song?id=452824552">追光使者</a></td>
 </tr>
 </tbody></table></div>
-<p>这对统计的实际影响是双向的：</p>
-<ul>
-<li><strong>按 ID 去重会把人拆散，按 ID 排行会把票劈开</strong>。同一歌手的作品散在两个艺人页下，算「今年听了多少个不同歌手」会多算人头；做歌手/P 主排行时，播放量也会被人为切成两份（上面雨狸那 4 首和 14 首就是这么被拆开的）。</li>
-<li><strong>反过来也不能无脑按名字合并</strong>：同名不同 ID 里，有些确实是平台拆页，但也得提防真·同名两个人撞名。稳妥办法是点开两个主页对照代表作，确认是同一个再合。正文 P 主表和 TOP 25 榜里，我最后选了「和本行最高单曲挂在同一个艺人 ID 下的主页」，而不是看到同名就随手挑一个；像雨狸这种两个页都挂着本人作品的情况，只能在正文挂链接时临时选一个并标注待核。</li>
-</ul>
-<p>还有一种更折腾的「马甲」，是<strong>名字和 ID 一起变</strong>——平台或作者把马甲署名换回了本体。正文里提过《Reply》的例子，这里把完整闭环记下来：</p>
-<ul>
-<li>《Reply》（<code>3340114785</code>）在我写年报的那几天，艺人署名从 <code>kz</code>（ID <a href="https://music.163.com/#/artist?id=122595186">122595186</a>）变成了 <code>livetune</code>（ID <a href="https://music.163.com/#/artist?id=20374">20374</a>）。12-28 生成的旧快照里它还写着 <code>kz</code>；更新后的元数据库里，<code>song_artists</code> 关联表已经只指向 <code>livetune</code>，而 <code>artists</code> 表里 <code>kz</code> 那条旧记录还留着，名下却已经查不到关联歌曲了。</li>
-<li>后果直接体现在正文数字上：「TOP 20 新发现 artist」原本算出 <strong>605</strong> 个有有效播放的新歌手，核对快照时发现 <code>livetune</code> 以前我就听过、不算今年新面孔，只好把它从名单里减掉，改成了 <strong>604</strong>。</li>
-</ul>
-<p>踩完这个坑的教训是：<strong>「歌手名 ↔ 艺人 ID」的映射本身也是会过期的数据</strong>。今天查到的归属关系，不一定等于几个月前播放发生时的关系；如果元数据库每天滚动更新，做跨年或跨快照对账时最好冻结一份基准快照，把艺人改名、换 ID 这类变更单独记一笔账，而不是拿最新快照悄悄覆盖旧结论。</p>
+<p>还有一种更折腾的「马甲」，是<strong>名字和 ID 一起变</strong>——平台或作者把马甲署名换回了本体:《Reply》（<code>3340114785</code>）在我写年报的那几天，艺人署名从 <code>kz</code>（ID <a href="https://music.163.com/#/artist?id=122595186">122595186</a>）变成了 <code>livetune</code>（ID <a href="https://music.163.com/#/artist?id=20374">20374</a>）。</p>
 <h2 id="part-2-歌词署名">Part 2: 歌词署名</h2>
 <h3 id="1-挤在一起无分隔符">1. 挤在一起无分隔符</h3>
 <p><a href="https://music.163.com/#/song?id=1900745974">荒原烧风</a>、<a href="https://music.163.com/#/song?id=422427110">心跳同步的时光-Memory Ver.</a>：</p>
@@ -448,9 +436,9 @@
 </tr>
 </tbody></table></div>
 <hr />如无特别说明，本作品采用<a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/">CC BY-NC-SA 4.0</a>进行许可。<br />
-<span class="元数据">发表于: <time datetime="2026-12-23T15:41:47.000Z">2026/12/23 23:41:47</time>, 更新于: <time datetime="2026-12-30T13:32:20.946Z">2026/12/30 21:32:20</time></br>标签: <a href="/blog.html?tag=数据分析">数据分析</a> <a href="/blog.html?tag=技术">技术</a></span>
+<span class="元数据">发表于: <time datetime="2026-12-23T15:41:47.000Z">2026/12/23 23:41:47</time>, 更新于: <time datetime="2026-12-30T16:31:09.643Z">2026/12/31 00:31:09</time></br>标签: <a href="/blog.html?tag=数据分析">数据分析</a> <a href="/blog.html?tag=技术">技术</a></span>
 				</article>
-				<script id="当前文章信息" type="application/json">{"updated":"2026-12-30T13:32:20.946Z","date":"2026-12-23T15:41:47Z","issue":31,"tags":["数据分析","技术"],"id":"2026-listening-report-data-cleaning","title":"2026 听歌总结番外篇——数据清洗踩坑记录","desc":"# 2026 听歌总结番外篇——数据清洗踩坑记录\n\n为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 [2026 听歌总结——官方年报之外，我给自己写了一本听歌故事书](/blog/2026-listening-report/)。\n\n","desc_text":"为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 2026 听歌总结——官方年报之外，我给自己写了一本听歌故事书。..."}</script>
+				<script id="当前文章信息" type="application/json">{"updated":"2026-12-30T16:31:09.643Z","date":"2026-12-23T15:41:47Z","issue":31,"tags":["数据分析","技术"],"id":"2026-listening-report-data-cleaning","title":"2026 听歌总结番外篇——数据清洗踩坑记录","desc":"# 2026 听歌总结番外篇——数据清洗踩坑记录\n\n为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 [2026 听歌总结——官方年报之外，我给自己写了一本听歌故事书](/blog/2026-listening-report/)。\n\n","desc_text":"为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 2026 听歌总结——官方年报之外，我给自己写了一本听歌故事书。..."}</script>
 		<!-- END MAIN -->
 			</div>
 		</main>

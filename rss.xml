@@ -3,14 +3,14 @@
     <title>博客 | dsy4567 的小站</title>
     <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog.html" />
     <link rel="self" type="application/atom+xml" href="https://dsy4567.github.io/rss.xml" />
-    <updated>2026-12-30T15:10:37.843Z</updated>
+    <updated>2026-12-30T16:31:09.643Z</updated>
     <generator uri="https://github.com/dsy4567/dsy4567.github.io">dsy4567/dsy4567.github.io</generator>
     <entry>
         <title>2026 听歌总结——官方年报之外，我给自己写了一本听歌故事书</title>
         <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog/2026-listening-report/" />
         <id>2026-listening-report</id>
         <published>2026-12-22T14:57:17Z</published>
-        <updated>2026-12-30T15:10:37.843Z</updated>
+        <updated>2026-12-30T16:31:09.643Z</updated>
         <summary>我并不满足于只看官方年度听歌报告。作为一个网易云音乐重度用户和 V 家听众，我在 2026 这一年产出了大量听歌数据。在 AI 大幅降低编码成本的今天，我决定自己搞数据挖掘，做一份独一无二的报告，顺便看看和 AI 认真合作一次是什么体验。...</summary>
         <author>
             <name>dsy4567</name>
@@ -90,7 +90,7 @@
 <p>（见 <a href="#%F0%9F%A7%AD-%E6%96%B0%E6%AD%8C%E3%80%81%E6%97%A7%E6%AD%8C%E4%B8%8E%E7%BF%BB%E7%BA%A2">🧭 新歌、旧歌与翻红</a>）</p>
 <h3 id="ip-与企划">IP 与企划</h3>
 <ul>
-<li><strong>中 V 系列企划是基本盘，游戏曲则有误入的《明日方舟》《明日方舟：终末地》。</strong></li>
+<li><strong>中 V 系列企划是基本盘，游戏曲方面，虽然我【只】玩米家游戏且在听相关歌曲，但《明日方舟》《明日方舟：终末地》为什么进了我的歌单，一句话说不清。</strong></li>
 <li>中 V 里「中华少女&amp;百妖少女」系列 31 首听了 586 次、曲均 18.9 次最高，没有一首只听过一次；「时之歌」和「从众效应」则是今年突然想起「补旧账」、一口气补完整专辑。</li>
 <li>非中 V 里米哈游系（526 播）和鹰角系（258 播）领先；粥曲不少是在 osu! 里打熟了才来网易云找歌，甚至像《Untitled world》这样，osu! 在线播了 62 次，网易云一次没播。</li>
 </ul>
@@ -3937,7 +3937,7 @@
         <link rel="alternate" type="text/html" href="https://dsy4567.github.io/blog/2026-listening-report-data-cleaning/" />
         <id>2026-listening-report-data-cleaning</id>
         <published>2026-12-23T15:41:47Z</published>
-        <updated>2026-12-30T13:32:20.946Z</updated>
+        <updated>2026-12-30T16:31:09.643Z</updated>
         <summary>为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 2026 听歌总结——官方年报之外，我给自己写了一本听歌故事书。...</summary>
         <author>
             <name>dsy4567</name>
@@ -4010,9 +4010,7 @@
 <ul>
 <li><a href="https://music.163.com/#/song?id=1819423405">星月守护</a>（收录于 <a href="https://music.163.com/#/playlist?id=985687229">『南北组合唱』洛天依×乐正绫</a>）</li>
 </ul>
-<h3 id="6-同名不同-id-与歌手马甲：艺人-id-也会分身">6. 同名不同 ID 与歌手马甲：艺人 ID 也会分身</h3>
-<p>前面说的是「艺人栏字符串」脏。给正文 P 主表补艺人主页超链接时，我又踩到一个更隐蔽的问题：<strong>歌手名字一模一样，艺人 ID（主页）却不止一个</strong>。做聚合统计时，我本以为只有「多个不同歌手恰好同名」才会让 名字 → ID 变成一对多，结果同一个人、同一个声库也会被平台拆成好几个艺人 ID。</p>
-<p>盘点了一下本地元数据库 <code>meta.sqlite3</code> 的 <code>artists</code> 表：一共 <strong>4,115 个艺人 ID</strong>，对应 <strong>4,103 个不同的名字</strong>——其中有 <strong>12 个名字各对应 2 个艺人 ID</strong>。几个典型：</p>
+<h3 id="6-同名不同-id-与歌手马甲">6. 同名不同 ID 与歌手马甲</h3>
 <div class="表格滚动"><table>
 <thead>
 <tr>
@@ -4053,17 +4051,7 @@
 <td>1 首的小号页面挂着 <a href="https://music.163.com/#/song?id=452824552">追光使者</a></td>
 </tr>
 </tbody></table></div>
-<p>这对统计的实际影响是双向的：</p>
-<ul>
-<li><strong>按 ID 去重会把人拆散，按 ID 排行会把票劈开</strong>。同一歌手的作品散在两个艺人页下，算「今年听了多少个不同歌手」会多算人头；做歌手/P 主排行时，播放量也会被人为切成两份（上面雨狸那 4 首和 14 首就是这么被拆开的）。</li>
-<li><strong>反过来也不能无脑按名字合并</strong>：同名不同 ID 里，有些确实是平台拆页，但也得提防真·同名两个人撞名。稳妥办法是点开两个主页对照代表作，确认是同一个再合。正文 P 主表和 TOP 25 榜里，我最后选了「和本行最高单曲挂在同一个艺人 ID 下的主页」，而不是看到同名就随手挑一个；像雨狸这种两个页都挂着本人作品的情况，只能在正文挂链接时临时选一个并标注待核。</li>
-</ul>
-<p>还有一种更折腾的「马甲」，是<strong>名字和 ID 一起变</strong>——平台或作者把马甲署名换回了本体。正文里提过《Reply》的例子，这里把完整闭环记下来：</p>
-<ul>
-<li>《Reply》（<code>3340114785</code>）在我写年报的那几天，艺人署名从 <code>kz</code>（ID <a href="https://music.163.com/#/artist?id=122595186">122595186</a>）变成了 <code>livetune</code>（ID <a href="https://music.163.com/#/artist?id=20374">20374</a>）。12-28 生成的旧快照里它还写着 <code>kz</code>；更新后的元数据库里，<code>song_artists</code> 关联表已经只指向 <code>livetune</code>，而 <code>artists</code> 表里 <code>kz</code> 那条旧记录还留着，名下却已经查不到关联歌曲了。</li>
-<li>后果直接体现在正文数字上：「TOP 20 新发现 artist」原本算出 <strong>605</strong> 个有有效播放的新歌手，核对快照时发现 <code>livetune</code> 以前我就听过、不算今年新面孔，只好把它从名单里减掉，改成了 <strong>604</strong>。</li>
-</ul>
-<p>踩完这个坑的教训是：<strong>「歌手名 ↔ 艺人 ID」的映射本身也是会过期的数据</strong>。今天查到的归属关系，不一定等于几个月前播放发生时的关系；如果元数据库每天滚动更新，做跨年或跨快照对账时最好冻结一份基准快照，把艺人改名、换 ID 这类变更单独记一笔账，而不是拿最新快照悄悄覆盖旧结论。</p>
+<p>还有一种更折腾的「马甲」，是<strong>名字和 ID 一起变</strong>——平台或作者把马甲署名换回了本体:《Reply》（<code>3340114785</code>）在我写年报的那几天，艺人署名从 <code>kz</code>（ID <a href="https://music.163.com/#/artist?id=122595186">122595186</a>）变成了 <code>livetune</code>（ID <a href="https://music.163.com/#/artist?id=20374">20374</a>）。</p>
 <h2 id="part-2-歌词署名">Part 2: 歌词署名</h2>
 <h3 id="1-挤在一起无分隔符">1. 挤在一起无分隔符</h3>
 <p><a href="https://music.163.com/#/song?id=1900745974">荒原烧风</a>、<a href="https://music.163.com/#/song?id=422427110">心跳同步的时光-Memory Ver.</a>：</p>
