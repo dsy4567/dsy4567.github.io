@@ -36,6 +36,18 @@ function 随机取(数组) {
 }
 
 async function f(/** @type {Request} */ req) {
+	// CDN 只缓存 GET 响应，POST 等其他方法每次都会回源打进函数、绕过缓存
+	if (req.method !== "GET")
+		return new Response(JSON.stringify({ message: "仅支持 GET 请求" }), {
+			status: 405,
+			headers: {
+				"content-type": "application/json;charset=utf-8",
+				"access-control-allow-origin": "*",
+				allow: "GET",
+				"cache-control": "no-store",
+			},
+		});
+
 	const 网址 = new URL(req.url);
 	// 分类与编码已写死，查询参数只会打散缓存键、逼出多余的函数调用：带任何查询一律临时跳回规范地址。
 	// 跳转本身也允许缓存，旧链接重复访问在边缘节点就被拦下，不再进函数
