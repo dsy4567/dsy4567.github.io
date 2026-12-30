@@ -5,6 +5,7 @@
  * 独立 CLI：从私有写作仓库读取 Issue，校验后发布或更新博客文章并构建。
  * - 只能手动运行：pnpm run issue-to-blog -- <Issue 编号>（等价于 node tools/issue-to-blog.js <Issue 编号>）
  * - 支持 --dry-run（或 -n）：完整执行校验与图片下载，但不写入任何文件、不构建博客
+ * - 支持 --force：忽略 Issue 标签与元数据 allowPublish 检查
  * - Issue 通过 gh CLI 获取：开发机使用本机 gh 登录，Actions 通过 GH_TOKEN 环境变量鉴权
  * - 本脚本不负责推送，推送由 Actions workflow 在构建成功后执行
  * - 命中白名单的图片链接（GitHub 图床、amazonaws.com 等）会下载到 blog/<id>/img/ 并改写为站内路径，其余保留外链
@@ -135,9 +136,10 @@ function 解析时间(值, 名称) {
 /**
  * 执行发布与更新共用的条件检查；不通过时汇总全部原因一次性抛出
  * @param {any} issue - gh API 返回的 Issue
+ * @param {boolean} [忽略检查] - 为 true 时忽略标签与 allowPublish 检查
  * @returns {{ 元数据: 文章元数据字段, 正文: string }}
  */
-function 检查Issue(issue) {
+function 检查Issue(issue, 忽略检查 = false) {
 	/** @type {string[]} */
 	const 错误列表 = [];
 
@@ -145,11 +147,13 @@ function 检查Issue(issue) {
 	if (!CONFIG.允许发布者uid.includes(发布者uid))
 		错误列表.push(`发布者 uid 不在白名单（当前：${发布者uid ?? "未知"}）`);
 
-	const 标签 = Array.isArray(issue?.labels)
-		? issue.labels.map(/** @param {any} 标签 */ 标签 => 标签?.name ?? 标签)
-		: [];
-	if (!标签.includes(CONFIG.必须标签)) 错误列表.push(`缺少必需标签「${CONFIG.必须标签}」`);
-	if (标签.includes(CONFIG.禁止标签)) 错误列表.push(`包含禁止标签「${CONFIG.禁止标签}」`);
+	if (!忽略检查) {
+		const 标签 = Array.isArray(issue?.labels)
+			? issue.labels.map(/** @param {any} 标签 */ 标签 => 标签?.name ?? 标签)
+			: [];
+		if (!标签.includes(CONFIG.必须标签)) 错误列表.push(`缺少必需标签「${CONFIG.必须标签}」`);
+		if (标签.includes(CONFIG.禁止标签)) 错误列表.push(`包含禁止标签「${CONFIG.禁止标签}」`);
+	}
 	if (issue?.state !== "open") 错误列表.push(`Issue 未处于 open 状态（当前：${issue?.state}）`);
 
 	const 正文 = typeof issue?.body === "string" ? issue.body : "";
@@ -172,7 +176,8 @@ function 检查Issue(issue) {
 
 	if (元数据?.id && 是否保留文章(元数据.id))
 		错误列表.push(`文章 id 为保留 id（${元数据.id}），请换一个`);
-	if (元数据 && 元数据.allowPublish !== true) 错误列表.push("元数据 allowPublish 不为 true");
+	if (!忽略检查 && 元数据 && 元数据.allowPublish !== true)
+		错误列表.push("元数据 allowPublish 不为 true");
 	if (错误列表.length)
 		throw new Error(`条件检查未通过：\n- ${错误列表.join("\n- ")}`);
 
@@ -858,21 +863,25 @@ function 构建博客() {
 async function main() {
 	// pnpm run 会把分隔符 -- 原样传给脚本，这里统一剔除，兼容 pnpm 与 npm 的传参方式
 	let 预演 = false;
+	let 忽略检查 = false;
 	/** @type {string[]} */
 	const 位置参数 = [];
 	for (const 参数项 of process.argv.slice(2)) {
 		if (参数项 === "--") continue;
 		if (参数项 === "--dry-run" || 参数项 === "-n") 预演 = true;
+		else if (参数项 === "--force") 忽略检查 = true;
 		else 位置参数.push(参数项);
 	}
 	if (位置参数.length !== 1 || !/^[1-9]\d*$/.test(位置参数[0])) {
-		console.error("用法：pnpm run issue-to-blog -- <Issue 编号> [--dry-run]");
+		console.error("用法：pnpm run issue-to-blog -- <Issue 编号> [--dry-run] [--force]");
+		console.error("  --dry-run, -n  仅预演，不写入文件、不构建");
+		console.error("  --force        忽略 Issue 标签与元数据 allowPublish 检查");
 		process.exitCode = 1;
 		return;
 	}
 	const issue编号 = Number(位置参数[0]);
 	const issue = 获取Issue(issue编号);
-	const { 元数据, 正文 } = 检查Issue(issue);
+	const { 元数据, 正文 } = 检查Issue(issue, 忽略检查);
 	const 转换结果 = await 转换文章(issue编号, issue, 元数据, 正文, 预演);
 	if (!转换结果) return;
 	if (预演) {
