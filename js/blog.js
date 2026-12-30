@@ -22,9 +22,11 @@
  * （/blog/<id>/index.md）就地渲染，覆盖页面已有的构建产物，便于本地预览编辑中的文章。
  * 有远程地址的外链文章不受此开关影响，始终按 url 加载
  */
-const 免构建预览文章 = false;
+const 免构建预览文章 = true;
 /** 强制预览时追加到 Markdown 最前面的警告提示，提醒尽快运行构建命令 */
 const 预览警告 = "> ⚠️正在预览编辑中的文章，请记得运行构建命令\n\n";
+/** 免构建预览下轮询 index.md 的间隔（毫秒） */
+const 预览轮询间隔 = 2000;
 
 /** 博客列表每页展示的文章数 */
 const 每页文章数 = 5;
@@ -65,6 +67,13 @@ let 入口函数首次调用 = false;
 
 /** 当前文章页的评论区观察器；换页重建评论区时需重新创建 */
 let /** @type {IntersectionObserver | null} */ 评论区观察器 = null;
+
+/** 当前预览轮询的清理函数：重复启动预览或离开页面时调用，回收定时器与事件监听 */
+let /** @type {(() => void) | null} */ 停止当前预览轮询 = null,
+	/** 预览轮询代次：停止或重启轮询时递增，使在途请求的结果失效 */
+	预览轮询代次 = 0,
+	/** 预览正文渲染代次：同页热更新不会自增 动态加载自增计数器，用此代次丢弃乱序完成的旧渲染 */
+	预览渲染代次 = 0;
 //#endregion
 
 //#region 类型定义
@@ -400,6 +409,13 @@ async function 渲染当前文章页(文章信息) {
 		const 正文根元素 = await 渲染文章(源文本, 文章信息);
 		if (代次 !== 动态加载自增计数器) return;
 		if (typeof 源文本 === "string" && 正文根元素) 更新文章SEO(文章信息, 正文根元素);
+		if (是否免构建预览(文章信息)) {
+			// 首次拉到预览源文本时剥掉警告前缀作为基线；首次拉取失败（null）则以 null 为基线，首轮轮询成功后再覆盖构建产物
+			const 初始源文本 = 源文本?.startsWith(预览警告)
+				? 源文本.slice(预览警告.length)
+				: null;
+			启动预览轮询(文章信息, 初始源文本, location.pathname);
+		}
 	} catch (e) {
 		console.error(e);
 		阻止搜索引擎收录();
@@ -418,8 +434,7 @@ async function 渲染当前文章页(文章信息) {
 async function 获取当前文章源文本(文章信息) {
 	// 强制预览仅在本地开发域名下生效，避免线上直接读取未构建的源文件；
 	// 有远程地址的外链文章不受开关影响，始终按 url 加载
-	const 免构建预览 = 免构建预览文章 && 本地开发域名.includes(location.hostname) && !文章信息.url;
-	if (免构建预览) {
+	if (是否免构建预览(文章信息)) {
 		const res = await fetch(`/blog/${encodeURIComponent(文章信息.id)}/index.md`).catch(
 			() => null
 		);
@@ -428,6 +443,142 @@ async function 获取当前文章源文本(文章信息) {
 	if (文章信息.url) return await (await fetch(文章信息.url)).text();
 	return null;
 }
+/**
+ * 是否对当前文章启用免构建预览：开关开启、本地开发域名且非外链文章
+ * @param {文章信息} 文章信息
+ * @returns {boolean}
+ */
+function 是否免构建预览(文章信息) {
+	return 免构建预览文章 && 本地开发域名.includes(location.hostname) && !文章信息.url;
+}
+
+//#region 免构建预览轮询
+/**
+ * 启动免构建预览轮询：定时拉取 index.md，无交互脚本时就地热更新正文，有交互脚本时仅弹横幅提示手动刷新。
+ * 页面不可见时暂停请求，恢复可见时立即拉一轮；路径变化或离开文章页时自动停止并清理监听
+ * @param {文章信息} 文章信息
+ * @param {string | null} 初始源文本 - 首次拉到的原始 Markdown（不含 预览警告）；为 null 表示尚未拉到源文本
+ * @param {string} 文章路径 - 启动时的 pathname，用于判断后续轮询是否仍停留在当前文章
+ */
+function 启动预览轮询(文章信息, 初始源文本, 文章路径) {
+	停止当前预览轮询?.();
+	const 轮询代次 = ++预览轮询代次,
+		含交互脚本 = !!文章信息.scripts?.length,
+		地址 = `/blog/${encodeURIComponent(文章信息.id)}/index.md`;
+	let 已渲染源文本 = 初始源文本,
+		已提示源文本 = 初始源文本,
+		定时器 = /** @type {ReturnType<typeof setTimeout> | null} */ (null),
+		请求中 = false,
+		已销毁 = false;
+
+	/** 停止本轮轮询并移除全部监听 */
+	function 停止预览轮询() {
+		if (已销毁) return;
+		已销毁 = true;
+		if (定时器 !== null) clearTimeout(定时器);
+		removeEventListener("URL发生变化", 处理换页);
+		document.removeEventListener("visibilitychange", 处理可见性变化);
+		if (停止当前预览轮询 === 停止预览轮询) 停止当前预览轮询 = null;
+	}
+
+	/** 是否仍是当前有效的预览轮询 */
+	const 轮询有效 = () =>
+		!已销毁 && 轮询代次 === 预览轮询代次 && location.pathname === 文章路径;
+
+	/** 安排下一次轮询：先清掉已有定时器，避免恢复可见立即拉取与原定时器重复并存 */
+	const 安排下一轮 = () => {
+		if (!轮询有效()) {
+			停止预览轮询();
+			return;
+		}
+		if (定时器 !== null) clearTimeout(定时器);
+		定时器 = setTimeout(() => {
+			定时器 = null;
+			void 拉取并处理();
+		}, 预览轮询间隔);
+	};
+
+	const 拉取并处理 = async () => {
+		if (!轮询有效()) return 停止预览轮询();
+		// 页面不可见时跳过请求只排下一轮；已有请求在途时交给在途请求收尾排期
+		if (document.hidden || 请求中) return 安排下一轮();
+		请求中 = true;
+		try {
+			const res = await fetch(地址, { cache: "no-cache" });
+			if (!res.ok) return;
+			const 源文本 = await res.text();
+			if (!轮询有效()) return;
+			if (含交互脚本) {
+				// 交互脚本经 import() 缓存且副作用无法随正文替换清理，只提醒手动刷新；
+				// 记录已提示文本，避免横幅 10 秒自动隐藏后对同一份未刷新内容反复弹窗
+				if (源文本 !== 已提示源文本) {
+					已提示源文本 = 源文本;
+					添加横幅(
+						'预览内容已更新，当前文章含交互脚本，<a href="">点击这里手动刷新</a>'
+					);
+				}
+			} else if (
+				源文本 !== 已渲染源文本 &&
+				(await 热更新预览正文(源文本, 文章信息))
+			)
+				已渲染源文本 = 源文本;
+		} catch (e) {
+			// 保存中途读取或网络抖动导致的失败静默跳过，下一轮自动重试
+			console.warn("预览轮询拉取失败，稍后重试：", e);
+		} finally {
+			请求中 = false;
+			安排下一轮();
+		}
+	};
+
+	function 处理换页() {
+		// main.js 在 pushState/replaceState 之后才派发 URL发生变化，此时 location.pathname 已是新地址
+		if (location.pathname !== 文章路径) 停止预览轮询();
+	}
+	function 处理可见性变化() {
+		if (!document.hidden) void 拉取并处理();
+	}
+
+	停止当前预览轮询 = 停止预览轮询;
+	addEventListener("URL发生变化", 处理换页);
+	document.addEventListener("visibilitychange", 处理可见性变化);
+	安排下一轮();
+}
+
+/**
+ * 预览热更新：用新 Markdown 源文本整体替换右栏内容并复用文章后处理，不整页刷新。
+ * 右栏子节点（正文、阅读完成哨兵、推荐文章、评论区）全部由博客渲染产生，可整体替换；
+ * 左栏旧目录与上一轮的观察器/交互需单独清理，避免目录重复或旧评论观察器残留
+ * @param {string} 源文本 - 原始 Markdown（不含 预览警告）
+ * @param {文章信息} 文章信息
+ * @returns {Promise<boolean>} 是否成功完成挂载
+ */
+async function 热更新预览正文(源文本, 文章信息) {
+	const 渲染代次 = ++预览渲染代次,
+		页面代次 = 动态加载自增计数器,
+		右 = qs("main > .右", true);
+	if (!右) return false;
+
+	const 正文元素 = 构建正文元素(预览警告 + 源文本, 文章信息);
+	// 与 挂载正文元素 一致：先在游离节点里渲染公式，用户不会看到未渲染的 TeX
+	await 渲染数学(正文元素);
+	if (渲染代次 !== 预览渲染代次 || 页面代次 !== 动态加载自增计数器 || !右.isConnected)
+		return false;
+
+	const 滚动位置 = window.scrollY;
+	清理交互();
+	评论区观察器?.disconnect();
+	评论区观察器 = null;
+	qs("main > .左 .目录")?.remove();
+
+	右.replaceChildren(正文元素);
+	window.scrollTo(0, 滚动位置);
+	if (!(await 渲染文章后处理(右, 正文元素, 文章信息, 页面代次))) return false;
+	更新文章SEO(文章信息, 正文元素);
+	window.scrollTo(0, 滚动位置);
+	return true;
+}
+//#endregion
 /**
  * 更新文章页的 SEO 元数据：描述取正文第一段，标题取正文 h1
  * @param {文章信息} 文章信息
