@@ -1,0 +1,181 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 790" width="1080" height="790" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','Source Han Sans SC',sans-serif">
+<rect x="1" y="1" width="1078" height="788" rx="14" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="32" y="42" font-size="23" font-weight="700" fill="#111827">2026 年歌词关键词月度占比</text>
+<text x="32" y="68" font-size="12.5" fill="#6b7280">歌级二值命中 · 播放量加权 · 多标签占比加总可 &gt;100% · 上下两图同一纵轴刻度（0%–90%）</text>
+<line x1="32" y1="82" x2="1048" y2="82" stroke="#f3f4f6" stroke-width="1"/>
+<text x="32" y="112" font-size="16" font-weight="700" fill="#111827">① 曲库底色：「时间 + 光暗 + 自然」全年基本走平</text>
+<text x="32" y="133" font-size="12" fill="#6b7280">三类底色各月波动很小，画像主要由中 V 曲库本身结构决定，而非月度心情变化</text>
+<text x="826.0" y="133" font-size="11.5" fill="#6b7280">右端为 12 月值</text>
+<rect x="442.0" y="144" width="130.2" height="200" fill="#f3f4f6"/>
+<text x="507.1" y="168" text-anchor="middle" font-size="12" font-weight="600" fill="#6b7280">空档期</text>
+<text x="507.1" y="184" text-anchor="middle" font-size="11" fill="#9ca3af">7～8月无逐条数据</text>
+<line x1="64.0" y1="344.0" x2="814.0" y2="344.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54.0" y="348.0" text-anchor="end" font-size="11.5" fill="#6b7280">0%</text>
+<line x1="64.0" y1="299.6" x2="814.0" y2="299.6" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="54.0" y="303.6" text-anchor="end" font-size="11.5" fill="#6b7280">20%</text>
+<line x1="64.0" y1="255.1" x2="814.0" y2="255.1" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="54.0" y="259.1" text-anchor="end" font-size="11.5" fill="#6b7280">40%</text>
+<line x1="64.0" y1="210.7" x2="814.0" y2="210.7" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="54.0" y="214.7" text-anchor="end" font-size="11.5" fill="#6b7280">60%</text>
+<line x1="64.0" y1="166.2" x2="814.0" y2="166.2" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="54.0" y="170.2" text-anchor="end" font-size="11.5" fill="#6b7280">80%</text>
+<line x1="64.0" y1="144" x2="64.0" y2="344" stroke="#d1d5db" stroke-width="1"/>
+<text x="84.0" y="366" text-anchor="middle" font-size="12" fill="#4b5563">1月</text>
+<text x="149.1" y="366" text-anchor="middle" font-size="12" fill="#4b5563">2月</text>
+<text x="214.2" y="366" text-anchor="middle" font-size="12" fill="#4b5563">3月</text>
+<text x="279.3" y="366" text-anchor="middle" font-size="12" fill="#4b5563">4月</text>
+<text x="344.4" y="366" text-anchor="middle" font-size="12" fill="#4b5563">5月</text>
+<text x="409.5" y="366" text-anchor="middle" font-size="12" fill="#4b5563">6月</text>
+<text x="474.5" y="366" text-anchor="middle" font-size="12" fill="#4b5563">7月</text>
+<text x="539.6" y="366" text-anchor="middle" font-size="12" fill="#4b5563">8月</text>
+<text x="604.7" y="366" text-anchor="middle" font-size="12" fill="#4b5563">9月</text>
+<text x="669.8" y="366" text-anchor="middle" font-size="12" fill="#4b5563">10月</text>
+<text x="734.9" y="366" text-anchor="middle" font-size="12" fill="#4b5563">11月</text>
+<text x="800.0" y="366" text-anchor="middle" font-size="12" fill="#4b5563">12月</text>
+<polyline points="84.0,171.1 149.1,175.6 214.2,177.3 279.3,176.0 344.4,171.8 409.5,162.4" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604.7,161.1 669.8,164.9 734.9,173.1 800.0,169.6" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="409.5" cy="162.4" r="3.2" fill="#2563eb"/>
+<circle cx="604.7" cy="161.1" r="3.2" fill="#2563eb"/>
+<circle cx="84.0" cy="171.1" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="149.1" cy="175.6" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="214.2" cy="177.3" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="279.3" cy="176.0" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="344.4" cy="171.8" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="669.8" cy="164.9" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="734.9" cy="173.1" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="800.0" cy="169.6" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<polyline points="84.0,223.3 149.1,222.9 214.2,223.6 279.3,227.3 344.4,224.2 409.5,230.2" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604.7,224.4 669.8,223.8 734.9,226.9 800.0,220.4" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="409.5" cy="230.2" r="3.2" fill="#d97706"/>
+<circle cx="604.7" cy="224.4" r="3.2" fill="#d97706"/>
+<circle cx="84.0" cy="223.3" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<circle cx="149.1" cy="222.9" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<circle cx="214.2" cy="223.6" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<circle cx="279.3" cy="227.3" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<circle cx="344.4" cy="224.2" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<circle cx="669.8" cy="223.8" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<circle cx="734.9" cy="226.9" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<circle cx="800.0" cy="220.4" r="2.6" fill="#ffffff" stroke="#d97706" stroke-width="1.8"/>
+<polyline points="84.0,249.6 149.1,251.1 214.2,249.1 279.3,254.4 344.4,250.7 409.5,252.7" fill="none" stroke="#059669" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604.7,239.1 669.8,238.0 734.9,246.0 800.0,238.2" fill="none" stroke="#059669" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="409.5" cy="252.7" r="3.2" fill="#059669"/>
+<circle cx="604.7" cy="239.1" r="3.2" fill="#059669"/>
+<circle cx="84.0" cy="249.6" r="2.6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<circle cx="149.1" cy="251.1" r="2.6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<circle cx="214.2" cy="249.1" r="2.6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<circle cx="279.3" cy="254.4" r="2.6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<circle cx="344.4" cy="250.7" r="2.6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<circle cx="669.8" cy="238.0" r="2.6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<circle cx="734.9" cy="246.0" r="2.6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<circle cx="800.0" cy="238.2" r="2.6" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+<text x="822.0" y="169.6" font-size="13" font-weight="600" fill="#2563eb">时间与存在<tspan fill="#4b5563" font-weight="400" font-size="12"> 78.5%</tspan></text>
+<text x="822.0" y="218.8" font-size="13" font-weight="600" fill="#d97706">光与暗<tspan fill="#4b5563" font-weight="400" font-size="12"> 55.6%</tspan></text>
+<text x="822.0" y="239.8" font-size="13" font-weight="600" fill="#059669">自然与季节<tspan fill="#4b5563" font-weight="400" font-size="12"> 47.6%</tspan></text>
+<text x="246.7" y="197.3" font-size="11.5" fill="#2563eb" opacity="0.85">时间与存在稳定在 75%–82%</text>
+<text x="32" y="412" font-size="16" font-weight="700" fill="#111827">② 情感浓度：考后 9～10 月「记忆、失去、思念、梦境、成长」五类共振走高</text>
+<text x="32" y="433" font-size="12" fill="#6b7280">11 月整体回落；12 月少年与成长再次抬升，光与暗（图①）创全年最高 55.6%</text>
+<text x="826.0" y="433" font-size="11.5" fill="#6b7280">右端为 12 月值</text>
+<rect x="442.0" y="444" width="130.2" height="220" fill="#f3f4f6"/>
+<text x="507.1" y="468" text-anchor="middle" font-size="12" font-weight="600" fill="#6b7280">空档期</text>
+<text x="507.1" y="484" text-anchor="middle" font-size="11" fill="#9ca3af">7～8月无逐条数据</text>
+<line x1="64.0" y1="664.0" x2="814.0" y2="664.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="54.0" y="668.0" text-anchor="end" font-size="11.5" fill="#6b7280">0%</text>
+<line x1="64.0" y1="615.1" x2="814.0" y2="615.1" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="54.0" y="619.1" text-anchor="end" font-size="11.5" fill="#6b7280">20%</text>
+<line x1="64.0" y1="566.2" x2="814.0" y2="566.2" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="54.0" y="570.2" text-anchor="end" font-size="11.5" fill="#6b7280">40%</text>
+<line x1="64.0" y1="517.3" x2="814.0" y2="517.3" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="54.0" y="521.3" text-anchor="end" font-size="11.5" fill="#6b7280">60%</text>
+<line x1="64.0" y1="468.4" x2="814.0" y2="468.4" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="54.0" y="472.4" text-anchor="end" font-size="11.5" fill="#6b7280">80%</text>
+<line x1="64.0" y1="444" x2="64.0" y2="664" stroke="#d1d5db" stroke-width="1"/>
+<text x="84.0" y="686" text-anchor="middle" font-size="12" fill="#4b5563">1月</text>
+<text x="149.1" y="686" text-anchor="middle" font-size="12" fill="#4b5563">2月</text>
+<text x="214.2" y="686" text-anchor="middle" font-size="12" fill="#4b5563">3月</text>
+<text x="279.3" y="686" text-anchor="middle" font-size="12" fill="#4b5563">4月</text>
+<text x="344.4" y="686" text-anchor="middle" font-size="12" fill="#4b5563">5月</text>
+<text x="409.5" y="686" text-anchor="middle" font-size="12" fill="#4b5563">6月</text>
+<text x="474.5" y="686" text-anchor="middle" font-size="12" fill="#4b5563">7月</text>
+<text x="539.6" y="686" text-anchor="middle" font-size="12" fill="#4b5563">8月</text>
+<text x="604.7" y="686" text-anchor="middle" font-size="12" fill="#4b5563">9月</text>
+<text x="669.8" y="686" text-anchor="middle" font-size="12" fill="#4b5563">10月</text>
+<text x="734.9" y="686" text-anchor="middle" font-size="12" fill="#4b5563">11月</text>
+<text x="800.0" y="686" text-anchor="middle" font-size="12" fill="#4b5563">12月</text>
+<polyline points="84.0,556.0 149.1,569.9 214.2,572.8 279.3,568.4 344.4,565.0 409.5,576.5" fill="none" stroke="#dc2626" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604.7,550.1 669.8,544.0 734.9,554.5 800.0,553.8" fill="none" stroke="#dc2626" stroke-width="3.0" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="409.5" cy="576.5" r="3.2" fill="#dc2626"/>
+<circle cx="604.7" cy="550.1" r="3.2" fill="#dc2626"/>
+<circle cx="84.0" cy="556.0" r="2.6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="149.1" cy="569.9" r="2.6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="214.2" cy="572.8" r="2.6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="279.3" cy="568.4" r="2.6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="344.4" cy="565.0" r="2.6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="669.8" cy="544.0" r="2.6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="734.9" cy="554.5" r="2.6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<circle cx="800.0" cy="553.8" r="2.6" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>
+<polyline points="84.0,582.1 149.1,584.6 214.2,587.2 279.3,587.2 344.4,578.9 409.5,577.5" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604.7,563.5 669.8,562.1 734.9,573.6 800.0,572.3" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="409.5" cy="577.5" r="3.2" fill="#7c3aed"/>
+<circle cx="604.7" cy="563.5" r="3.2" fill="#7c3aed"/>
+<circle cx="84.0" cy="582.1" r="2.6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<circle cx="149.1" cy="584.6" r="2.6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<circle cx="214.2" cy="587.2" r="2.6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<circle cx="279.3" cy="587.2" r="2.6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<circle cx="344.4" cy="578.9" r="2.6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<circle cx="669.8" cy="562.1" r="2.6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<circle cx="734.9" cy="573.6" r="2.6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<circle cx="800.0" cy="572.3" r="2.6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+<polyline points="84.0,576.7 149.1,586.8 214.2,594.8 279.3,585.3 344.4,590.4 409.5,592.4" fill="none" stroke="#0891b2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604.7,579.4 669.8,569.4 734.9,582.4 800.0,577.7" fill="none" stroke="#0891b2" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="409.5" cy="592.4" r="3.2" fill="#0891b2"/>
+<circle cx="604.7" cy="579.4" r="3.2" fill="#0891b2"/>
+<circle cx="84.0" cy="576.7" r="2.6" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+<circle cx="149.1" cy="586.8" r="2.6" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+<circle cx="214.2" cy="594.8" r="2.6" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+<circle cx="279.3" cy="585.3" r="2.6" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+<circle cx="344.4" cy="590.4" r="2.6" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+<circle cx="669.8" cy="569.4" r="2.6" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+<circle cx="734.9" cy="582.4" r="2.6" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+<circle cx="800.0" cy="577.7" r="2.6" fill="#ffffff" stroke="#0891b2" stroke-width="1.8"/>
+<polyline points="84.0,572.3 149.1,576.0 214.2,579.2 279.3,576.2 344.4,570.1 409.5,572.6" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604.7,564.5 669.8,556.2 734.9,568.7 800.0,567.7" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="409.5" cy="572.6" r="3.2" fill="#2563eb"/>
+<circle cx="604.7" cy="564.5" r="3.2" fill="#2563eb"/>
+<circle cx="84.0" cy="572.3" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="149.1" cy="576.0" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="214.2" cy="579.2" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="279.3" cy="576.2" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="344.4" cy="570.1" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="669.8" cy="556.2" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="734.9" cy="568.7" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<circle cx="800.0" cy="567.7" r="2.6" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
+<polyline points="84.0,633.9 149.1,629.3 214.2,630.3 279.3,627.1 344.4,632.5 409.5,627.3" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="604.7,622.2 669.8,611.2 734.9,625.6 800.0,615.6" fill="none" stroke="#ca8a04" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="409.5" cy="627.3" r="3.2" fill="#ca8a04"/>
+<circle cx="604.7" cy="622.2" r="3.2" fill="#ca8a04"/>
+<circle cx="84.0" cy="633.9" r="2.6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+<circle cx="149.1" cy="629.3" r="2.6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+<circle cx="214.2" cy="630.3" r="2.6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+<circle cx="279.3" cy="627.1" r="2.6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+<circle cx="344.4" cy="632.5" r="2.6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+<circle cx="669.8" cy="611.2" r="2.6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+<circle cx="734.9" cy="625.6" r="2.6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+<circle cx="800.0" cy="615.6" r="2.6" fill="#ffffff" stroke="#ca8a04" stroke-width="1.8"/>
+<line x1="804.0" y1="553.8" x2="816.0" y2="531.4" stroke="#dc2626" stroke-width="1.2" opacity="0.55"/>
+<text x="822.0" y="535.4" font-size="13" font-weight="600" fill="#dc2626">记忆与遗忘<tspan fill="#4b5563" font-weight="400" font-size="12"> 45.1%</tspan></text>
+<line x1="804.0" y1="572.3" x2="816.0" y2="573.4" stroke="#7c3aed" stroke-width="1.2" opacity="0.55"/>
+<text x="822.0" y="577.4" font-size="13" font-weight="600" fill="#7c3aed">失去与告别<tspan fill="#4b5563" font-weight="400" font-size="12"> 37.5%</tspan></text>
+<line x1="804.0" y1="577.7" x2="816.0" y2="594.4" stroke="#0891b2" stroke-width="1.2" opacity="0.55"/>
+<text x="822.0" y="598.4" font-size="13" font-weight="600" fill="#0891b2">思念与羁绊<tspan fill="#4b5563" font-weight="400" font-size="12"> 35.3%</tspan></text>
+<line x1="804.0" y1="567.7" x2="816.0" y2="552.4" stroke="#2563eb" stroke-width="1.2" opacity="0.55"/>
+<text x="822.0" y="556.4" font-size="13" font-weight="600" fill="#2563eb">梦境与幻想<tspan fill="#4b5563" font-weight="400" font-size="12"> 39.4%</tspan></text>
+<line x1="804.0" y1="615.6" x2="816.0" y2="615.4" stroke="#ca8a04" stroke-width="1.2" opacity="0.55"/>
+<text x="822.0" y="619.4" font-size="13" font-weight="600" fill="#ca8a04">少年与成长<tspan fill="#4b5563" font-weight="400" font-size="12"> 19.8%</tspan></text>
+<circle cx="669.8" cy="544.0" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+<line x1="669.8" y1="539.0" x2="669.8" y2="532.0" stroke="#dc2626" stroke-width="1.4"/>
+<text x="669.8" y="527.0" text-anchor="middle" font-size="12" font-weight="700" fill="#dc2626">10月峰值 49.1%</text>
+<circle cx="669.8" cy="611.2" r="4" fill="#ca8a04" stroke="#ffffff" stroke-width="1.5"/>
+<text x="669.8" y="630.2" text-anchor="middle" font-size="11.5" font-weight="600" fill="#ca8a04">10月 21.6%</text>
+<text x="32" y="734" font-size="11.5" fill="#6b7280">注：6 月有效播放仅 251 次，样本小、波动被放大（如爱与温柔升至 45.1%、古风意象降至 11.8%）；6 月与 9 月之间断线不做插值连接。</text>
+<text x="32" y="756" font-size="11.5" fill="#6b7280">图中仅画正文重点讨论的 8 个类别（15 类中其余类别及无歌词/未命中未画出），完整月度数值见上方折叠表格。</text>
+</svg>
