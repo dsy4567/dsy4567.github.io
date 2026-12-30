@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 600" width="1080" height="600" font-family="'PingFang SC','Noto Sans CJK SC','Microsoft YaHei','Source Han Sans SC',sans-serif">
+<rect x="1" y="1" width="1078" height="598" rx="14" fill="#ffffff" stroke="#e5e7eb"/>
+<text x="32" y="40" font-size="22" font-weight="700" fill="#111827">探索、考古与回味：三组关键对比</text>
+<text x="32" y="65" font-size="12" fill="#6b7280">底座：可归属到具体作品的 13,879 次有效播放 / 3,537 首（占全年估算 87.2%） · 探索 = 2026 年首次接触，与发行年份无关</text>
+<line x1="32" y1="80" x2="1048" y2="80" stroke="#f3f4f6"/>
+<line x1="580" y1="98" x2="580" y2="512" stroke="#e5e7eb"/>
+<text x="32" y="106" font-size="15.5" font-weight="700" fill="#111827">① 月度探索率：考前保守，考后翻倍</text>
+<text x="32" y="127" font-size="11.5" fill="#6b7280">考前 1–6 月均值 13.1% → 考后 9–12 月均值 27.4%（可信月份）</text>
+<rect x="314.0" y="152" width="76.4" height="272" fill="#f3f4f6"/>
+<text x="352.2" y="176" text-anchor="middle" font-size="11.5" font-weight="600" fill="#6b7280">空档期</text>
+<text x="352.2" y="192" text-anchor="middle" font-size="10.5" fill="#9ca3af">7～8月数据不可信</text>
+<rect x="504.9" y="152" width="47.1" height="272" fill="#fef2f2"/>
+<text x="528.5" y="414" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">人工挖掘</text>
+<line x1="84" y1="424.0" x2="552" y2="424.0" stroke="#e5e7eb"/>
+<text x="74" y="428.0" text-anchor="end" font-size="11" fill="#6b7280">0%</text>
+<line x1="84" y1="369.6" x2="552" y2="369.6" stroke="#e5e7eb" stroke-dasharray="4 4"/>
+<text x="74" y="373.6" text-anchor="end" font-size="11" fill="#6b7280">10%</text>
+<line x1="84" y1="315.2" x2="552" y2="315.2" stroke="#e5e7eb" stroke-dasharray="4 4"/>
+<text x="74" y="319.2" text-anchor="end" font-size="11" fill="#6b7280">20%</text>
+<line x1="84" y1="260.8" x2="552" y2="260.8" stroke="#e5e7eb" stroke-dasharray="4 4"/>
+<text x="74" y="264.8" text-anchor="end" font-size="11" fill="#6b7280">30%</text>
+<line x1="84" y1="206.4" x2="552" y2="206.4" stroke="#e5e7eb" stroke-dasharray="4 4"/>
+<text x="74" y="210.4" text-anchor="end" font-size="11" fill="#6b7280">40%</text>
+<line x1="84" y1="152.0" x2="552" y2="152.0" stroke="#e5e7eb" stroke-dasharray="4 4"/>
+<text x="74" y="156.0" text-anchor="end" font-size="11" fill="#6b7280">50%</text>
+<text x="104.0" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">1月</text>
+<text x="142.2" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">2月</text>
+<text x="180.4" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">3月</text>
+<text x="218.5" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">4月</text>
+<text x="256.7" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">5月</text>
+<text x="294.9" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">6月</text>
+<text x="333.1" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">7月</text>
+<text x="371.3" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">8月</text>
+<text x="409.5" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">9月</text>
+<text x="447.6" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">10月</text>
+<text x="485.8" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">11月</text>
+<text x="524.0" y="446" text-anchor="middle" font-size="11.5" fill="#4b5563">12月</text>
+<polyline points="104.0,349.6 142.2,376.3 180.4,337.1 218.5,368.5 256.7,338.3 294.9,348.2" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="409.5,274.7 447.6,242.1 485.8,363.1 524.0,207.7" fill="none" stroke="#2563eb" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="104.0" cy="349.6" r="3.2" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<circle cx="142.2" cy="376.3" r="3.2" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<circle cx="180.4" cy="337.1" r="3.2" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<circle cx="218.5" cy="368.5" r="3.2" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<circle cx="256.7" cy="338.3" r="3.2" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<circle cx="294.9" cy="348.2" r="3.2" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<circle cx="409.5" cy="274.7" r="3.2" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<circle cx="447.6" cy="242.1" r="3.2" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<circle cx="485.8" cy="363.1" r="3.2" fill="#2563eb" stroke="#2563eb" stroke-width="2"/>
+<text x="142.2" y="395.3" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">8.8%</text>
+<text x="294.9" y="337.2" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">13.9%</text>
+<text x="409.5" y="294.7" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">27.5%</text>
+<text x="447.6" y="231.1" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">33.4%</text>
+<text x="485.8" y="383.1" text-anchor="middle" font-size="11" font-weight="600" fill="#2563eb">11.2%</text>
+<circle cx="524.0" cy="207.7" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>
+<text x="516.0" y="191.7" text-anchor="end" font-size="13" font-weight="700" fill="#dc2626">39.8%</text>
+<text x="516.0" y="175.7" text-anchor="end" font-size="10.5" fill="#dc2626">导入试听歌单</text>
+<text x="604" y="106" font-size="15.5" font-weight="700" fill="#111827">② 播放归谁、新曲留下谁</text>
+<text x="604" y="127" font-size="11.5" fill="#6b7280">近半数曲目是今年第一次听，但近七成时间花在旧歌上</text>
+<text x="604" y="154" font-size="12.5" font-weight="600" fill="#374151">播放时间分配（共 13,879 次）</text>
+<rect x="604" y="164" width="302.2" height="32" fill="#334155" rx="3"/>
+<rect x="906.2" y="164" width="141.8" height="32" fill="#38bdf8" rx="3"/>
+<text x="614" y="185" font-size="12.5" font-weight="700" fill="#ffffff">旧歌回味 68.1%</text>
+<text x="914.2" y="185" font-size="12" font-weight="700" fill="#ffffff">探索 31.9%</text>
+<text x="604" y="214" font-size="11.5" fill="#4b5563">旧歌 1,807 首 / 9,447 次 · 曲均 5.2</text>
+<text x="1048" y="214" text-anchor="end" font-size="11.5" fill="#0369a1">探索 1,730 首 / 4,432 次 · 曲均 2.6</text>
+<text x="604" y="254" font-size="12.5" font-weight="600" fill="#374151">今年首触的 1,730 首，按发行年份拆</text>
+<rect x="604.0" y="264" width="133.2" height="28" fill="#f59e0b"/>
+<text x="611.0" y="282" font-size="11" font-weight="600" fill="#ffffff">追新 30.0%</text>
+<rect x="737.2" y="264" width="204.0" height="28" fill="#7c3aed"/>
+<text x="744.2" y="282" font-size="11" font-weight="600" fill="#ffffff">考古 46.0%</text>
+<rect x="941.2" y="264" width="106.8" height="28" fill="#94a3b8"/>
+<text x="948.2" y="282" font-size="11" font-weight="600" fill="#ffffff">未知 24.0%</text>
+<circle cx="609" cy="312" r="4.5" fill="#f59e0b"/>
+<text x="620" y="316" font-size="11.5" fill="#374151">追新（2026 发行）：519 首 / 1,673 播</text>
+<circle cx="609" cy="335" r="4.5" fill="#7c3aed"/>
+<text x="620" y="339" font-size="11.5" fill="#374151">考古（≤2025 发行，今年第一次听）：795 首 / 1,981 播</text>
+<circle cx="609" cy="358" r="4.5" fill="#94a3b8"/>
+<text x="620" y="362" font-size="11.5" fill="#374151">发行年未知（云盘、自传曲常见）：416 首 / 778 播</text>
+<text x="604" y="408" font-size="12.5" font-weight="600" fill="#374151">隔月还愿意再听的比例（跨月复听占比）</text>
+<text x="604" y="438" font-size="12" fill="#374151">当年新发</text>
+<rect x="672" y="424" width="280" height="20" rx="3" fill="#f1f5f9"/>
+<rect x="672" y="424" width="134.1" height="20" rx="3" fill="#f59e0b"/>
+<text x="962" y="439" font-size="13" font-weight="700" fill="#f59e0b">47.9%</text>
+<text x="604" y="472" font-size="12" fill="#374151">往年旧歌</text>
+<rect x="672" y="458" width="280" height="20" rx="3" fill="#f1f5f9"/>
+<rect x="672" y="458" width="131.3" height="20" rx="3" fill="#7c3aed"/>
+<text x="962" y="473" font-size="13" font-weight="700" fill="#7c3aed">46.9%</text>
+<text x="604" y="502" font-size="11.5" fill="#6b7280">差值仅 1.0 个百分点：是不是今年新发，几乎不影响回头率。</text>
+<line x1="32" y1="526" x2="1048" y2="526" stroke="#f3f4f6"/>
+<text x="32" y="550" font-size="11.5" fill="#6b7280">注：6 月只含 06-01～06-05 共 251 次播放（空心点），样本小、参考有限；7～8 月仅月报聚合几首代表曲，探索率不具代表性，故不画点也不连线。</text>
+<text x="32" y="572" font-size="11.5" fill="#6b7280">12 月探索率 39.8% 受 12-07 导入试听歌单事件影响（该歌单直接贡献当月新发现 19.6%），不宜读作自然探索状态。跨月复听：首触当月之后的月份再次播放。</text>
+</svg>
