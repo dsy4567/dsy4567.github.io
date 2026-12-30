@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<!-- Copyright (c) 2023 dsy4567, view license at <https://github.com/dsy4567/dsy4567.github.io/blob/main/LICENSE.md> -->
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="
+                        upgrade-insecure-requests;
+                        script-src 'self' cloud.umami.is www.recaptcha.net www.gstatic.cn www.gstatic.com static.cloudflareinsights.com;
+                        object-src 'none'
+                    "
+		/>
+		<!-- 浅色默认值须与 css/global-fp.css 的 --bg-color 一致，深色由 doc-start.js 运行时改写 -->
+		<meta id="主题色" name="theme-color" content="#e9f3f8" />
+		<meta id="robots" name="robots" content="all" />
+		<meta name="template" content="https://github.com/dsy4567/dsy4567.github.io" />
+		<!-- BEGIN META -->
+		<meta name="description" content="为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 占位。..." />
+		<title>2026 听歌总结番外篇——数据清洗踩坑记录 | 博客 | dsy4567 的小站</title>
+		<link rel="canonical" href="https://dsy4567.icu/blog/2026-listening-report-data-cleaning/" />
+		<!-- END META -->
+		
+		<base target="_self" />
+		<link rel="shortcut icon" href="/favicon.ico" type="image/x-icon" />
+		<link
+			rel="alternate"
+			type="application/atom+xml"
+			title="博客 | dsy4567 的小站"
+			href="https://dsy4567.github.io/rss.xml"
+		/>
+
+		<!-- 首屏资源 -->
+		<link rel="stylesheet" href="/css/global-fp.css" />
+		<link rel="preconnect" href="https://fonts.gstatic.cn" />
+		<link
+			rel="stylesheet"
+			as="style"
+			crossorigin="anonymous"
+			href="https://dsy4567.icu/google-fonts?family=ZCOOL+KuaiLe&display=swap"
+		/>
+		<link
+			rel="stylesheet"
+			as="style"
+			crossorigin="anonymous"
+			href="https://dsy4567.icu/google-fonts?family=Source+Code+Pro:wght@400&display=swap"
+		/>
+		<script src="/js/doc-start.js"></script>
+
+		<!-- BEGIN PRELOAD -->
+		<link
+			rel="preload"
+			href="/json/blog.json"
+			as="fetch"
+			crossorigin="anonymous"
+			fetchpriority="high"
+		/>
+		<!-- END PRELOAD -->
+
+		<script src="/js/global.js" defer></script>
+		<script src="/js/blog.js" type="module" fetchpriority="high" defer></script>
+		<link
+			rel="preload"
+			href="/js/lib/marked.min.js"
+			as="script"
+			crossorigin="use-credentials"
+			fetchpriority="high"
+		/>
+		<script src="/js/main.js" type="module" defer></script>
+
+		<link rel="preload" href="/json/icon.json" as="fetch" crossorigin="anonymous" />
+		<link
+			rel="preload"
+			href="/js/lib/highlight.min.js"
+			as="script"
+			crossorigin="use-credentials"
+		/>
+		<link rel="preload" href="/css/hl.min.css" as="style" crossorigin="use-credentials" />
+		<link rel="preload" as="style" data-preload="style" href="/css/global-nfp.css" />
+
+		<!-- 次要资源 -->
+		<link
+			rel="preload"
+			href="https://dsy4567.icu/api/hitokoto"
+			as="fetch"
+			fetchpriority="low"
+			crossorigin="anonymous"
+		/>
+		<link
+			rel="preload"
+			href="https://api.github.com/users/dsy4567"
+			as="fetch"
+			fetchpriority="low"
+			crossorigin="anonymous"
+		/>
+
+		<!-- 最次资源 -->
+		<link
+			rel="preload"
+			href="/json/ncm.json"
+			as="fetch"
+			crossorigin="anonymous"
+			fetchpriority="low"
+		/>
+		<link rel="modulepreload" href="/js/ncm.js" fetchpriority="low" />
+
+		<link
+			rel="preload"
+			href="/json/theme.json"
+			as="fetch"
+			crossorigin="anonymous"
+			fetchpriority="low"
+		/>
+
+		<link rel="modulepreload" href="/js/analytics.js" fetchpriority="low" />
+
+		<!-- BEGIN OG -->
+		<meta property="og:url" content="https://dsy4567.icu/blog/2026-listening-report-data-cleaning/" />
+		<meta property="og:type" content="article" />
+		<meta property="og:title" content="2026 听歌总结番外篇——数据清洗踩坑记录 | 博客 | dsy4567 的小站" />
+		<meta property="og:description" content="为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 占位。..." />
+		<meta property="og:image" content="https://qwq.dsy4567.icu/files-2/63936697_p0.webp" />
+		<!-- END OG -->
+	</head>
+	<body>
+		<a href="#main" class="隐藏链接">转到正文</a>
+
+		<nav id="导航栏">
+			<div class="左">
+				<a class="标题" href="/">dsy4567 的小站</a>
+			</div>
+			<div class="右">
+				<a title="首页" href="/">
+					<svg class="特小尺寸" data-icon="首页"></svg>
+					<span>首页</span>
+				</a>
+				<a title="博客" href="/blog.html">
+					<svg class="特小尺寸" data-icon="博客"></svg>
+					<span>博客</span>
+				</a>
+				<a title="友链" href="/friends.html">
+					<svg class="特小尺寸" data-icon="友情链接"></svg>
+					<span>友链</span>
+				</a>
+			</div>
+		</nav>
+
+		<div id="侧边按钮容器">
+			<button
+				type="button"
+				title="关闭侧边按钮"
+				id="关闭侧边按钮"
+				class="侧边按钮容器-无更多选项"
+			>
+				<svg class="特小尺寸" data-icon="隐藏显示"></svg>
+			</button>
+			<button type="button" title="回到顶部" id="回到顶部" class="侧边按钮容器-无更多选项">
+				<svg class="特小尺寸" data-icon="回到顶部"></svg>
+			</button>
+			<div class="侧边按钮容器-拥有更多选项" type="button" title="网易云音乐" id="网易云音乐">
+				<img class="特小尺寸" id="网易云音乐封面" alt="封面" />
+				<svg aria-hidden="true" class="特小尺寸" data-icon="网易云音乐"></svg>
+				<div class="更多选项" id="音乐控件"></div>
+				<ol class="更多选项" id="播放列表"></ol>
+				<div id="歌词"></div>
+			</div>
+			<div class="侧边按钮容器-拥有更多选项" type="button" title="切换主题" id="切换主题">
+				<svg class="特小尺寸" data-icon="切换主题"></svg>
+				<div class="更多选项" id="主题控件"></div>
+				<div role="radiogroup" class="更多选项" id="所有主题"></div>
+			</div>
+		</div>
+
+		<div class="进度条外面"><div class="进度条"></div></div>
+
+		<!-- BEGIN COVER -->
+		<div id="顶部大图" role="img" aria-label="顶部大图">
+			<div class="顶部大图层 显示" data-优先级="1001" data-生命周期="仅当前页"><img alt="" src="https://qwq.dsy4567.icu/files-2/63936697_p0.webp" fetchpriority="high" /></div>
+			<div class="顶部大图层" data-优先级="9999" data-生命周期="永久"><img alt="" src="/img/bg.avif" data-回退src="/img/bg.webp" /></div>
+		</div>
+		<!-- END COVER -->
+
+		<main>
+			<aside class="左">
+				<section id="我">
+					<img
+						aria-label="自画像"
+						class="头像 大尺寸"
+						src="/img/avatar.webp"
+						alt="自画像"
+						title="头像"
+						fetchpriority="high"
+					/>
+					<p class="我-用户名">dsy4567</p>
+					<span id="关注被关注码龄"> 关注: 加载中 | 被关注: 加载中 | 码龄: 加载中 </span>
+					<br />
+					<span id="联系方式">
+						<a
+							href="https://qwq.dsy4567.icu/api/getemail"
+							title="电子邮箱"
+							id="电子邮箱"
+						>
+							<svg class="小尺寸" data-icon="电子邮箱"></svg>
+						</a>
+						<a href="https://qwq.dsy4567.icu/api/getemail" title="Telegram" id="tg">
+							<svg class="小尺寸" data-icon="Telegram"></svg>
+						</a>
+						<a href="https://github.com/dsy4567" title="GitHub">
+							<svg class="小尺寸" data-icon="GitHub"></svg>
+						</a>
+						<a href="https://x.com/dsy4567" title="X">
+							<svg class="小尺寸" data-icon="X"></svg>
+						</a>
+						<a href="https://misskey.march7th.cn/@dsy4567" title="Misskey">
+							<svg class="小尺寸" data-icon="Misskey"></svg>
+						</a>
+						<a href="https://space.bilibili.com/3493131695687933" title="Bilibili">
+							<svg class="小尺寸" data-icon="BiliBili"></svg>
+						</a>
+						<a href="https://music.163.com/user/home?id=8223493733" title="网易云音乐">
+							<svg class="小尺寸" data-icon="网易云音乐2"></svg>
+						</a>
+						<a href="https://www.luogu.com.cn/user/776713" title="洛谷">
+							<svg class="小尺寸" data-icon="洛谷"></svg>
+						</a>
+						<a href="/rss.xml" title="RSS" id="rss">
+							<svg class="小尺寸" data-icon="RSS"></svg>
+						</a>
+					</span>
+				</section>
+				<section class="一言">
+					<h2>
+						<svg class="小尺寸" data-icon="一言"></svg>
+						<span>一言</span>
+					</h2>
+					<p id="一言">加载中</p>
+					<a href="#">查看详细信息</a>
+				</section>
+			</aside>
+			<div aria-hidden="true" id="分界线">
+				<svg class="特小尺寸" data-icon="隐藏显示"></svg>
+			</div>
+			<div class="右" id="main">
+				<!-- BEGIN MAIN -->
+				<article class="博客正文">
+<h1 id="2026-听歌总结番外篇数据清洗踩坑记录">2026 听歌总结番外篇——数据清洗踩坑记录</h1>
+<p>为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 <a href="url">占位</a>。</p>
+<!-- more -->
+
+<h2 id="part-1-artist-字段">Part 1: artist 字段</h2>
+<h3 id="1-同一个洛天依，五种写法">1. 同一个洛天依，五种写法</h3>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>代表曲目</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>洛天依Official</code>（ID 906118）</td>
+<td><a href="https://music.163.com/#/artist?id=906118">这里都是</a></td>
+</tr>
+<tr>
+<td><code>洛天依</code>（ID 59655434）</td>
+<td><a href="https://music.163.com/#/artist?id=59655434">这里也都是</a></td>
+</tr>
+<tr>
+<td><code>洛天依</code>（ID 0）</td>
+<td><a href="https://music.163.com/#/song?id=1314535082">致恩佩罗耶林</a>、<a href="https://music.163.com/#/song?id=1429718149">月神</a></td>
+</tr>
+<tr>
+<td><code>洛天依V4</code>（ID 29723124）</td>
+<td><a href="https://music.163.com/#/song?id=539185993">【洛天依V4】安娜的橱窗</a></td>
+</tr>
+<tr>
+<td><code>洛天依（萌）/（凝）/洛天依AI</code>（均 ID 0）</td>
+<td><a href="https://music.163.com/#/song?id=1356379328">亲爱的（Love Elegia Ver.）</a> 、<a href="https://music.163.com/#/song?id=2006202883">无理无智</a></td>
+</tr>
+</tbody></table>
+<p>另有一个带 ID 的歌手：<a href="https://music.163.com/#/artist?id=29864079"><code>洛天依 乐正绫</code>（ID 29864079）</a></p>
+<h3 id="2-多人挤在同一个艺人字段">2. 多人挤在同一个艺人字段</h3>
+<ul>
+<li><a href="https://music.163.com/#/song?id=1379273495">双星轨迹(初音未来×洛天依中文版)</a>：艺人字段只有一个字符串 <code>初音ミク / 洛天依</code>。</li>
+<li><a href="https://music.163.com/#/song?id=1346201529">流光乐夜</a>：字段是 <code>洛天依 / 言和 / 星尘 / 墨清弦 / 乐正绫 / 心华 / Creuzer</code>，一个字符串塞进 7 个名字。</li>
+<li><a href="https://music.163.com/#/song?id=1371977501">诗与没有他的远方</a>：字段是 <code>/ 乐正绫 / 洛天依 / CARDINAL星海 / 星葵77</code>，开头还带前导斜杠。</li>
+<li><a href="https://music.163.com/#/song?id=505018894">玉人歌</a>：字段是 <code>乐正绫、洛天依</code>，用顿号分隔。</li>
+</ul>
+<h3 id="3-歌手栏没有声库、歌名里有，关键词匹配还容易混淆的">3. 歌手栏没有声库、歌名里有，关键词匹配还容易混淆的</h3>
+<ul>
+<li>真人翻唱：<a href="https://music.163.com/#/song?id=430787181">白石溪（Cover 洛天依 / 乐正凌）</a>（歌手只有玄觞）、<a href="https://music.163.com/#/song?id=409649919">桃花笑（Cover 洛天依+言和+乐正绫）</a>（歌手是双笙、封茗囧菌、安蕾尔）。</li>
+<li>其他声库翻调：<a href="https://music.163.com/#/song?id=1474825801">零和Zero-Sum（V4萌·凝）【VOCALOID COVER】</a>、<a href="https://music.163.com/#/song?id=1973795577">洛天依AI-初梦【ACE Studio Cover】</a>；</li>
+<li>只在标题里提到：<a href="https://music.163.com/#/song?id=1965687934">洛天依印象曲·华风夏韵</a>；</li>
+<li>纯伴奏：<a href="https://music.163.com/#/song?id=1994061081">洛天依AI-人间芳菲 伴奏版</a>；</li>
+<li>标题写了 feat.，歌手栏只写 P 主：<a href="https://music.163.com/#/song?id=487043366">噗呦噗呦 feat.洛天依</a></li>
+<li>非正式称呼：<a href="https://music.163.com/#/song?id=1426450958">「天依&amp;阿绫」横竖撇点折（翻自 米白）</a></li>
+</ul>
+<h3 id="4-歌手、歌名都没有声库">4. 歌手、歌名都没有声库</h3>
+<ul>
+<li><a href="https://music.163.com/#/song?id=444706848">粉色柠檬(南北极星Ver.)</a></li>
+<li><a href="https://music.163.com/#/song?id=1933938754">极昼之下</a></li>
+<li><a href="https://music.163.com/#/song?id=2079853924">红尘寄雪</a>（声库标到专辑里）</li>
+</ul>
+<h3 id="5-被特定-ugc-歌单收录，但待确认准确声库">5. 被特定 UGC 歌单收录，但待确认准确声库</h3>
+<ul>
+<li><a href="https://music.163.com/#/song?id=1819423405">星月守护</a>（收录于 <a href="https://music.163.com/#/playlist?id=985687229">『南北组合唱』洛天依×乐正绫</a>）</li>
+</ul>
+<h2 id="part-2-歌词署名">Part 2: 歌词署名</h2>
+<h3 id="1-挤在一起无分隔符">1. 挤在一起无分隔符</h3>
+<p><a href="https://music.163.com/#/song?id=1900745974">荒原烧风</a>、<a href="https://music.163.com/#/song?id=422427110">心跳同步的时光-Memory Ver.</a>：</p>
+<pre><code class="language-lrc">[00:12.032]词曲编调混绘PV：凌忍
+[00:00.00]词曲编调 : JUSF周存
+</code></pre>
+<p>以及让人纠结，要不要把 <code>伴奏</code> 和 <code>混音</code> 拆开的<a href="https://music.163.com/#/song?id=1299289240">老街北</a>：</p>
+<pre><code class="language-lrc">[00:02.80]编曲/伴奏混音：闹闹丶
+</code></pre>
+<h3 id="2-装饰符号--异体字">2. 装饰符号 + 异体字</h3>
+<p><a href="https://music.163.com/#/song?id=1308082079">不归</a>：</p>
+<pre><code class="language-lrc">[00:00.22]『编曲/溷音：阿原Adam』
+[00:07.35]『调教：科林』
+[00:10.43]『PV：鄢然@飞米映画』
+</code></pre>
+<h3 id="3-修饰性前、后缀">3. 修饰性前、后缀</h3>
+<p><a href="https://music.163.com/#/song?id=3419513386">少女十年旅途观后感</a>：</p>
+<pre><code class="language-lrc">[00:10.710]高雅作曲： peiran
+[00:11.670]实力演唱：星尘女士
+</code></pre>
+<h3 id="4-键字间空格">4. 键字间空格</h3>
+<p><a href="https://music.163.com/#/song?id=2072872747">兜售默契</a>：</p>
+<pre><code class="language-lrc">[00:00.440]作 曲 苏佑雪
+</code></pre>
+<h3 id="5-双语并列键">5. 双语并列键</h3>
+<pre><code class="language-lrc">[03:00.156] 出品 Produced by:HOYO-MiX
+</code></pre>
+<h3 id="6-多作者分隔符">6. 多作者分隔符</h3>
+<p><a href="https://music.163.com/#/song?id=458012938">阳山绝</a>、<a href="https://music.163.com/#/song?id=2067158425">邀春醉</a>：</p>
+<pre><code class="language-lrc">[00:01.000] 作曲 : 純白P&amp;litterzy
+[00:01.809]作曲：雨巷独酌&amp;天青
+</code></pre>
+<h3 id="7-html-实体">7. HTML 实体</h3>
+<p><a href="https://music.163.com/#/song?id=1412028550">我将消散于明天</a>（<a href="https://ncm.vercel.dsy4567.icu/lyric?id=1412028550">api</a>）：</p>
+<pre><code class="language-lrc">[00:00.000] 作词 : KMA-恋语
+[00:01.000] 作曲 : KMA-Yuu &amp;amp; KMA-Roger
+</code></pre>
+<h3 id="8-台词行与协作者署名易混淆">8. 台词行与协作者署名易混淆</h3>
+<p><a href="https://music.163.com/#/song?id=1312732324">游春梦</a> ：</p>
+<pre><code class="language-lrc">[00:25.72]绫：宿雨，柳岸踏歌近
+[01:04.15]合：风吹絮轻，深院外子规声啼
+</code></pre>
+<h3 id="9-署名写在间奏">9. 署名写在间奏</h3>
+<p><a href="https://music.163.com/#/song?id=3358387975">今夜且贪欢</a>：</p>
+<pre><code class="language-lrc">[01:53.603]如果世界太冷太荒诞
+[01:55.629]就纵歌起舞 直到天边
+[02:02.830]作曲：兰音Reine
+[02:05.008]作词：兰音Reine
+[02:07.236]演唱：兰音Reine
+[02:11.842]编曲：兰音Reine
+[02:14.214]混音：兰音Reine
+[02:16.351]母带：兰音Reine
+[02:19.503]来来来 今夜且贪欢
+[02:21.586]抖一抖 心事全都翻篇
+</code></pre>
+<h3 id="10-其他漏识别的键">10. 其他漏识别的键</h3>
+<table>
+<thead>
+<tr>
+<th>歌曲</th>
+<th>unmatched_keys</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://music.163.com/#/song?id=503470089">你说</a></td>
+<td><code>混缩</code>、<code>ＰＶ</code></td>
+<td>全角 <code>ＰＶ</code> 没做 NFKC，半角别名匹配不上</td>
+</tr>
+<tr>
+<td><a href="https://music.163.com/#/song?id=1899989577">坏人是不是你</a></td>
+<td><code>音响监督</code>、<code>音统</code></td>
+<td>影视化职位没进表</td>
+</tr>
+<tr>
+<td><a href="https://music.163.com/#/song?id=412519083">残月雪(乐正绫)</a></td>
+<td><code>solo</code>、<code>打击乐</code>、<code>马头琴</code></td>
+<td>演奏细分</td>
+</tr>
+<tr>
+<td><a href="https://music.163.com/#/song?id=2660859847">冻梦</a></td>
+<td><code>EG</code>、<code>Editor</code>、<code>Supervise</code>、<code>Voice</code></td>
+<td>全英文缩写职位</td>
+</tr>
+</tbody></table>
+<hr />如无特别说明，本作品采用<a rel="license" href="https://www.creativecommons.org/licenses/by-sa/4.0/">CC BY-NC-SA 4.0</a>进行许可。<br />
+<span class="元数据">发表于: <time datetime="2026-12-23T15:41:47.000Z">2026/12/23 23:41:47</time>, 更新于: <time datetime="2026-12-23T15:41:47.000Z">2026/12/23 23:41:47</time></br>标签: <a href="/blog.html?tag=数据分析">数据分析</a> <a href="/blog.html?tag=技术">技术</a></span>
+				</article>
+				<script id="当前文章信息" type="application/json">{"updated":"2026-12-23T15:41:47.000Z","date":"2026-12-23T15:41:47Z","issue":null,"tags":["数据分析","技术"],"id":"2026-listening-report-data-cleaning","title":"2026 听歌总结番外篇——数据清洗踩坑记录","desc":"# 2026 听歌总结番外篇——数据清洗踩坑记录\n\n为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 [占位](url)。\n\n","desc_text":"为了报告去做数据分析时，踩了很多坑，遂单独写一篇文章记录过程。原报告见 占位。..."}</script>
+		<!-- END MAIN -->
+			</div>
+		</main>
+
+		<footer id="copyright">
+			© 2022-2026
+			<a href="https://github.com/dsy4567">dsy4567</a><br />
+			<a href="https://icp.gov.moe/?keyword=20230212" target="_blank">萌ICP备20230212号</a>
+			|
+			<a href="https://beian.miit.gov.cn/" target="_blank"
+				>陕ICP备 备<span id="fuck">&#20320;&#22920;</span>的案</a
+			><br />
+			<!-- 修改代码时必须保留此链接和原作者信息, 可以添加修改后源代码的链接及作者信息 -->
+			Powered by
+			<a href="https://github.com/dsy4567/dsy4567.github.io">dsy4567/dsy4567.github.io</a>
+		</footer>
+		<noscript>
+			<div>请启用 JavaScript 以获得更好的浏览体验</div>
+		</noscript>
+	</body>
+</html>

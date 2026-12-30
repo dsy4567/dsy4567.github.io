@@ -1,0 +1,7 @@
+{
+	"$schema": "../../schema/article.schema.json",
+	"updated": "2026-12-23T15:41:47.000Z",
+	"date": "2026-12-23T15:41:47Z",
+	"issue": null,
+	"tags": ["数据分析", "技术"]
+}

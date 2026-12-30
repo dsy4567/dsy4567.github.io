@@ -1,7 +1,7 @@
 {
     "blog.html": {
-        "hash": "91f602ea2afb064695ee7143255fa65918c4a584b4725d0d05fd640c5712cc72",
-        "updated": "2026-12-30T09:09:20.692Z"
+        "hash": "523e875868ef3a252d87421e296d4c1ff6eea0a5c494d06d3edb8e9e8880b885",
+        "updated": "2026-12-30T09:13:06.830Z"
     },
     "blog/2022-ccf-csp-j-you-ji/index.md": {
         "hash": "eef12de9b2048a1dd9b0865c4e4eac8c5c092637ac4f81001db05d51eb4a0483",
@@ -10,6 +10,10 @@
     "blog/2024-browser-history/index.md": {
         "hash": "8ff59c833a45031ac29f4705a204ea712dc064186d04f1b44ddee4d240b41128",
         "updated": "2025-01-02T12:37:17.008Z"
+    },
+    "blog/2026-listening-report-data-cleaning/index.md": {
+        "hash": "6cafa7ceb1331b9346619bc3624cb6c8623d4f3d0ffdaa3e89b37dda39a00065",
+        "updated": "2026-12-23T15:41:47.000Z"
     },
     "blog/2026-listening-report/index.md": {
         "hash": "bbe3f7a64ff5662ecd927f7a68925f9ed8be3839d1f2aabdf78b6b0abcbf368e",
