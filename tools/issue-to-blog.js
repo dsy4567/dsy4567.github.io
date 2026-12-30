@@ -541,16 +541,19 @@ function 改写图片地址(正文, 地址映射) {
 }
 
 /**
- * 清洗图片文件名：仅保留字母、数字（含汉字）及 . _ -，超长时截断并保留扩展名
+ * 清洗图片文件名：先解码百分号编码，再仅保留字母、数字（含汉字）及 . _ -，超长时截断并保留扩展名
  * @param {string} 名称 - 原始名称
  * @returns {string} 清洗后的名称，可能为空字符串
  */
 function 清理图片名称(名称) {
+	try {
+		名称 = decodeURIComponent(名称);
+	} catch {}
 	名称 = 名称
 		.replace(/[^\p{L}\p{N}._-]+/gu, "-")
 		.replace(/^[.-]+/, "")
 		.replace(/-+/g, "-")
-		.replace(/-+$/, "");
+		.replace(/[-.]+$/, "");
 	if (名称.length > 80) {
 		const 扩展名 = 图片扩展名正则.test(名称) ? path.extname(名称) : "";
 		const 主体 = 名称.slice(0, 80 - 扩展名.length).replace(/-+$/, "");
@@ -803,7 +806,7 @@ async function 转储图片(文章id, 文章目录, 正文, 封面, 预演 = fal
 			const 站点路径 = `/blog/${文章id}/img/${encodeURIComponent(已存在文件名)}`;
 			地址映射.set(地址, 站点路径);
 			文件名来源.set(已存在文件名, 地址);
-			console.log(`跳过已转储图片：${地址} → ${站点路径}`);
+			console.log(`跳过已转储图片：${地址} → ${decodeURIComponent(站点路径)}`);
 			continue;
 		}
 		try {
@@ -827,12 +830,12 @@ async function 转储图片(文章id, 文章目录, 正文, 封面, 预演 = fal
 
 	if (预演) {
 		for (const { 站点路径, 地址 } of 待写入)
-			console.log(`（预演）转储图片：${地址} → ${站点路径}`);
+			console.log(`（预演）转储图片：${地址} → ${decodeURIComponent(站点路径)}`);
 	} else {
 		if (待写入.length) fs.mkdirSync(图片目录, { recursive: true });
 		for (const { 路径, 数据, 站点路径, 地址 } of 待写入) {
 			fs.writeFileSync(路径, 数据);
-			console.log(`转储图片：${地址} → ${站点路径}`);
+			console.log(`转储图片：${地址} → ${decodeURIComponent(站点路径)}`);
 		}
 	}
 
