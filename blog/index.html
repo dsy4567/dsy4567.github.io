@@ -17,11 +17,15 @@
 			#input-tag3:checked ~ article[data-tags~="水文"],
 			#input-tag4:checked ~ article[data-tags~="CloudFlare"],
 			#input-tag5:checked ~ article[data-tags~="科学上网"],
-			#input-tag6:checked ~ article[data-tags~="题解"],
-			#input-tag7:checked ~ article[data-tags~="游寄"],
-			#input-tag8:checked ~ article[data-tags~="code-server"],
-			#input-tag9:checked ~ article[data-tags~="Termux"],
-			#input-tag10:checked ~ article[data-tags~="Vercel"] {
+			#input-tag6:checked ~ article[data-tags~="生活"],
+			#input-tag7:checked ~ article[data-tags~="数据分析"],
+			#input-tag8:checked ~ article[data-tags~="题解"],
+			#input-tag9:checked ~ article[data-tags~="音乐"],
+			#input-tag10:checked ~ article[data-tags~="游寄"],
+			#input-tag11:checked ~ article[data-tags~="code-server"],
+			#input-tag12:checked ~ article[data-tags~="Termux"],
+			#input-tag13:checked ~ article[data-tags~="Vercel"],
+			#input-tag14:checked ~ article[data-tags~="VOCALOID"] {
 				outline: 2px solid #ff0000;
 			}
 			/* 隐藏规则是渐进式增强：极旧浏览器不支持 :not() 时整条忽略，退回显示全部文章 */
@@ -30,11 +34,15 @@
 			#input-tag3:checked ~ article:not([data-tags~="水文"]),
 			#input-tag4:checked ~ article:not([data-tags~="CloudFlare"]),
 			#input-tag5:checked ~ article:not([data-tags~="科学上网"]),
-			#input-tag6:checked ~ article:not([data-tags~="题解"]),
-			#input-tag7:checked ~ article:not([data-tags~="游寄"]),
-			#input-tag8:checked ~ article:not([data-tags~="code-server"]),
-			#input-tag9:checked ~ article:not([data-tags~="Termux"]),
-			#input-tag10:checked ~ article:not([data-tags~="Vercel"]) {
+			#input-tag6:checked ~ article:not([data-tags~="生活"]),
+			#input-tag7:checked ~ article:not([data-tags~="数据分析"]),
+			#input-tag8:checked ~ article:not([data-tags~="题解"]),
+			#input-tag9:checked ~ article:not([data-tags~="音乐"]),
+			#input-tag10:checked ~ article:not([data-tags~="游寄"]),
+			#input-tag11:checked ~ article:not([data-tags~="code-server"]),
+			#input-tag12:checked ~ article:not([data-tags~="Termux"]),
+			#input-tag13:checked ~ article:not([data-tags~="Vercel"]),
+			#input-tag14:checked ~ article:not([data-tags~="VOCALOID"]) {
 				display: none;
 			}
 			body > article {
@@ -55,23 +63,33 @@
 		<input type="radio" name="tag" id="input-tag3" /><label for="input-tag3">水文</label>
 		<input type="radio" name="tag" id="input-tag4" /><label for="input-tag4">CloudFlare</label>
 		<input type="radio" name="tag" id="input-tag5" /><label for="input-tag5">科学上网</label>
-		<input type="radio" name="tag" id="input-tag6" /><label for="input-tag6">题解</label>
-		<input type="radio" name="tag" id="input-tag7" /><label for="input-tag7">游寄</label>
-		<input type="radio" name="tag" id="input-tag8" /><label for="input-tag8">code-server</label>
-		<input type="radio" name="tag" id="input-tag9" /><label for="input-tag9">Termux</label>
-		<input type="radio" name="tag" id="input-tag10" /><label for="input-tag10">Vercel</label>
+		<input type="radio" name="tag" id="input-tag6" /><label for="input-tag6">生活</label>
+		<input type="radio" name="tag" id="input-tag7" /><label for="input-tag7">数据分析</label>
+		<input type="radio" name="tag" id="input-tag8" /><label for="input-tag8">题解</label>
+		<input type="radio" name="tag" id="input-tag9" /><label for="input-tag9">音乐</label>
+		<input type="radio" name="tag" id="input-tag10" /><label for="input-tag10">游寄</label>
+		<input type="radio" name="tag" id="input-tag11" /><label for="input-tag11">code-server</label>
+		<input type="radio" name="tag" id="input-tag12" /><label for="input-tag12">Termux</label>
+		<input type="radio" name="tag" id="input-tag13" /><label for="input-tag13">Vercel</label>
+		<input type="radio" name="tag" id="input-tag14" /><label for="input-tag14">VOCALOID</label>
 		<br />
+		<article data-tags="生活 数据分析 技术 音乐 VOCALOID">
+			<a href="./2026-listening-report/">2026 听歌总结——官方年报之外，我给自己写了一本听歌故事书</a>
+			<span class="标签">| 标签：<label for="input-tag6">生活</label> <label for="input-tag7">数据分析</label> <label for="input-tag1">技术</label> <label for="input-tag9">音乐</label> <label for="input-tag14">VOCALOID</label></span>
+			<span class="日期">| 发表于: <time datetime="2026-12-22T14:57:17.000Z">2026/12/22 22:57:17</time>, 更新于: <time datetime="2026-12-30T09:09:18.618Z">2026/12/30 17:09:18</time></span>
+			<p>我并不满足于只看官方年度听歌报告。作为一个网易云音乐重度用户和 V 家听众，我在 2026 这一年产出了大量听歌数据。在 AI 大幅降低编码成本的今天，我决定自己搞数据挖掘，做一份独一无二的报告，顺便看看和 AI 认真合作一次是什么体验。...</p>
+		</article>
+		<article data-tags="已归档">
+			<a href="./markdown-test/">Markdown 特性测试</a>
+			<span class="标签">| 标签：<label for="input-tag2">已归档</label></span>
+			<span class="日期">| 发表于: <time datetime="2026-09-18T17:42:49.000Z">2026/9/19 01:42:49</time>, 更新于: <time datetime="2026-12-30T07:40:57.983Z">2026/12/30 15:40:57</time></span>
+			<p>这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。公式也在这篇里过一遍，例如行内的 E = mc^2。 \int_{0}^{1} x^2 \,\mathrm{d}x = \frac{1}{3} 本文章由 AI 生成。...</p>
+		</article>
 		<article data-tags="已归档">
 			<a href="./gh-issue2blog-test/">GitHub Issue 博客测试</a>
 			<span class="标签">| 标签：<label for="input-tag2">已归档</label></span>
 			<span class="日期">| 发表于: <time datetime="2026-12-17T17:00:56.000Z">2026/12/18 01:00:56</time>, 更新于: <time datetime="2026-12-24T09:40:49.705Z">2026/12/24 17:40:49</time></span>
 			<p>在这里写简介（可选，会用作博客列表与 RSS 摘要）...</p>
-		</article>
-		<article data-tags="已归档">
-			<a href="./markdown-test/">Markdown 特性测试</a>
-			<span class="标签">| 标签：<label for="input-tag2">已归档</label></span>
-			<span class="日期">| 发表于: <time datetime="2026-09-18T17:42:49.000Z">2026/9/19 01:42:49</time>, 更新于: <time datetime="2026-12-17T17:42:45.765Z">2026/12/18 01:42:45</time></span>
-			<p>这是一篇用来核对本站 Markdown 渲染效果的隐藏文章，常见的 Markdown 与 HTML 写法各来一份，改样式的时候可以进来看看有没有渲染崩。公式也在这篇里过一遍，例如行内的 E = mc^2。 \int_{0}^{1} x^2 \,\mathrm{d}x = \frac{1}{3} 本文章由 AI 生成。...</p>
 		</article>
 		<article data-tags="水文">
 			<a href="./2024-browser-history/">2024 年总结——我在地址栏输入 A-Z，浏览器会补全哪些域名？</a>
@@ -81,13 +99,13 @@
 		</article>
 		<article data-tags="技术 Termux code-server">
 			<a href="./code-server-on-termux/">记一次在 Termux 上搭建 code-server 环境</a>
-			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag9">Termux</label> <label for="input-tag8">code-server</label></span>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag12">Termux</label> <label for="input-tag11">code-server</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-07-31T13:17:09.742Z">2023/7/31 21:17:09</time>, 更新于: <time datetime="2023-10-02T04:12:07.650Z">2023/10/2 12:12:07</time></span>
 			<p>店里的电脑装着 Windows7，许多开发工具不能安装，因此有了远程开发的需求。说起远程开发，我第一个想到的肯定是 GitHub Codespaces。但这玩意服务器在国外，而且店里的宽带运营商是世界加钱可及的某信，裸连 GitHub Codespaces 时访问速度高达几十 kb/s。正好最近买了一台新手机，我准备在它上面借助 Termux 搭建 code-server 环境。...</p>
 		</article>
 		<article data-tags="技术 科学上网 Vercel">
 			<a href="./vercel-dev-sidecar-fq/">用 Vercel + DevSidecar 实现科学上网</a>
-			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag5">科学上网</label> <label for="input-tag10">Vercel</label></span>
+			<span class="标签">| 标签：<label for="input-tag1">技术</label> <label for="input-tag5">科学上网</label> <label for="input-tag13">Vercel</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-08-22T13:10:35.171Z">2023/8/22 21:10:35</time>, 更新于: <time datetime="2023-08-22T13:10:35.171Z">2023/8/22 21:10:35</time></span>
 			<p>由于本人翻墙时几乎只需要浏览网页，因此解除了封印的 DevSidecar（以下简称 DS）成为了我的首选翻墙工具。而且我听说 Vercel 对大陆线路做了优化，决定在 Vercel 上搭梯子。...</p>
 		</article>
@@ -111,7 +129,7 @@
 		</article>
 		<article data-tags="水文 题解">
 			<a href="./P1932/">P1932 题解</a>
-			<span class="标签">| 标签：<label for="input-tag3">水文</label> <label for="input-tag6">题解</label></span>
+			<span class="标签">| 标签：<label for="input-tag3">水文</label> <label for="input-tag8">题解</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-02-04T08:56:05.388Z">2023/2/4 16:56:05</time>, 更新于: <time datetime="2023-02-04T08:56:05.388Z">2023/2/4 16:56:05</time></span>
 			<p>此文章无法提供描述...</p>
 		</article>
@@ -123,7 +141,7 @@
 		</article>
 		<article data-tags="水文 游寄">
 			<a href="./2022-ccf-csp-j-you-ji/">(水文)2022 €€£ €$₽ J 组第二轮游寄</a>
-			<span class="标签">| 标签：<label for="input-tag3">水文</label> <label for="input-tag7">游寄</label></span>
+			<span class="标签">| 标签：<label for="input-tag3">水文</label> <label for="input-tag10">游寄</label></span>
 			<span class="日期">| 发表于: <time datetime="2023-01-12T16:00:00.000Z">2023/1/13 00:00:00</time>, 更新于: <time datetime="2023-01-12T16:00:00.000Z">2023/1/13 00:00:00</time></span>
 			<p>2022-10-28 J 组取消, S 组继续, 游寄结束   本文可随意转载/修改, 无需注明出处...</p>
 		</article>
