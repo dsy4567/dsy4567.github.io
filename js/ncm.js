@@ -31,7 +31,8 @@ const 展开满秒数 = 5;
  * 测试开关：把歌词显示在系统媒体控件的歌手位置（标题相应改为「歌名（歌手 演唱）」）。
  * 默认关闭，仅当 localStorage 中存在「测试-在歌手处展示歌词」项时启用
  */
-const 在歌手处展示歌词 = localStorage.getItem("测试-在歌手处展示歌词") !== null;
+// const 在歌手处展示歌词 = localStorage.getItem("测试-在歌手处展示歌词") !== null;
+const 在歌手处展示歌词 = true;
 
 // @ts-ignore
 let /** @type {HTMLDivElement} */ 网易云音乐元素 = gd("网易云音乐", true),
