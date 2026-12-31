@@ -855,6 +855,7 @@ section#我 > #关注被关注码龄 {
 	margin-top: 2em;
 }
 #一言 .作者 {
+	height: calc(var(--line-height) * 1em);
 	text-align: end;
 	padding-top: 4px;
 }
