@@ -8,3 +8,4 @@ todo.txt
 .trae-html-share-packages/
 _build_backup/
 tools/issue-to-blog-local.sh
+.qoder-input-images/*
