@@ -100,7 +100,7 @@ jobs:
           git add -A
 
           case "$OPERATION" in
-            "issue转blog+构建+推送") MESSAGE="📝 从私仓 Issue #${ISSUE_NUMBER}（dsy4567/blog-draft）同步文章（由 GitHub Actions 触发）" ;;
+            "issue转blog+构建+推送") MESSAGE="📝 从私仓 blog-draft Issue ${ISSUE_NUMBER} 同步文章（由 GitHub Actions 触发）" ;;
             "仅构建博客") MESSAGE="🚀 仅构建博客（由 GitHub Actions 触发）" ;;
             "全量构建（含网易云）") MESSAGE="🚀 全量构建（由 GitHub Actions 触发）" ;;
             *) MESSAGE="🚀 其他构建（由 GitHub Actions 触发）" ;;
