@@ -400,8 +400,8 @@ div.通知 {
 	animation-iteration-count: 1;
 	animation-name: 显示;
 	/* animation-name: 隐藏; */
-	background-color: var(--accent-color);
-	color: var(--accent-text-color);
+	background-color: var(--overlay-soft);
+	color: var(--text-color);
 	border-radius: 50cqh;
 	opacity: 0;
 	margin: 16px;

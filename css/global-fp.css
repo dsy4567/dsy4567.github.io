@@ -87,7 +87,7 @@ section#我 > br {
 	--accent-color-opacity: 0.18;
 	--accent-text-color: #fff;
 	--link-color: #0078b5;
-	--box-shadow-color: var(--overlay-strong);
+	--box-shadow-color: var(--accent-color);
 	--border-color: var(--overlay-strong);
 	--font-family: "站酷拉丁", "ZCOOL KuaiLe", "站酷回退", sans-serif;
 	--font-family-article:
@@ -155,7 +155,7 @@ section#我 > br {
 	--accent-color-opacity: 0.18;
 	--accent-text-color: #fff;
 	--link-color: #0078b5;
-	--box-shadow-color: var(--overlay-strong);
+	--box-shadow-color: var(--accent-color);
 	--border-color: var(--overlay-strong);
 	color-scheme: light;
 }
