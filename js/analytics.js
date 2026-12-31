@@ -34,7 +34,12 @@ export default (() => {
 		}
 	//#endregion
 
-	// 站长自查时在控制台 localStorage.setItem("测试-不插入统计脚本", "")，即可不把自己计入统计（刷新生效）
+	// URL 带 ?disable-analytics=true 时写入 localStorage，永久禁用统计（本次访问同样生效）；
+	// 站长自查也可在控制台 localStorage.setItem("测试-不插入统计脚本", "")（刷新生效），
+	// 删除该 localStorage 项即可恢复统计
+	if (new URLSearchParams(location.search).get("disable-analytics") === "true")
+		localStorage.setItem("测试-不插入统计脚本", "");
+
 	if (
 		localStorage.getItem("测试-不插入统计脚本") !== null ||
 		!启用统计的域名.includes(location.hostname)
