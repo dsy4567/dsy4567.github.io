@@ -645,7 +645,7 @@ async function 解析博文歌曲(待解析ids) {
 }
 
 /**
- * 给文章内的 <x-163music> 注入回退文字（「歌手 - 歌名 <a href="…">链接</a>」）：
+ * 给文章内的 <x-163music> 注入回退文字（「<a href="…">歌手 - 歌名</a>」，不裸露链接地址）：
  * JS 不可用的浏览器不认识自定义元素，会把标签内文本当作普通内容显示出来作兜底；
  * JS 可用时组件挂载 shadow DOM，光 DOM 文本没有对应插槽，天然不可见
  * @param {构建结果} article - 构建结果（原地修改其 processedHtml）
@@ -660,7 +660,7 @@ function 注入小组件回退文字(article, 歌曲表) {
 		// 解析失败的歌曲（如 id 无效）没有可展示的信息，留空保持原状
 		if (!歌曲) return;
 		const 链接 = `https://music.163.com/#/song?id=${歌曲.id}`;
-		$(元素).html(`${escapeHtml(歌曲.完整歌名)} <a href="${链接}">${链接}</a>`);
+		$(元素).html(`<a href="${链接}">${escapeHtml(歌曲.完整歌名)}</a>`);
 	});
 	article.processedHtml = /** @type {string} */ ($("body").html());
 }
