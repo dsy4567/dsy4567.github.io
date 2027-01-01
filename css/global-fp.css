@@ -489,13 +489,12 @@ hr {
 }
 
 /* 横向滚动容器：由 js/global.js 的 包裹表格 给每个 table 包一层，
-   宽表只在此容器内横向滚动，不再把正文列撑出横向滚动条；限高后长表格在容器内纵向滚动，配合表头吸附 */
+   宽表只在此容器内横向滚动，不再把正文列撑出横向滚动条 */
 .表格滚动 {
 	max-width: 100%;
-	max-height: 80vh;
 	width: max-content;
 	margin: 4px 0;
-	overflow: auto;
+	overflow-x: auto;
 }
 .表格滚动 > table {
 	margin: 0;
@@ -528,9 +527,6 @@ tbody > tr:last-child > * {
 th {
 	background-color: var(--surface-2);
 	border-top: var(--border);
-	position: sticky;
-	top: 0px;
-	z-index: 1;
 }
 tbody > tr:nth-child(even) > * {
 	background-color: var(--overlay-soft);
