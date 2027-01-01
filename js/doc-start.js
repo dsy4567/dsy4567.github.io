@@ -259,6 +259,7 @@ function 读取设计() {
  */
 const 旧设计移除的行内变量名 = [
 	"--accent-text-color",
+	"--box-shadow-color",
 	"--bg-color",
 	"--bg-color-translucent",
 	"--nav-bg",
@@ -338,9 +339,9 @@ function 写入强调色变量(hex, 深 = 当前是否深色()) {
 	根.setProperty("--overlay-soft", 叠层色[0]);
 	根.setProperty("--overlay", 叠层色[1]);
 	根.setProperty("--overlay-strong", 叠层色[2]);
-	// 阴影色保留透明通道，才能在不同底色上自然压暗
-	// 根.setProperty("--box-shadow-color", "var(--overlay-strong)");
-	// 附加透明度(主色, 叠层透明度[2]);
+	// 浅色阴影用未经对比度处理的强调色原色；深色移除行内值，交回样式表的 #000
+	if (深) 根.removeProperty("--box-shadow-color");
+	else 根.setProperty("--box-shadow-color", hex);
 	// 移动端地址栏跟随实际背景色，避免与页面出现色差
 	document.getElementById("主题色")?.setAttribute("content", 背景色);
 }
