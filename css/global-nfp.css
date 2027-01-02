@@ -1643,7 +1643,7 @@ x-163music:not(.已加载)::before {
 	*::before,
 	*::after {
 		box-shadow: none !important;
-		border-color: #fff !important;
+		border-color: var(--border-color) !important;
 		forced-color-adjust: none;
 	}
 	main > #分界线 {
@@ -1694,6 +1694,17 @@ x-163music:not(.已加载)::before {
 	}
 	:is(h1, h2, h3, h4, h5, h6).含图标::before {
 		background: var(--accent-color);
+		opacity: 1;
+	}
+	.禁用 .fill {
+		fill: var(--disabled-color);
+	}
+	.禁用 .stroke {
+		stroke: var(--disabled-color);
+	}
+	.按钮:disabled,
+	.按钮.禁用 {
+		color: var(--disabled-color);
 		opacity: 1;
 	}
 	div.通知 {
