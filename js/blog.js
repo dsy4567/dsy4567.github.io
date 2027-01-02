@@ -1346,6 +1346,10 @@ async function 渲染文章列表(u) {
 				限定标签 = u.searchParams.get("tag"),
 				待添加 = [],
 				骨架屏已移除 = false;
+			// 带标签筛选时 canonical 指向标签页，避免与无筛选的列表页被当成重复内容
+			const 规范链接 = /** @type {HTMLLinkElement | null} */ (qs("link[rel='canonical']")),
+				标签查询 = 限定标签 ? `?tag=${encodeURIComponent(限定标签)}` : "";
+			if (规范链接) 规范链接.href = `https://${站点域名}/blog.html${标签查询}`;
 			//#region 筛选与分页
 			// hidden 文章始终跳过；无标签筛选时跳过已归档文章，按标签筛选时归档文章也参与匹配
 			const /** @type {文章信息[]} */ 可见文章列表 = [];
