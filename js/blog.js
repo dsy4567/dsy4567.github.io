@@ -411,9 +411,7 @@ async function 渲染当前文章页(文章信息) {
 		if (typeof 源文本 === "string" && 正文根元素) 更新文章SEO(文章信息, 正文根元素);
 		if (是否免构建预览(文章信息)) {
 			// 首次拉到预览源文本时剥掉警告前缀作为基线；首次拉取失败（null）则以 null 为基线，首轮轮询成功后再覆盖构建产物
-			const 初始源文本 = 源文本?.startsWith(预览警告)
-				? 源文本.slice(预览警告.length)
-				: null;
+			const 初始源文本 = 源文本?.startsWith(预览警告) ? 源文本.slice(预览警告.length) : null;
 			启动预览轮询(文章信息, 初始源文本, location.pathname);
 		}
 	} catch (e) {
@@ -482,8 +480,7 @@ function 启动预览轮询(文章信息, 初始源文本, 文章路径) {
 	}
 
 	/** 是否仍是当前有效的预览轮询 */
-	const 轮询有效 = () =>
-		!已销毁 && 轮询代次 === 预览轮询代次 && location.pathname === 文章路径;
+	const 轮询有效 = () => !已销毁 && 轮询代次 === 预览轮询代次 && location.pathname === 文章路径;
 
 	/** 安排下一次轮询：先清掉已有定时器，避免恢复可见立即拉取与原定时器重复并存 */
 	const 安排下一轮 = () => {
@@ -513,14 +510,9 @@ function 启动预览轮询(文章信息, 初始源文本, 文章路径) {
 				// 记录已提示文本，避免横幅 10 秒自动隐藏后对同一份未刷新内容反复弹窗
 				if (源文本 !== 已提示源文本) {
 					已提示源文本 = 源文本;
-					添加横幅(
-						'预览内容已更新，当前文章含交互脚本，<a href="">点击这里手动刷新</a>'
-					);
+					添加横幅('预览内容已更新，当前文章含交互脚本，<a href="">点击这里手动刷新</a>');
 				}
-			} else if (
-				源文本 !== 已渲染源文本 &&
-				(await 热更新预览正文(源文本, 文章信息))
-			)
+			} else if (源文本 !== 已渲染源文本 && (await 热更新预览正文(源文本, 文章信息)))
 				已渲染源文本 = 源文本;
 		} catch (e) {
 			// 保存中途读取或网络抖动导致的失败静默跳过，下一轮自动重试
@@ -651,9 +643,7 @@ function 构建正文元素(源文本, 文章信息) {
 	let arti = ce("section"),
 		// innerHTML 解析时就会按当时的属性触发图片加载，事后补 img.loading 已来不及；
 		// 必须在写入 innerHTML 前就把 loading="lazy" 放进 HTML 字符串（置于首位，重复属性解析时以首个为准）
-		html =
-			源文本 &&
-			marked.parse(源文本).replace(/<img(?=[\s>])/gi, '<img loading="lazy"'),
+		html = 源文本 && marked.parse(源文本).replace(/<img(?=[\s>])/gi, '<img loading="lazy"'),
 		span = ce("span");
 	arti.innerHTML =
 		html +
@@ -1406,7 +1396,10 @@ async function 渲染文章列表(u) {
 				a.classList.add("阅读更多链接");
 				// 与正文同理：写入 innerHTML 前先注入 loading="lazy"，避免解析时提前触发请求
 				预览.innerHTML = marked
-					.parse((是已归档 && 限定标签 !== "已归档" ? "> ⚠️ 本文章已归档\n\n" : "") + 文章.desc)
+					.parse(
+						(是已归档 && 限定标签 !== "已归档" ? "> ⚠️ 本文章已归档\n\n" : "") +
+							文章.desc
+					)
 					.replace(/<img(?=[\s>])/gi, '<img loading="lazy"');
 				// 列表页不为公式加载 KaTeX，直接换成占位文案，避免预览里出现大段 TeX 源码
 				数学扩展.填充占位公式(预览);
@@ -1507,41 +1500,9 @@ async function 渲染文章列表(u) {
 				gd("正在加载文章提示")?.replaceWith(空状态);
 			}
 
-			//#region 渲染搜索卡片
-			// 与「标签」同生命周期：换页或重新渲染列表时整体重建，避免重复堆叠
-			[...(document.getElementsByClassName("搜索") || [])].forEach(元素 => {
-				元素.remove();
-			});
-			const 搜索元素 = ce("section"),
-				搜索表单 = ce("form"),
-				搜索输入 = ce("input"),
-				搜索按钮 = ce("button");
-			搜索元素.className = "搜索";
-			搜索元素.insertAdjacentHTML(
-				"afterbegin",
-				'<h2><svg class="小尺寸" data-icon="搜索"></svg><span>搜索</span></h2>'
-			);
-			搜索输入.type = "search";
-			搜索输入.required = true;
-			搜索输入.placeholder = "输入关键字，搜索本站";
-			搜索输入.setAttribute("aria-label", "搜索关键字");
-			搜索按钮.type = "submit";
-			搜索按钮.className = "按钮";
-			搜索按钮.textContent = "搜索";
-			搜索表单.addEventListener("submit", 事件 => {
-				事件.preventDefault();
-				const 关键字 = 搜索输入.value.trim();
-				if (!关键字) return 提示("请输入搜索关键字");
-				const 搜索地址 = new URL("https://www.bing.com/search");
-				搜索地址.searchParams.set("q", `${站点域名} ${关键字}`);
-				window.open(搜索地址.href, "_blank", "noopener");
-			});
-			搜索表单.append(搜索输入, 搜索按钮);
-			搜索元素.append(搜索表单);
-			qs("main > .左", true)?.append(搜索元素);
-			//#endregion
+			//#region 渲染搜索卡片、标签列表
+			渲染搜索卡片();
 
-			//#region 渲染标签列表
 			let 标签元素 = ce("section"),
 				标签容器 = ce("div");
 			const 创建标签元素 = (/** @type {string} */ 标签, 是否已归档 = false) => {
@@ -1593,6 +1554,64 @@ async function 渲染文章列表(u) {
 			//#endregion
 		})
 		.catch(处理文章列表加载失败);
+}
+/** 渲染左栏搜索卡片，与「标签」同生命周期：换页或重新渲染列表时整体重建，避免重复堆叠 */
+function 渲染搜索卡片() {
+	[...(document.getElementsByClassName("搜索") || [])].forEach(元素 => {
+		元素.remove();
+	});
+	const 搜索元素 = ce("section"),
+		搜索表单 = ce("form"),
+		搜索输入 = ce("input"),
+		搜索按钮 = ce("button");
+	搜索元素.className = "搜索";
+	搜索元素.insertAdjacentHTML(
+		"afterbegin",
+		'<h2><svg class="小尺寸" data-icon="搜索"></svg><span>搜索</span></h2>'
+	);
+	搜索输入.type = "search";
+	搜索输入.required = true;
+	搜索输入.placeholder = "输入关键字，搜索本站";
+	搜索输入.setAttribute("aria-label", "搜索关键字");
+	搜索按钮.type = "submit";
+	搜索按钮.className = "按钮";
+	搜索按钮.textContent = "搜索";
+	// 谷歌被墙时 HEAD 会失败或长时间挂起，3 秒内没响应就改用必应
+	const 检测谷歌可用 = async () => {
+		const 控制器 = new AbortController(),
+			定时器 = setTimeout(() => 控制器.abort(), 3000);
+		try {
+			await fetch("https://www.google.com", {
+				method: "HEAD",
+				mode: "no-cors",
+				cache: "no-store",
+				signal: 控制器.signal,
+			});
+			return true;
+		} catch {
+			return false;
+		} finally {
+			clearTimeout(定时器);
+		}
+	};
+	搜索表单.addEventListener("submit", async 事件 => {
+		事件.preventDefault();
+		const 关键字 = 搜索输入.value.trim();
+		if (!关键字) return 提示("请输入搜索关键字");
+		const 谷歌可用 = await 检测谷歌可用(),
+			搜索地址 = new URL(
+				谷歌可用 ? "https://www.google.com/search" : "https://www.bing.com/search"
+			);
+		// 谷歌需要 site: 限定站点，必应直接带域名即可
+		搜索地址.searchParams.set(
+			"q",
+			谷歌可用 ? `site:${站点域名} ${关键字}` : `${站点域名} ${关键字}`
+		);
+		window.open(搜索地址.href, "_blank", "noopener");
+	});
+	搜索表单.append(搜索输入, 搜索按钮);
+	搜索元素.append(搜索表单);
+	qs("main > .左", true)?.append(搜索元素);
 }
 /**
  * 后台静默拉取最新文章列表：成功则更新内存缓存；若出现了缓存中没有的新文章，弹横幅提示刷新
