@@ -50,9 +50,16 @@
         ├── marked-math.js      # 自研的 marked LaTeX 数学扩展（构建与浏览器共用）
         ├── marked.min.js       # Markdown 解析（第三方）
         ├── purify.min.js       # HTML 净化（第三方）
-    ├── main.js                 # 核心脚本（子模块加载、动态换页、域名迁移、SW 注销等）
-    ├── global.js               # 工具函数和变量（DOM 快捷方式、延迟执行、主题与图标渲染等）
-    ├── doc-start.js            # 文档开头初始化脚本（主题、事件状态）
+    ├── main.js                 # 核心脚本（子模块加载、动态换页、非关键模块调度）
+    ├── main/                   # main.js 拆出的非关键模块（「关键任务完成」之后加载，recaptcha 按需加载）
+        ├── theme.js            # 主题（颜色计算、快照读写、主题切换控件）
+        ├── interactions.js     # 全局交互（侧边栏、左栏、导航栏高亮、图片/代码复制等）
+        ├── footer-info.js      # 页脚信息（一言、GitHub 个人信息）
+        ├── recaptcha.js        # 人机验证卡片（点击电子邮箱/TG 时按需加载）
+        ├── domain-migration.js # 域名迁移（仅适用于本仓库主域名）
+        ├── cleanup.js          # 旧 localStorage 键清理与 Service Worker 注销
+    ├── global.js               # 工具函数和变量（DOM 快捷方式、延迟执行、图标渲染等）
+    ├── doc-start.js            # 文档开头初始化脚本（应用预计算的主题快照、事件状态）
     ├── home.js                 # 首页脚本（最近在听）
     ├── blog.js                 # 博客页
     ├── friends.js              # 友链页

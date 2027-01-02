@@ -188,3 +188,23 @@ var 数学扩展: {
 		是否块级: boolean
 	): string;
 };
+
+/** 某一深浅下计算好的主题颜色：meta 主题色与全部待写入行内样式的 CSS 变量 */
+type 主题颜色结果 = {
+	/** meta 主题色（移动端地址栏颜色） */
+	主题色: string;
+	/** 变量名 → 值 */
+	变量: Record<string, string>;
+};
+/** 主题快照：由 js/main/theme.js 计算并写入 localStorage，js/doc-start.js 首屏直接读取应用 */
+type 主题快照 = {
+	/** 快照版本：与 doc-start.js 的 主题快照版本 不一致时整体忽略 */
+	版本: number;
+	设置: {
+		背景模式: "自动" | "浅色" | "深色";
+		强调色: string;
+		设计: "新" | "旧";
+	};
+	浅: 主题颜色结果;
+	深: 主题颜色结果;
+};

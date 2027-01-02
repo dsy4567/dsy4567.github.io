@@ -1,5 +1,5 @@
 /**
- * @fileoverview 适用于所有页面的全局脚本，提供 DOM 快捷方式、延迟执行、顶部大图、主题与图标渲染等通用能力
+ * @fileoverview 全局脚本，提供通用能力，例如全局常量、公共函数
  * @author dsy4567
  * @license
  * Copyright (c) 2022-2026 dsy4567
@@ -406,48 +406,6 @@ function 包裹表格(容器) {
 		滚动容器.append(表格);
 	}
 }
-//#endregion
-
-//#region 主题相关
-/**
- * 切换背景模式并持久化
- * @param {"自动" | "浅色" | "深色"} 模式
- */
-function 应用背景模式(模式) {
-	localStorage.setItem("主题背景", 模式);
-	// 同步缓存，避免 刷新主题 回读刚写入的值
-	更新主题设置缓存("主题背景", 模式);
-	刷新主题();
-}
-/**
- * 设置强调色并持久化
- * @param {string} hex - 强调色，如 "#66ccff"
- */
-function 应用强调色(hex) {
-	localStorage.setItem("强调色", hex);
-	更新主题设置缓存("强调色", hex);
-	写入强调色变量(hex);
-}
-/**
- * 切换设计风格并持久化
- * @param {"新" | "旧"} 设计
- */
-function 应用设计(设计) {
-	localStorage.setItem("设计", 设计);
-	更新主题设置缓存("设计", 设计);
-	应用设计类(设计);
-	// 切换设计会改变根元素行内主题变量的去留，需立即刷新
-	刷新主题();
-}
-// 自动模式下跟随系统深浅色变化
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", 刷新主题);
-// 跨标签页同步主题设置：事件已携带新值，直接同步缓存，无需回读 localStorage
-addEventListener("storage", 事件 => {
-	if (事件.key === "主题背景" || 事件.key === "强调色" || 事件.key === "设计")
-		更新主题设置缓存(事件.key, 事件.newValue);
-	刷新主题();
-	应用设计类();
-});
 //#endregion
 
 //#region 动态添加脚本、样式
