@@ -259,7 +259,6 @@ a.无滤镜:focus-visible {
 	text-decoration: none;
 }
 
-/* 「点击阅读 / 阅读更多」公共链接：文字右侧带 ➜ 箭头，悬停/聚焦时箭头右移 */
 .阅读更多链接 {
 	display: inline-flex;
 	align-items: center;
@@ -269,12 +268,11 @@ a.无滤镜:focus-visible {
 }
 .阅读更多链接::after {
 	content: "➜";
-	pointer-events: none; /* 否则箭头自己成为悬停区，位移时来回抖动 */
+	pointer-events: none;
 	transition: var(--transition) transform;
 }
 .阅读更多链接:hover,
 .阅读更多链接:focus-visible {
-	/* 盖过 global-nfp.css 的 a:hover 下划线（0,1,1） */
 	text-decoration: none;
 }
 .阅读更多链接:hover::after,
@@ -337,8 +335,6 @@ div.通知,
 }
 
 /* ==================== 通用按钮 ==================== */
-/* 非侧边栏的统一动作按钮：贴纸胶囊（默认）或圆形（.按钮-圆形）。
-   侧边按钮（#侧边按钮容器 内）保持独立造型，不使用 .按钮 */
 .按钮 {
 	background-color: var(--overlay-soft);
 	border-radius: 999px;
@@ -374,7 +370,6 @@ div.通知,
 	height: auto;
 	padding: 2px 8px;
 }
-/* 禁用态写在 :hover 之后，保证禁用按钮悬停时不闪激活底色；:disabled 用于 button，.禁用 用于 a */
 .按钮:disabled,
 .按钮.禁用 {
 	background-color: var(--surface-2);
@@ -511,8 +506,6 @@ hr {
 	border-color: var(--overlay);
 }
 
-/* 横向滚动容器：由 js/global.js 的 包裹表格 给每个 table 包一层，
-   宽表只在此容器内横向滚动，不再把正文列撑出横向滚动条 */
 .表格滚动 {
 	max-width: 100%;
 	width: max-content;
