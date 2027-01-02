@@ -1395,7 +1395,6 @@ async function 渲染文章列表(u) {
 				//#region 渲染文章列表
 				const 是已归档 = 文章标签.includes("已归档");
 				let a = ce("a"),
-					br = ce("br"),
 					预览 = ce("div"),
 					span = ce("span"),
 					arti = ce("article"),
@@ -1411,15 +1410,12 @@ async function 渲染文章列表(u) {
 					.replace(/<img(?=[\s>])/gi, '<img loading="lazy"');
 				// 列表页不为公式加载 KaTeX，直接换成占位文案，避免预览里出现大段 TeX 源码
 				数学扩展.填充占位公式(预览);
-				const 发表时间 = new Date(文章.date),
-					更新时间 = new Date(文章.updated);
-				span.innerHTML = `发表于: <time datetime="${发表时间.toISOString()}">${发表时间.toLocaleString()}</time>, 更新于: <time datetime="${更新时间.toISOString()}">${更新时间.toLocaleString()}</time></br>标签: ${(() => {
-					let html = "";
-					文章标签.forEach(标签 => {
-						html += `<a href="/blog.html?tag=${标签}">${标签}</a> `;
-					});
-					return html;
-				})()}`;
+				const 更新时间 = new Date(文章.updated),
+					标签html = 文章标签
+						.map(标签 => `<a href="/blog.html?tag=${标签}">#${标签}</a>`)
+						.join(" ");
+				// 列表元数据只展示更新时间（精确到分钟），标签带 # 前缀；标签在左、时间在右由 CSS flex 排布
+				span.innerHTML = `${标签html ? `<span class="标签列表">${标签html}</span>` : ""}<time datetime="${更新时间.toISOString()}">${更新时间.toLocaleString("zh-CN", { year: "numeric", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</time>`;
 				span.classList.add("元数据");
 				arti.classList.add("博客列表项");
 
@@ -1443,9 +1439,9 @@ async function 渲染文章列表(u) {
 					}
 					封面.alt = "文章封面图";
 					封面.classList.add("封面");
-					span.prepend(封面);
-					arti.append(预览, a, br, span);
-				} else arti.append(预览, a, br, span);
+					span.append(封面);
+				}
+				arti.append(预览, a, span);
 				//#endregion
 
 				//#region 设置大小和懒加载、文字选中优化

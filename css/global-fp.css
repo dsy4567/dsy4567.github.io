@@ -1023,6 +1023,25 @@ body.宽屏 .右:has(> .博客正文, > .博客列表项),
 	font-family: var(--font-family-article);
 }
 
+.博客列表项 > .阅读更多链接 {
+	display: flex;
+	width: fit-content;
+	margin-left: auto;
+	margin-right: 8px;
+}
+
+.博客列表项 > .元数据 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+}
+.博客列表项 > .元数据 > .封面 {
+	flex-basis: 100%;
+}
+.博客列表项 > .元数据 > time {
+	margin-left: auto;
+}
+
 /* ==================== LaTeX 公式 ==================== */
 /* 块级公式容器同时承担溢出滚动：长公式在窄屏可横向滚动，不会撑破正文宽度 */
 .数学.块级 {
