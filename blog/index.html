@@ -157,8 +157,11 @@
 			// 本站 JS 的语法基线（??=）：不支持该语法的旧浏览器在解析阶段直接报错，整块不执行，等同于「无 JS」，仍能读到上面的静态目录
 			let 参数 = new URLSearchParams(location.search).get("no-redirect");
 			参数 ??= "";
-			// noscript：脚本既然跑起来了就说明 JS 可用（如从书签打开），送去完整版；unsupported：完整版的脚本已确认跑不起来，再跳过去只会来回弹
+			// noscript：脚本既然跑起来了就说明 JS 可用（如从书签打开），送去完整版；unsupported：完整版的脚本已确认跑不起来，再跳过去只会来回弹；sitemap：搜索引擎从站点地图进入静态目录，不跳转也不展示横幅
 			if (参数 === "noscript") location.replace("/blog.html");
+			else if (参数 === "sitemap") {
+				// 什么都不做
+			}
 			else if (参数 !== "unsupported") {
 				const 完整版链接 = document.createElement("a");
 				完整版链接.href = "/blog.html";
