@@ -922,7 +922,7 @@ class SiteGenerator {
 	 * @returns {void}
 	 */
 	generateSitemap() {
-		let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+		let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
 		// 已追踪的静态页面用 file-states 中的 updated；未追踪的（如 game.html）回退到 mtime
 		const trackedLastmod = (/** @type {string} */ file) =>
 			this.fileStates[file]?.updated || new Date().toISOString();
