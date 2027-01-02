@@ -259,6 +259,29 @@ a.无滤镜:focus-visible {
 	text-decoration: none;
 }
 
+/* 「点击阅读 / 阅读更多」公共链接：文字右侧带 ➜ 箭头，悬停/聚焦时箭头右移 */
+.阅读更多链接 {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-weight: bold;
+	text-decoration: none;
+}
+.阅读更多链接::after {
+	content: "➜";
+	pointer-events: none; /* 否则箭头自己成为悬停区，位移时来回抖动 */
+	transition: var(--transition) transform;
+}
+.阅读更多链接:hover,
+.阅读更多链接:focus-visible {
+	/* 盖过 global-nfp.css 的 a:hover 下划线（0,1,1） */
+	text-decoration: none;
+}
+.阅读更多链接:hover::after,
+.阅读更多链接:focus-visible::after {
+	transform: translateX(8px);
+}
+
 h1,
 h2,
 h3,

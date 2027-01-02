@@ -1404,6 +1404,7 @@ async function 渲染文章列表(u) {
 					鼠标按下时存在选中 = false;
 				a.href = `/blog/${文章.id}/`;
 				a.innerText = "阅读更多";
+				a.classList.add("阅读更多链接");
 				// 与正文同理：写入 innerHTML 前先注入 loading="lazy"，避免解析时提前触发请求
 				预览.innerHTML = marked
 					.parse((是已归档 && 限定标签 !== "已归档" ? "> ⚠️ 本文章已归档\n\n" : "") + 文章.desc)

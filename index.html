@@ -566,25 +566,12 @@
 						display: flex;
 						align-items: center;
 					}
-					#博客入口 > h2 > a {
-						display: inline-flex;
-						align-items: center;
-						gap: 4px;
+					/* 视觉样式见公共类 .阅读更多链接（global-fp.css），这里仅保留标题内靠右定位 */
+					#博客入口 > h2 > .阅读更多链接 {
 						font-size: 0.75em;
-						font-weight: bold;
 						margin-left: auto;
 						margin-top: 0.75em;
 						margin-right: 8px;
-						text-decoration: none;
-					}
-					#博客入口 > h2 > a::after {
-						content: "➜";
-						pointer-events: none; /* 否则箭头自己成为悬停区，位移时来回抖动 */
-						transition: var(--transition) transform;
-					}
-					#博客入口 > h2 > a:hover::after,
-					#博客入口 > h2 > a:focus-visible::after {
-						transform: translateX(8px);
 					}
 
 					/* 该数值同时存在于 global-(n)fp.css */
@@ -689,7 +676,7 @@
 						<h2 class="含图标">
 							<svg class="小尺寸" data-icon="博客"></svg>
 							<span>博客</span>
-							<a href="/blog.html">点击阅读</a>
+							<a href="/blog.html" class="阅读更多链接">点击阅读</a>
 						</h2>
 					</article>
 				</div>
