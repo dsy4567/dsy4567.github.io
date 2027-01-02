@@ -12,127 +12,7 @@
 		},
 
 		{
-			"source": "/css/hl.min.css",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/js/lib/(.*)",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-
-		{
-			"source": "/icon.png",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/favicon.ico",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/img/avatar.webp",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/img/bg.avif",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/img/bg.webp",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/img/cc-by-sa-4.0.png",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/img/svg/(.*)",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=259200, must-revalidate"
-				}
-			]
-		},
-
-		{
-			"source": "/json/icon.json",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=3600, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/json/ncm.json",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=3600, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/json/theme.json",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=3600, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/css/font.css",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=3600, must-revalidate"
-				}
-			]
-		},
-
-		{
-			"source": "/",
+			"source": "/(|index\\.html|blog\\.html|friends\\.html|404\\.html|blog/)",
 			"headers": [
 				{
 					"key": "Cache-Control",
@@ -141,7 +21,7 @@
 			]
 		},
 		{
-			"source": "/index.html",
+			"source": "/blog/:slug",
 			"headers": [
 				{
 					"key": "Cache-Control",
@@ -150,7 +30,7 @@
 			]
 		},
 		{
-			"source": "/blog.html",
+			"source": "/blog/:slug/",
 			"headers": [
 				{
 					"key": "Cache-Control",
@@ -159,7 +39,43 @@
 			]
 		},
 		{
-			"source": "/friends.html",
+			"source": "/blog/:slug/index\\.html",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=300, must-revalidate"
+				}
+			]
+		},
+		{
+			"source": "/js/(.*\\.js)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=300, must-revalidate"
+				}
+			]
+		},
+		{
+			"source": "/css/(.*\\.css)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=300, must-revalidate"
+				}
+			]
+		},
+		{
+			"source": "/json/blog\\.json",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=300, must-revalidate"
+				}
+			]
+		},
+		{
+			"source": "/blog/:slug/article\\.(css|js)",
 			"headers": [
 				{
 					"key": "Cache-Control",
@@ -169,101 +85,75 @@
 		},
 
 		{
-			"source": "/js/analytics.js",
+			"source": "/json/(icon|ncm|theme)\\.json",
 			"headers": [
 				{
 					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
+					"value": "public, max-age=3600, must-revalidate"
 				}
 			]
 		},
 		{
-			"source": "/js/blog.js",
+			"source": "/css/font\\.css",
 			"headers": [
 				{
 					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
+					"value": "public, max-age=3600, must-revalidate"
+				}
+			]
+		},
+
+		{
+			"source": "/img/(.*)",
+			"headers": [
+				{
+					"key": "Cache-Control",
+					"value": "public, max-age=259200, must-revalidate"
 				}
 			]
 		},
 		{
-			"source": "/js/friends.js",
+			"source": "/blog/:slug/img/(.*)",
 			"headers": [
 				{
 					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
+					"value": "public, max-age=259200, must-revalidate"
 				}
 			]
 		},
 		{
-			"source": "/js/global.js",
+			"source": "/font/(.*)",
 			"headers": [
 				{
 					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
+					"value": "public, max-age=259200, must-revalidate"
 				}
 			]
 		},
 		{
-			"source": "/js/main.js",
+			"source": "/(favicon\\.ico|icon\\.png|logo\\.svg)",
 			"headers": [
 				{
 					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
+					"value": "public, max-age=259200, must-revalidate"
 				}
 			]
 		},
 		{
-			"source": "/js/ncm.js",
+			"source": "/css/(katex|hl)\\.min\\.css",
 			"headers": [
 				{
 					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
+					"value": "public, max-age=259200, must-revalidate"
 				}
 			]
 		},
 		{
-			"source": "/js/home.js",
+			"source": "/js/lib/(.*\\.min\\.js)",
 			"headers": [
 				{
 					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/js/doc-start.js",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/json/blog.json",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/css/global-fp.css",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
-				}
-			]
-		},
-		{
-			"source": "/css/global-nfp.css",
-			"headers": [
-				{
-					"key": "Cache-Control",
-					"value": "public, max-age=300, must-revalidate"
+					"value": "public, max-age=259200, must-revalidate"
 				}
 			]
 		}
