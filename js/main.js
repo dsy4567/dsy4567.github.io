@@ -1198,7 +1198,7 @@ function 设置展开容器可访问名(展开容器) {
 						标题缓存有效 = false;
 						排队更新();
 					});
-					const 已观察尺寸元素 = new Set([正文元素]);
+					const /** @type {Set<Element>} */ 已观察尺寸元素 = new Set([正文元素]);
 					尺寸观察器.observe(正文元素);
 					const 同步尺寸观察目标 = () => {
 						for (const 元素 of 已观察尺寸元素)
@@ -1238,20 +1238,24 @@ function 设置展开容器可访问名(展开容器) {
 			}, 滚动监听延迟);
 			//#endregion
 
-			//#region 双击打开图片/复制代码
-			addEventListener("dblclick", 事件 => {
-				// 双击打开图片
-				const /** @type {HTMLImageElement | undefined} */ t1 =
-						// @ts-ignore
-						事件.target?.tagName === "IMG"
-							? 事件.target
-							: // @ts-ignore
-								事件.target?.parentElement.tagName === "IMG"
-								? // @ts-ignore
-									事件?.target.parentElement
-								: undefined;
-				if (t1) return open(t1.src, "_blank");
+			//#region 单击打开图片/双击复制代码
+			// 正文（.右）内的图片单击即可在新标签页打开；排除博客列表项与已包裹 <a> 链接的图片，避免与原有跳转冲突
+			addEventListener("click", 事件 => {
+				if (
+					事件.button !== 0 ||
+					事件.ctrlKey ||
+					事件.metaKey ||
+					事件.shiftKey ||
+					事件.altKey
+				)
+					return;
+				const 图片 = 事件.target;
+				if (!(图片 instanceof HTMLImageElement)) return;
+				if (!图片.closest("main .右") || 图片.closest(".博客列表项, a")) return;
+				open(图片.src, "_blank");
+			});
 
+			addEventListener("dblclick", 事件 => {
 				// 复制代码
 				const /** @type {HTMLImageElement | undefined} */ t2 =
 						// @ts-ignore
