@@ -313,21 +313,13 @@ svg[data-icon] {
 	border-radius: 50%;
 }
 
-/* 贴纸化阴影组件公共声明：统一边框、边框色与默认阴影，强/柔阴影组件在各自规则中覆盖 box-shadow */
+/* 贴纸化阴影组件公共声明（首屏组件；其余见 global-nfp.css 对应公共组）：统一边框、边框色与默认阴影，强/柔阴影组件在各自规则中覆盖 box-shadow */
 section,
 article,
 nav#导航栏,
 body > #顶部大图,
-div.通知,
-.悬浮卡片,
-.标签 > div > a,
-.草稿预览引导 > form > input[type="password"],
 .按钮,
-#main > .分页,
-.分页 > .分页输入,
-.搜索 > form > input,
-#推荐文章 .推荐文章项,
-.评论列表 .评论 {
+.搜索 > form > input {
 	border: var(--border);
 	border-color: var(--box-shadow-color);
 	box-shadow: var(--box-shadow);

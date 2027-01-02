@@ -371,6 +371,20 @@ abbr {
 	text-decoration: dashed underline var(--accent-color);
 }
 
+/* 贴纸化阴影组件公共声明（异步/非首屏组件，首屏部分见 global-fp.css）：统一边框、边框色与默认阴影，组件规则须放在本组之后覆盖 */
+div.通知,
+.悬浮卡片,
+.标签 > div > a,
+#main > .分页,
+.分页 > .分页输入,
+#推荐文章 .推荐文章项,
+.评论列表 .评论,
+.草稿预览引导 > form > input[type="password"] {
+	border: var(--border);
+	border-color: var(--box-shadow-color);
+	box-shadow: var(--box-shadow);
+}
+
 main > .右 :is(.高亮-滚动, .高亮-鼠标):is(h1, h2, h3, h4, h5, h6):not(.含图标)::before {
 	opacity: 1;
 }
